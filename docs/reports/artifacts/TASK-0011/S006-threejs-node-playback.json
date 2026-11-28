@@ -1,0 +1,78 @@
+{
+ "glb": "assets/exports/signs/S006.glb",
+ "clips": [
+  "S006_MAIN"
+ ],
+ "duration_seconds": 1.633,
+ "tracks": 412,
+ "nmm_morph_targets": 6,
+ "nmm_max_influence_over_clip": 0,
+ "samples": [
+  {
+   "frame": 1,
+   "wrist_L_world": [
+    0.499,
+    1.024,
+    0.058
+   ],
+   "wrist_R_world": [
+    -0.38,
+    1.033,
+    0.277
+   ]
+  },
+  {
+   "frame": 16,
+   "wrist_L_world": [
+    0.242,
+    0.858,
+    -0.006
+   ],
+   "wrist_R_world": [
+    -0.107,
+    0.881,
+    0.179
+   ]
+  },
+  {
+   "frame": 31,
+   "wrist_L_world": [
+    0.258,
+    0.848,
+    -0.038
+   ],
+   "wrist_R_world": [
+    -0.054,
+    1.382,
+    0.135
+   ]
+  },
+  {
+   "frame": 46,
+   "wrist_L_world": [
+    0.373,
+    0.921,
+    0.051
+   ],
+   "wrist_R_world": [
+    -0.287,
+    0.907,
+    0.199
+   ]
+  },
+  {
+   "frame": 50,
+   "wrist_L_world": [
+    0.499,
+    1.024,
+    0.058
+   ],
+   "wrist_R_world": [
+    -0.38,
+    1.033,
+    0.277
+   ]
+  }
+ ],
+ "renderer": "not rendered; GLTFLoader.parse and AnimationMixer sampling in Node"
+}

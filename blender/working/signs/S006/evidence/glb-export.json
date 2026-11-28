@@ -7,13 +7,17 @@
   "blender_version": "5.2.4 LTS",
   "source": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\blender\\working\\signs\\S006\\S006.blend",
-    "sha256": "1DDB272A8F089D491F7A74E6123C05C2A4D021B9D24B4DF07840FA25C84D9825"
+    "sha256": "E620B5C89385112196E96F1538A7477B14AD6ACC58AF29998F0B8CDD6A0B4BB5"
   },
   "clip": "S006_MAIN",
   "nla_bindings": [
     {
       "data_block": "Human.rig",
       "slot": "OBHuman.rig"
+    },
+    {
+      "data_block": "Key.007",
+      "slot": "KEKey"
     }
   ],
   "shape_key_preparation": {
@@ -57,8 +61,8 @@
   },
   "output": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\assets\\exports\\signs\\S006.glb",
-    "sha256": "9B38DDD36FE293C9F2B863CAA6A7D4409ECCB2C86550CFCABE26D8E2571237B9",
-    "size_bytes": 2321404
+    "sha256": "F607D4C2B821171219A30E3C603E4DA3F9C138FF222C42431A4D5AB3B54E5A6E",
+    "size_bytes": 2321856
   },
   "settings": {
     "filepath": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\assets\\exports\\signs\\S006.glb",

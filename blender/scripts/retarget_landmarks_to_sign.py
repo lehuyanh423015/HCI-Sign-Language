@@ -27,7 +27,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from master_v1_utils import inventory, neutral_state, write_json
+from master_v1_utils import CORE_NMM, inventory, neutral_state, write_json
 
 MASTER_SHA256 = "DCA77E3D11463C25B783310D057CFD64C38D04A6D89A0F181B27F9CA143C5FEC"
 
@@ -74,6 +74,18 @@ def arguments():
                         help="0..1, during contact turn the right hand so its thumb points up")
     parser.add_argument("--contact-swivel", action="store_true",
                         help="during contact swing each elbow about the shoulder-wrist axis so the forearm lines up with the hand")
+    parser.add_argument("--body-contact", action="append", default=[],
+                        help="SIDE:START:END[:GAP_CM] rests that fist on the shirt front in the window; repeat per hand, outer arm last")
+    parser.add_argument("--body-flex", type=float, default=10.0,
+                        help="degrees the hand bends toward the palm from the forearm line during body contact")
+    parser.add_argument("--body-reference-end", type=float, default=0.8,
+                        help="seconds of neutral standing at the start of the video, the ruler for body contact positions")
+    parser.add_argument("--body-follow", action="store_true",
+                        help="the body-contact arms also follow their image positions over the whole segment")
+    parser.add_argument("--body-protract", type=float, default=0.0,
+                        help="degrees each clavicle swings forward during body contact, rounding the shoulders")
+    parser.add_argument("--body-hand-up", type=float, default=0.0,
+                        help="0..1 turns the hand from the forearm line toward pointing up during body contact")
     parser.add_argument("--wrist-limit", type=float, default=0.0,
                         help="cap wrist bend away from the forearm line, in degrees; twist is kept; 0 disables")
     parser.add_argument("--forearm-twist", default="0:0.5",
@@ -521,8 +533,8 @@ class Pose:
             return self.world[name], self.pos[name]
         s = self.s
         parent = s.bones[name].parent
-        if parent is None or parent.name in ("clavicle.L", "clavicle.R", "spine01") or name.startswith("shoulder01"):
-            # Spine, clavicle and shoulder stay at rest in this pipeline.
+        if parent is None or parent.name.startswith("spine"):
+            # The spine stays at rest in this pipeline; bones hanging from it rotate in place.
             world, pos = s.rest[name] @ self.q(name).to_matrix(), s.head[name].copy()
         else:
             pw, pp = self.bone(parent.name)
@@ -571,7 +583,9 @@ def solve_arm_to(solver, local, side, target, elbow_hint, wrist_world):
     s = side
     u1, u2, l1, l2, w = (f"{b}.{s}" for b in ARM)
     head = solver.head
-    shoulder = head[u1]
+    m_shoulder, shoulder = shoulder_frame(solver, local, side)
+    # Rotation of the shoulder frame away from rest, from a moved clavicle; identity otherwise.
+    delta = m_shoulder @ solver.rest[f"shoulder01.{s}"].transposed()
     a, b = (head[l1] - head[u1]).length, (head[w] - head[l1]).length
     u = target - shoulder
     d = max(abs(a - b) + 1e-4, min(u.length, a + b - 1e-4))
@@ -581,10 +595,9 @@ def solve_arm_to(solver, local, side, target, elbow_hint, wrist_world):
     cos_a = (a * a + d * d - b * b) / (2 * a * d)
     elbow = shoulder + (u * cos_a + pole * math.sqrt(max(0.0, 1 - cos_a * cos_a))) * a
     d_upper, d_lower = (elbow - shoulder).normalized(), (shoulder + u * d - elbow).normalized()
-    rest_upper, rest_lower = solver.segment(u1, l1), solver.segment(l1, w)
+    rest_upper, rest_lower = delta @ solver.segment(u1, l1), delta @ solver.segment(l1, w)
     rest_bend = rest_lower - rest_upper * rest_lower.dot(rest_upper)
     bend = d_lower - d_upper * d_lower.dot(d_upper)
-    m_shoulder = solver.rest[f"shoulder01.{s}"]
     r_upper = from_basis(rest_upper, rest_bend, d_upper, bend)
     m_u1 = r_upper @ solver.identity_matrix(u1, m_shoulder)
     out = {u1: solver.local(u1, m_shoulder, m_u1), u2: Quaternion()}
@@ -604,9 +617,23 @@ def wrist_bend(solver, local, side):
     return math.degrees(straight.angle(actual)), pose.bone(f"lowerarm01.{side}")[1]
 
 
-def swivel_hint(solver, side, target, hint, degrees):
+def shoulder_frame(solver, local, side):
+    """Armature-space orientation of ``shoulder01`` and position of the shoulder joint for these locals."""
+    pose = Pose(solver, {k: v for k, v in local.items() if k.startswith(("clavicle", "shoulder01"))})
+    return pose.bone(f"shoulder01.{side}")[0], pose.bone(f"upperarm01.{side}")[1]
+
+
+def protraction(solver, side, degrees):
+    """Local clavicle rotation that swings the shoulder forward about the vertical axis by ``degrees``."""
+    sign = -1.0 if side == "L" else 1.0
+    turn = Matrix.Rotation(math.radians(sign * degrees), 3, "Z")
+    parent = solver.rest[solver.bones[f"clavicle.{side}"].parent.name]
+    return solver.local(f"clavicle.{side}", parent, turn @ solver.rest[f"clavicle.{side}"])
+
+
+def swivel_hint(solver, side, target, hint, degrees, shoulder=None):
     """Elbow hint turned about the shoulder-to-wrist axis: the wrist stays put, the elbow swings."""
-    shoulder = solver.head[f"upperarm01.{side}"]
+    shoulder = solver.head[f"upperarm01.{side}"] if shoulder is None else shoulder
     axis = (target - shoulder).normalized()
     return shoulder + Matrix.Rotation(math.radians(degrees), 3, axis) @ (hint - shoulder)
 
@@ -794,6 +821,354 @@ def apply_hand_contact(solver, tracks, frames, spec, gap_cm, level=0.0, thumb_up
     return {"hand_yaw_deg": yaw, "frames": stats}
 
 
+# ---------- hand on body ----------
+
+FOREARM_RADIUS = 0.035
+WRIST_RADIUS = 0.025
+
+
+class Torso:
+    """Front of the shirt torso at rest, in armature space, for contact and keep-out tests.
+
+    Spine and clavicles stay at rest in this pipeline, so the torso does not move. Sleeve faces are left
+    out (|x| above ``half_width``) because they follow the arms.
+    """
+
+    def __init__(self, armature, mesh_name="EDU_NeutralTop", half_width=0.23):
+        from mathutils.bvhtree import BVHTree
+        obj = bpy.data.objects.get(mesh_name)
+        if obj is None:
+            raise RuntimeError(f"Torso mesh missing: {mesh_name}")
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        to_rig = armature.matrix_world.inverted() @ obj.matrix_world
+        verts = [to_rig @ v.co for v in mesh.vertices]
+        polys = [tuple(p.vertices) for p in mesh.polygons if all(abs(verts[i].x) < half_width for i in p.vertices)]
+        evaluated.to_mesh_clear()
+        self.name, self.faces = mesh_name, len(polys)
+        self.tree = BVHTree.FromPolygons(verts, polys)
+        # Face winding decides the normal direction; a point well in front of the chest must read as outside.
+        loc, normal, _, _ = self.tree.find_nearest(Vector((0.0, -1.0, 1.15)))
+        self.sign = 1.0 if (Vector((0.0, -1.0, 1.15)) - loc).dot(normal) > 0 else -1.0
+
+    def front_y(self, x, z):
+        """Y of the shirt front at (x, z), or None outside the torso."""
+        hit = self.tree.ray_cast(Vector((x, -1.0, z)), Vector((0.0, 1.0, 0.0)))
+        return hit[0].y if hit[0] is not None else None
+
+    def signed_distance(self, p):
+        loc, normal, _, _ = self.tree.find_nearest(p)
+        return (p - loc).dot(normal) * self.sign if loc is not None else 1.0
+
+
+def segment_distance(p1, q1, p2, q2):
+    """Closest points between two segments and their distance."""
+    d1, d2, r = q1 - p1, q2 - p2, p1 - p2
+    a, e, f = d1.dot(d1), d2.dot(d2), d2.dot(r)
+    c, b = d1.dot(r), d1.dot(d2)
+    denom = a * e - b * b
+    s = min(1.0, max(0.0, (b * f - c * e) / denom)) if denom > 1e-12 else 0.0
+    t = (b * s + f) / e if e > 1e-12 else 0.0
+    if t < 0.0 or t > 1.0:
+        t = min(1.0, max(0.0, t))
+        s = min(1.0, max(0.0, (b * t - c) / a)) if a > 1e-12 else 0.0
+    c1, c2 = p1 + d1 * s, p2 + d2 * t
+    return (c1 - c2).length, c1, c2
+
+
+def image_reference(frames):
+    """Signer's neutral shoulder width and shoulder-to-hip height in normalised image units.
+
+    Taken from frames before the sign starts. Signers often hunch the shoulders while signing, so per-frame
+    shoulders are a poor ruler; the hips stay put.
+    """
+    rows = []
+    for f in frames:
+        pose = f.get("pose2d") or []
+        if len(pose) < 25:
+            continue
+        rs, ls, rh, lh = pose[12], pose[11], pose[24], pose[23]
+        rows.append((math.hypot(rs["x"] - ls["x"], rs["y"] - ls["y"]), (rh["y"] + lh["y"]) / 2 - (rs["y"] + ls["y"]) / 2))
+    if not rows:
+        raise RuntimeError("No 2D pose landmarks before the sign for the image reference")
+    return {"shoulder_width": sorted(r[0] for r in rows)[len(rows) // 2], "shoulder_height": sorted(r[1] for r in rows)[len(rows) // 2],
+            "frames": len(rows)}
+
+
+def video_joint_xz(solver, frame, index, ref):
+    """Image position of pose landmark ``index`` mapped onto the avatar: across from the hip centre in neutral
+    shoulder widths, up from the hips in neutral shoulder-to-hip heights."""
+    pose = frame.get("pose2d") or []
+    if len(pose) < 25:
+        return None
+    rh, lh, j = pose[24], pose[23], pose[index]
+    hip_x, hip_y = (rh["x"] + lh["x"]) / 2, (rh["y"] + lh["y"]) / 2
+    h = solver.head
+    a_rs, a_ls = h["upperarm01.R"], h["upperarm01.L"]
+    a_sh = (a_rs.z + a_ls.z) / 2
+    a_hip = (h["upperleg01.L"].z + h["upperleg01.R"].z) / 2
+    # Image right is the signer's left, avatar +X. Each axis uses its own ruler, so the image aspect cancels.
+    x = (j["x"] - hip_x) / ref["shoulder_width"] * (a_ls.x - a_rs.x)
+    z = a_hip + (hip_y - j["y"]) / ref["shoulder_height"] * (a_sh - a_hip)
+    return x, z
+
+
+def hand_along_forearm(solver, side, forearm, inward, flex_deg=0.0, up=0.0):
+    """Wrist orientation continuing the forearm with the palm turned toward ``inward``.
+
+    ``up`` 0..1 turns the hand from the forearm line toward pointing straight up; ``flex_deg`` then bends it
+    toward the palm.
+    """
+    s = side
+    rest_forward = (solver.head[f"finger3-1.{s}"] - solver.head[f"wrist.{s}"]).normalized()
+    rest_across = (solver.head[f"finger2-1.{s}"] - solver.head[f"finger5-1.{s}"]).normalized()
+    rest_palm = rest_forward.cross(rest_across).normalized() * (1.0 if side == "L" else -1.0)
+    forward = forearm.lerp(Vector((0.0, 0.0, 1.0)), up).normalized() if up > 0 else forearm
+    palm = inward - forward * inward.dot(forward)
+    if palm.length < 1e-6:
+        return None
+    palm.normalize()
+    if flex_deg:
+        axis = forward.cross(palm).normalized()
+        forward = (Matrix.Rotation(math.radians(flex_deg), 3, axis) @ forward).normalized()
+        palm = (Matrix.Rotation(math.radians(flex_deg), 3, axis) @ palm).normalized()
+    return from_basis(rest_forward, rest_palm, forward, palm) @ solver.rest[f"wrist.{s}"]
+
+
+def apply_body_contact(solver, tracks, frames, specs, torso, ref, flex_deg=10.0, up=0.0, protract=0.0, follow=False):
+    """Each listed fist rests on the shirt front during its window, the forearm lying against the chest.
+
+    Wrist and elbow positions in the image plane follow the video directly, measured against the signer's
+    neutral body (see ``image_reference``). Depth, which MediaPipe estimates poorly, comes from the contact:
+    the fist is pushed back until its nearest joint is ``gap`` in front of the shirt. The elbow swings about
+    the shoulder-to-wrist axis toward its image position while keeping the forearm out of the torso; an arm
+    listed later also crosses in front of the forearms listed before it, lifting off the chest if it must.
+    The hand continues the forearm, turned up by ``up`` and bent ``flex_deg`` toward the palm, with the palm
+    toward the chest. ``protract`` degrees swing each clavicle forward, as signers round their shoulders
+    when the arms wrap the chest.
+
+    With ``follow``, the listed arms also track the image positions over the whole segment, keeping the
+    solved depth and hand orientation of the video pose, and blend into the contact pose in its window.
+    """
+    times = [f["t"] for f in frames]
+    ramp = 0.15
+    order = [spec["side"] for spec in specs]
+    weights = {}
+    for spec in specs:
+        a, b = spec["window"]
+        row = []
+        for t in times:
+            w = min(1.0, (t - (a - ramp)) / ramp, ((b + ramp) - t) / ramp)
+            row.append(ease(max(0.0, w)) if a - ramp <= t <= b + ramp else 0.0)
+        weights[spec["side"]] = row
+    active = list(range(len(frames))) if follow else [i for i in range(len(frames)) if any(weights[s][i] > 0 for s in order)]
+    names = [f"{b}.{s}" for s in order for b in ARM]
+    if protract:
+        names += [f"clavicle.{s}" for s in order]
+        clavicle = {s: protraction(solver, s, protract) for s in order}
+    for name in names:
+        tracks.setdefault(name, [Quaternion() for _ in frames])
+
+    def image_track(index):
+        """Image-plane joint positions, lightly smoothed; frames without landmarks reuse their neighbours."""
+        raw = [video_joint_xz(solver, f, index, ref) for f in frames]
+        known = [i for i, v in enumerate(raw) if v is not None]
+        if not known:
+            raise RuntimeError("No 2D pose landmarks for body contact")
+        filled = [raw[min(known, key=lambda k: abs(k - i))] for i in range(len(frames))]
+        span = lambda i: range(max(0, i - 2), min(len(frames), i + 3))
+        return [tuple(sum(filled[j][c] * (3 - abs(i - j)) for j in span(i)) / sum(3 - abs(i - j) for j in span(i)) for c in (0, 1))
+                for i in range(len(frames))]
+
+    wrist_xz = {s: image_track(POSE[s][2]) for s in order}
+    elbow_xz = {s: image_track(POSE[s][1]) for s in order}
+    inward = Vector((0.0, 1.0, 0.0))
+    cy, half_width, half_depth = TORSO_KEEP_OUT
+
+    def solve_side(local, side, i, degrees, obstacles, hint, contact, gap=0.0, lift=0.0, depth=None, orient=None, forearm=None):
+        """Place one arm for a given elbow swing; returns (locals, cost, facts).
+
+        Contact mode pushes the fist onto the shirt, ``lift`` further out, and turns the hand along the
+        forearm. Follow mode keeps the wrist depth of the video pose, moved in front of the shirt if needed,
+        and the hand's orientation relative to the forearm (``orient`` with the video ``forearm`` direction).
+        """
+        x, z = wrist_xz[side][i]
+        elbow_goal = elbow_xz[side][i]
+        shoulder = shoulder_frame(solver, local, side)[1]
+        if contact:
+            front = torso.front_y(x, z)
+            target = Vector((x, (front if front is not None else -0.2) - 0.06, z))
+        else:
+            front = torso.front_y(x, z)
+            target = Vector((x, (depth if front is None else min(depth, front - FOREARM_RADIUS - 0.02)) - lift, z))
+        res = None
+        for _ in range(4 if contact else 1):
+            h = swivel_hint(solver, side, target, hint, degrees, shoulder)
+            if contact:
+                res = solve_arm_to(solver, local, side, target, h, orient or solver.rest[f"wrist.{side}"])
+                pose = Pose(solver, {**local, **res})
+                elbow, wrist = pose.bone(f"lowerarm01.{side}")[1], pose.bone(f"wrist.{side}")[1]
+                orient = hand_along_forearm(solver, side, (wrist - elbow).normalized(), inward, flex_deg, up) or orient
+            res = solve_arm_to(solver, local, side, target, h, orient)
+            if not contact:
+                pose = Pose(solver, {**local, **res})
+                new = (pose.bone(f"wrist.{side}")[1] - pose.bone(f"lowerarm01.{side}")[1]).normalized()
+                res = solve_arm_to(solver, local, side, target, h, forearm.rotation_difference(new).to_matrix() @ orient)
+                break
+            pose = Pose(solver, {**local, **res})
+            # Push the hand back until the joint nearest the chest sits ``gap`` (plus ``lift``) in front of the shirt.
+            shift = None
+            for p in fist_points(pose, side):
+                fy = torso.front_y(p.x, p.z)
+                if fy is not None:
+                    need = (fy - gap - lift) - p.y
+                    shift = need if shift is None else min(shift, need)
+            if shift is None:
+                break
+            target.y += shift
+            if abs(shift) < 5e-4:
+                break
+        pose = Pose(solver, {**local, **res})
+        elbow, wrist = pose.bone(f"lowerarm01.{side}")[1], pose.bone(f"wrist.{side}")[1]
+        reach = (wrist - target).length
+        pen, gaps = 0.0, []
+        # Forearm only: the shoulder joint sits inside the bulky shirt, and the sleeve hides the upper arm.
+        for k in range(1, 10):
+            sd = torso.signed_distance(elbow.lerp(wrist, k / 10)) - FOREARM_RADIUS
+            pen += max(0.0, -sd)
+            gaps.append(max(0.0, sd))
+        elbow_off = math.hypot(elbow.x - elbow_goal[0], elbow.z - elbow_goal[1])
+        cost = 10000.0 * reach + 5000.0 * pen
+        if contact:
+            # Forearm lying on the chest: penalise daylight beyond 1.5 cm, averaged along the forearm.
+            cost += 100.0 * sum(max(0.0, g - 0.015) for g in gaps) / len(gaps)
+        cost += 300.0 * lift
+        cost += 1000 * max(0.0, elbow.z - (shoulder.z - 0.05))
+        cost += 1000 * max(0.0, 1.0 - math.hypot(elbow.x / half_width, (elbow.y - cy) / half_depth)) * half_width
+        # Elbow where the video shows it in the image plane: 2 per cm.
+        cost += 200.0 * elbow_off + 0.01 * abs(degrees)
+        over = 0.0
+        for e2, w2 in obstacles:
+            dist, c1, c2 = segment_distance(elbow, wrist, e2, w2)
+            over += max(0.0, 2 * WRIST_RADIUS - dist)
+            # This forearm crosses in front of the earlier one.
+            over += max(0.0, c1.y - (c2.y - 2 * WRIST_RADIUS)) if dist < 3 * FOREARM_RADIUS else 0.0
+        cost += 1500.0 * over
+        facts = {"elbow": elbow, "wrist": wrist, "penetration_cm": round(pen * 100, 2), "forearm_gap_cm": round(100 * sum(gaps) / len(gaps), 2),
+                 "arm_overlap_cm": round(over * 100, 2), "reach_error_cm": round(reach * 100, 2), "lift_cm": round(lift * 100, 2)}
+        return res, cost, facts
+
+    def with_clavicles(local, i):
+        if protract:
+            for s in order:
+                local[f"clavicle.{s}"] = Quaternion().slerp(clavicle[s], weights[s][i])
+        return local
+
+    def video_state(i):
+        local = {name: track[i] for name, track in tracks.items()}
+        video = Pose(solver, local)
+        return local, {s: {"hint": video.bone(f"lowerarm01.{s}")[1], "depth": video.bone(f"wrist.{s}")[1].y,
+                           "orient": video.bone(f"wrist.{s}")[0],
+                           "forearm": (video.bone(f"wrist.{s}")[1] - video.bone(f"lowerarm01.{s}")[1]).normalized()} for s in order}
+
+    # Pass 1: best elbow swing per frame, per mode; the outer arm also picks how far it lifts off the chest.
+    plan = {}
+    for i in active:
+        local, base = video_state(i)
+        with_clavicles(local, i)
+        obstacles, entry = [], {}
+        for spec in specs:
+            side, w = spec["side"], weights[spec["side"]][i]
+            b = base[side]
+            entry[side] = {}
+            follow_facts = contact_facts = None
+            # An outer arm may move forward off the chest to pass in front of the arms already placed.
+            lifts = [k / 100 for k in range(0, 13, 2)] if obstacles else [0.0]
+
+            def search(pick):
+                best = min(((d, lift) for d in range(-90, 91, 6) for lift in lifts), key=lambda c: pick(*c)[1])
+                return min(((d, best[1]) for d in range(best[0] - 5, best[0] + 6)), key=lambda c: pick(*c)[1])
+
+            if follow:
+                pick = lambda d, lift: solve_side(local, side, i, d, obstacles, b["hint"], False, lift=lift, depth=b["depth"],
+                                                  orient=b["orient"], forearm=b["forearm"])
+                best = search(pick)
+                entry[side]["follow"] = {"angle": float(best[0]), "lift": best[1]}
+                follow_facts = pick(*best)[2]
+            if w > 0:
+                pick = lambda d, lift: solve_side(local, side, i, d, obstacles, b["hint"], True, spec["gap"], lift)
+                best = search(pick)
+                entry[side]["contact"] = {"angle": float(best[0]), "lift": best[1]}
+                contact_facts = pick(*best)[2]
+            facts = contact_facts if contact_facts is not None and (w >= 0.5 or follow_facts is None) else follow_facts
+            if facts is None:
+                # This arm is left to the video here; it still blocks the arms listed after it.
+                video = Pose(solver, local)
+                obstacles.append((video.bone(f"lowerarm01.{side}")[1], video.bone(f"wrist.{side}")[1]))
+            else:
+                obstacles.append((facts["elbow"], facts["wrist"]))
+        plan[i] = entry
+    # Smooth the chosen angles and lifts over time so the elbows do not hop between neighbouring optima.
+    for side in order:
+        for mode, keys in (("follow", ("angle", "lift")), ("contact", ("angle", "lift"))):
+            idx = [i for i in active if mode in plan[i][side]]
+            for key in keys:
+                raw = [plan[i][side][mode][key] for i in idx]
+                for k, i in enumerate(idx):
+                    window = [(4 - abs(k - j), raw[j]) for j in range(max(0, k - 3), min(len(raw), k + 4)) if abs(idx[j] - i) <= 3]
+                    plan[i][side][mode][f"smooth_{key}"] = sum(wt * v for wt, v in window) / sum(wt for wt, _ in window)
+
+    # Pass 2: solve with the smoothed values, blend follow and contact by the contact weight, write tracks.
+    def blend(a, b, w):
+        return a.slerp(b, w) if a.dot(b) >= 0 else a.slerp(-b, w)
+
+    stats = []
+    for i in active:
+        local, base = video_state(i)
+        final, obstacles, row = with_clavicles(dict(local), i), [], {"t": round(times[i], 3)}
+        if protract:
+            for s in order:
+                tracks[f"clavicle.{s}"][i] = final[f"clavicle.{s}"]
+        for spec in specs:
+            side, w = spec["side"], weights[spec["side"]][i]
+            p, b = plan[i][side], base[side]
+            res_f = res_c = facts_f = facts_c = None
+            if "follow" in p:
+                res_f, _, facts_f = solve_side(final, side, i, p["follow"]["smooth_angle"], obstacles, b["hint"], False,
+                                               lift=p["follow"]["smooth_lift"], depth=b["depth"], orient=b["orient"], forearm=b["forearm"])
+            if "contact" in p:
+                res_c, _, facts_c = solve_side(final, side, i, p["contact"]["smooth_angle"], obstacles, b["hint"], True,
+                                               spec["gap"], p["contact"]["smooth_lift"])
+            for name in set(res_f or {}) | set(res_c or {}):
+                if res_f is not None and res_c is not None:
+                    q = blend(res_f[name], res_c[name], w)
+                elif res_f is not None:
+                    q = res_f[name]
+                else:
+                    q = blend(tracks[name][i], res_c[name], w)
+                tracks[name][i] = q
+                final[name] = q
+            result = Pose(solver, final)
+            elbow, wrist = result.bone(f"lowerarm01.{side}")[1], result.bone(f"wrist.{side}")[1]
+            obstacles.append((elbow, wrist))
+            facts = facts_c if res_c is not None and (w >= 0.5 or res_f is None) else facts_f
+            if facts is None:
+                continue
+            row[side] = {"contact_weight": round(w, 2),
+                         "wrist_image_error_cm": round(100 * math.hypot(wrist.x - wrist_xz[side][i][0], wrist.z - wrist_xz[side][i][1]), 2),
+                         "elbow_image_error_cm": round(100 * math.hypot(elbow.x - elbow_xz[side][i][0], elbow.z - elbow_xz[side][i][1]), 2),
+                         **{k: v for k, v in facts.items() if k not in ("elbow", "wrist")}}
+        stats.append(row)
+    if follow:
+        # Frame-by-frame solves outside the contact window still flicker between neighbouring elbow
+        # solutions; a light pass over the result evens them out. Stats above are before this pass.
+        for name in names:
+            tracks[name] = smooth(align(tracks[name]), 2)
+    return {"torso_mesh": torso.name, "torso_faces": torso.faces, "image_reference": ref, "follow": follow, "flex_deg": flex_deg,
+            "hand_up": up, "clavicle_protraction_deg": protract, "smoothed_after_radius": 2 if follow else 0, "frames": stats}
+
+
 # ---------- main ----------
 
 def main():
@@ -862,6 +1237,20 @@ def main():
         contact_stats = apply_hand_contact(solver, tracks, frames, (float(parts[2]), float(parts[3])), gap_cm, level, args.contact_thumb_up, args.contact_swivel)
         for name in tracks:
             tracks[name] = align(tracks[name])
+    body_stats = {}
+    if args.body_contact:
+        specs = []
+        for spec in args.body_contact:
+            parts = spec.split(":")
+            if len(parts) not in (3, 4) or parts[0] not in ("L", "R") or parts[0] in [s["side"] for s in specs]:
+                raise RuntimeError(f"Invalid --body-contact {spec}")
+            specs.append({"side": parts[0], "window": (float(parts[1]), float(parts[2])),
+                          "gap": (float(parts[3]) if len(parts) == 4 else 2.5) / 100})
+        reference = image_reference([f for f in raw["frames"] if f["t"] < args.body_reference_end])
+        body_stats = apply_body_contact(solver, tracks, frames, specs, Torso(armature), reference, args.body_flex, args.body_hand_up,
+                                        args.body_protract, args.body_follow)
+        for name in tracks:
+            tracks[name] = align(tracks[name])
     wrist_limited = {}
     if args.wrist_limit > 0:
         for name in ("wrist.L", "wrist.R"):
@@ -875,7 +1264,20 @@ def main():
     identity = Quaternion()
     action = bpy.data.actions.new(clip)
     armature.animation_data_create()
+    # Facial Morph Targets live on the body's Shape Keys: one Action with an OBJECT slot and a KEY slot.
+    # Every core NMM_ target is keyed to 0. Without keys the GLB exporter writes the Shape Key values of
+    # its session as the default morph weights, which came out as 1 for all six targets, and the web
+    # viewer then shows every expression at once.
+    body = bpy.data.objects.get("Human")
+    if body is None or body.data.shape_keys is None:
+        raise RuntimeError("Human Shape Keys missing")
+    shape_keys = body.data.shape_keys
+    object_slot = action.slots.new(id_type="OBJECT", name=armature.name)
+    key_slot = action.slots.new(id_type="KEY", name=shape_keys.name)
     armature.animation_data.action = action
+    armature.animation_data.action_slot = object_slot
+    shape_keys.animation_data_create().action = action
+    shape_keys.animation_data.action_slot = key_slot
     keyed = 0
     for name, track in tracks.items():
         values = {1: identity}
@@ -905,6 +1307,14 @@ def main():
                 point.interpolation = "LINEAR"
             fcurve.update()
             keyed += len(frames_sorted)
+
+    for name in CORE_NMM:
+        fcurve = action.fcurve_ensure_for_datablock(shape_keys, f'key_blocks["{name}"].value', index=0, group_name=name)
+        fcurve.keyframe_points.add(2)
+        fcurve.keyframe_points.foreach_set("co", (1.0, 0.0, float(last), 0.0))
+        for point in fcurve.keyframe_points:
+            point.interpolation = "LINEAR"
+        fcurve.update()
 
     scene.frame_start = 1
     scene.frame_end = last
@@ -946,6 +1356,8 @@ def main():
         "arm_mode": args.arm_mode,
         "hand_depth_scale": args.hand_depth_scale,
         "hand_contact": {"spec": args.contact, "thumb_up": args.contact_thumb_up, "elbow_swivel": args.contact_swivel, **contact_stats} if args.contact else None,
+        "body_contact": {"specs": args.body_contact, **body_stats} if args.body_contact else None,
+        "nmm_keys": {"targets": list(CORE_NMM), "value": 0.0, "frames": [1, last]},
         "outlier_threshold_deg": args.outlier_deg,
         "forearm_twist_split": list(solver.twist_split),
         "wrist_limit_deg": args.wrist_limit,

@@ -32,6 +32,31 @@
   "depth_scale": 0.5,
   "arm_mode": "ik",
   "hand_depth_scale": 0.3,
+  "hand_contact": null,
+  "body_contact": null,
+  "nmm_keys": {
+    "targets": [
+      "NMM_BROW_RAISE_L",
+      "NMM_BROW_RAISE_R",
+      "NMM_EYE_BLINK_L",
+      "NMM_EYE_BLINK_R",
+      "NMM_LIPS_ROUND",
+      "NMM_LIPS_SPREAD"
+    ],
+    "value": 0.0,
+    "frames": [
+      1,
+      49
+    ]
+  },
+  "outlier_threshold_deg": 0.0,
+  "forearm_twist_split": [
+    0.0,
+    0.5
+  ],
+  "wrist_limit_deg": 0.0,
+  "wrist_frames_limited": {},
+  "outliers_removed": {},
   "handshape_overrides": [
     {
       "side": "R",
@@ -85,6 +110,6 @@
   "neutral_frame_1": true,
   "output": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\blender\\working\\signs\\S006\\S006.blend",
-    "sha256": "1DDB272A8F089D491F7A74E6123C05C2A4D021B9D24B4DF07840FA25C84D9825"
+    "sha256": "E620B5C89385112196E96F1538A7477B14AD6ACC58AF29998F0B8CDD6A0B4BB5"
   }
 }

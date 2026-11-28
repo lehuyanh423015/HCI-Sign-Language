@@ -8,20 +8,20 @@
     "status": "REFERENCE_PENDING"
   },
   "reference": {
-    "reference_source": "QIPEDC, từ điển ngôn ngữ ký hiệu Việt Nam, qua bản sao Hugging Face Lakeserl/SignConnect",
-    "reference_url": "https://huggingface.co/datasets/Lakeserl/SignConnect",
+    "reference_source": "QIPEDC, từ điển ngôn ngữ ký hiệu Việt Nam",
+    "reference_url": "https://qipedc.moet.gov.vn/videos/W00042.mp4",
     "reference_author": "QIPEDC",
     "reference_date": null,
     "reference_media": [
       "W00042.mp4 (QIPEDC, nhãn \"ăn uống\"; không lưu trong repo)"
     ],
-    "reference_notes": "Bộ dữ liệu không có video riêng cho \"ăn\". Dùng phần đầu của \"ăn uống\", đoạn 1,50–2,30 giây: các đầu ngón chụm lại đưa lên chạm miệng. Video D0444 \"đồ ăn\" mở đầu bằng cùng động tác. Chưa rõ ký hiệu đứng riêng có lặp động tác chạm miệng hay không.",
+    "reference_notes": "Bộ dữ liệu không có video riêng cho \"ăn\". Dùng phần đầu của \"ăn uống\", đoạn 1,50–2,30 giây: các đầu ngón chụm lại đưa lên chạm miệng. Video D0444 \"đồ ăn\" mở đầu bằng cùng động tác. Chưa rõ ký hiệu đứng riêng có lặp động tác chạm miệng hay không. Tệp tải từ địa chỉ QIPEDC trên trùng từng byte với bản sao Hugging Face Lakeserl/SignConnect dùng ban đầu. Chưa xác nhận quyền sử dụng.",
     "source_verification_status": "NOT YET TESTED"
   },
   "production": {
     "master_avatar_version": "1.0.0",
     "master_avatar_sha256": "DCA77E3D11463C25B783310D057CFD64C38D04A6D89A0F181B27F9CA143C5FEC",
-    "animation_version": "0.2.0-draft",
+    "animation_version": "0.2.1-draft",
     "animation_file": "blender/working/signs/S006/S006.blend",
     "export_file": "assets/exports/signs/S006.glb",
     "animation_clips": [
@@ -33,7 +33,7 @@
     "technical_review_status": "NOT YET TESTED",
     "linguistic_review_status": "NOT YET TESTED",
     "reviewer": null,
-    "review_notes": "Bản nháp dựng tự động từ điểm mốc MediaPipe bằng blender/scripts/retarget_landmarks_to_sign.py; cần Huy Anh duyệt kỹ thuật, Thảo xác nhận nguồn và người thành thạo kiểm chứng.",
+    "review_notes": "Bản nháp dựng tự động từ điểm mốc MediaPipe bằng blender/scripts/retarget_landmarks_to_sign.py; cần Huy Anh duyệt kỹ thuật, Thảo xác nhận nguồn và người thành thạo kiểm chứng. Bản 0.2.1-draft giữ nguyên chuyển động của 0.2.0-draft (keyframe trùng tuyệt đối, dựng với --outlier-deg 0), chỉ sửa khuôn mặt trung tính trong GLB. Từ 2026-11-29, Action có thêm khóa 0 cho cả 6 Morph Target NMM_ ở frame đầu và cuối; trước đó GLB xuất ra mang trọng số mặc định 1 cho cả 6 biểu cảm.",
     "approval_date": null
   },
   "non_manual_markers": {
