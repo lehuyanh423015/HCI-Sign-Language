@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Link, useLocation } from "react-router-dom";
 import {
   Hand,
   House,
@@ -49,27 +49,27 @@ export function App() {
   });
   const { user } = useAccount();
   const { pathname: path, search } = useLocation();
-  const navigate = useNavigate();
   const { preferences } = usePreferences();
   useEffect(() => {
     document.documentElement.classList.toggle('signquest-large', preferences.largeText);
     return () => document.documentElement.classList.remove('signquest-large');
   }, [preferences.largeText]);
-  const animePath = path === '/anime' || path.startsWith('/anime/');
+  const explicitMode = path === '/hoc-tap' ? 'classic'
+    : path === '/phieu-luu' || path.startsWith('/phieu-luu/') ? 'anime' : null;
   const [animePreference, setAnimePreference] = useState(() => {
-    try { return animePath || localStorage.getItem('hci-vsl:theme') !== 'classic'; }
+    if (explicitMode) return explicitMode === 'anime';
+    try { return localStorage.getItem('hci-vsl:theme') !== 'classic'; }
     catch { return true; }
   });
-  const anime = animePath || animePreference;
-  const home = anime ? '/anime' : '/';
+  const anime = explicitMode ? explicitMode === 'anime' : animePreference;
+  if (anime !== animePreference) setAnimePreference(anime);
+  useEffect(() => {
+    if (!explicitMode) return;
+    try { localStorage.setItem('hci-vsl:theme', explicitMode); } catch { /* session only */ }
+  }, [explicitMode]);
+  const home = anime ? '/phieu-luu' : '/hoc-tap';
   const navigation = [{ ...links[0], to: home }, ...links.slice(1)];
-  const animatePage = anime && ['/anime', '/lessons', '/practice', '/review', '/results', '/progress', '/settings', '/about', '/profiles'].includes(path);
-  function changeTheme() {
-    const next = !anime;
-    setAnimePreference(next);
-    try { localStorage.setItem('hci-vsl:theme', next ? 'anime' : 'classic'); } catch { /* session only */ }
-    if (next || animePath) void navigate(next ? '/anime' : '/');
-  }
+  const animatePage = anime && ['/phieu-luu', '/lessons', '/practice', '/review', '/results', '/progress', '/settings', '/about', '/profiles'].includes(path);
   const demo = path.startsWith('/demo') || new URLSearchParams(search).get('demo') === '1';
   const activeProfile = user && !demo ? user.id : profile;
   const lastPath = useRef(path);
@@ -80,7 +80,7 @@ export function App() {
       window.scrollTo(0,0);
     }
   }, [path]);
-  const group = path === '/anime/practice' ? 'Luyện cùng Linh' :
+  const group = path === '/phieu-luu/luyen-cung-linh' ? 'Luyện cùng Linh' :
     path === '/settings' ? 'Cài đặt' : path === '/about' ? 'Hướng dẫn' : path === '/profiles' ? 'Hồ sơ' :
     [...navigation, ...tools].find((x) =>
       x.to === "/" ? path === "/" : path.startsWith(x.to),
@@ -121,14 +121,16 @@ export function App() {
           </details>
         </aside>
         <div className="stage">
-          <header className="topbar">
+          <header className="topbar signquest-topbar">
             <span className="crumb">
               <Hand size={18} /> <span className="crumb-label">Không gian học</span> <ChevronRight size={15} />{" "}
               <strong>{group}</strong>
             </span>
-            <div className="account-actions"><Link className="theme-toggle signquest-settings-link" to="/settings" aria-label="Cài đặt"><Settings size={18} aria-hidden="true" /></Link><button className="theme-toggle signquest-mode-link" type="button" onClick={changeTheme}>
-              <Sparkles size={17} aria-hidden="true" /> {anime ? 'Cổ điển' : 'Anime'}
-            </button><AccountMenu/>{demo && <label className="profile">
+            <nav className="signquest-mode-picker" aria-label="Chế độ giao diện">
+              <Link to="/hoc-tap" aria-current={anime ? undefined : 'true'}><BookOpen size={17} aria-hidden="true" /> Học tập</Link>
+              <Link to="/phieu-luu" aria-current={anime ? 'true' : undefined}><Sparkles size={17} aria-hidden="true" /> Phiêu lưu cùng Linh</Link>
+            </nav>
+            <div className="account-actions"><Link className="theme-toggle signquest-settings-link" to="/settings" aria-label="Cài đặt"><Settings size={18} aria-hidden="true" /></Link><AccountMenu/>{demo && <label className="profile">
               <UserRound size={18} />
               <select
                 aria-label="Hồ sơ minh họa"

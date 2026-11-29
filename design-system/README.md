@@ -4,7 +4,7 @@
 
 React và React Router chia sẻ luồng tài khoản, danh mục bài đã duyệt, quiz và lịch ôn. Trình xem Three.js phát clip theo metadata của từng bài. Linh có GLB chứa VRM 0 và clip S001 dùng để xem trước kỹ thuật.
 
-`/anime` là lối vào giao diện Anime. Lựa chọn giao diện áp dụng khi đi qua các tuyến học hiện có. Giao diện cổ điển có thể bật lại từ thanh trên cùng. Quyền truy cập, phân loại nội dung, API và dữ liệu JSON dùng chung.
+`/hoc-tap` mở **Học tập**, còn `/phieu-luu` mở **Phiêu lưu cùng Linh**. Cả hai tên luôn hiện trên thanh trên cùng. Lựa chọn gần nhất áp dụng khi đi qua các tuyến dùng chung như Bài học và Ôn tập. Đường dẫn cũ `/anime` chuyển đến Phiêu lưu cùng Linh.
 
 ## Quy chuẩn hình ảnh
 
@@ -22,7 +22,7 @@ Mỗi bài được đánh dấu hoàn thành nhận 50 XP, mỗi ngày hoàn th
 
 | Thành phần | Hành vi |
 |---|---|
-| Nút giao diện ở thanh trên cùng | Mở Anime hoặc quay lại Cổ điển, lưu lựa chọn |
+| Bộ chọn chế độ ở thanh trên cùng | Hai liên kết có tên và URL riêng, đánh dấu chế độ đang dùng và lưu lựa chọn |
 | Khung thoại của Linh | Đọc được nguyên câu ngay từ đầu bằng công nghệ hỗ trợ |
 | Nhiệm vụ | Liên kết đến nơi thực hiện, có trạng thái hoàn thành bằng chữ |
 | Thanh XP và bài học | Có nhãn và giá trị cho trình đọc màn hình |

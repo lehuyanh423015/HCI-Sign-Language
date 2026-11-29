@@ -12,4 +12,6 @@
 
 Khi phát, tạm dừng hoặc tua ký hiệu, giữ nguyên tư thế và chuyển động đã biên soạn. Chế độ nghỉ tách khỏi clip. Khi bật `prefers-reduced-motion`, hiện ngay nội dung, bỏ hiệu ứng trang trí và tránh phát tự động. Trình xem giới hạn mật độ điểm ảnh và chỉ nạp mô hình 3D ở tuyến có trình xem.
 
+Ở Phiêu lưu cùng Linh, ảnh Linh xuất hiện với lò xo nhẹ trong 500ms. Hai tia sao hiện lần lượt rồi nằm yên. Dòng nhiệm vụ hiện sau các thẻ học. Hiệu ứng này chỉ chạy ở trang giới thiệu, và dừng khi dùng Giảm hiệu ứng.
+
 CSS trong `apps/web/src/styles/anime.css` dùng phần Spring In, Stagger và Confetti của Motion Ref để phản hồi khi chọn, xuất hiện thẻ và nhận thưởng. Lời thoại dùng một lớp hiển thị theo bước và một bản đầy đủ dành cho công nghệ hỗ trợ. Hiệu ứng lò xo dùng đường cong CSS có độ bật nhẹ. [Motion Ref](https://github.com/joepUI/motion-ref-skill)

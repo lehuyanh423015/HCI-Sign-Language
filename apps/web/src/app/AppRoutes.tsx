@@ -27,9 +27,12 @@ export function AppRoutes({ anime = false }: { anime?: boolean } = {}) {
       <Route path="/register" element={<AccountPage key="register" registering/>}/>
       <Route path="/admin" element={<RequireAccount admin><AdminDashboard/></RequireAccount>}/>
       <Route path="/admin/catalog" element={<RequireAccount admin><AdminPage/></RequireAccount>}/>
-      <Route path="/" element={anime ? <Navigate to="/anime" replace /> : <Home />} />
-      <Route path="/anime" element={<AnimeHome />} />
-      <Route path="/anime/practice" element={<AnimePractice />} />
+      <Route path="/" element={anime ? <Navigate to="/phieu-luu" replace /> : <Home />} />
+      <Route path="/hoc-tap" element={<Home />} />
+      <Route path="/phieu-luu" element={<AnimeHome />} />
+      <Route path="/phieu-luu/luyen-cung-linh" element={<AnimePractice />} />
+      <Route path="/anime" element={<Navigate to="/phieu-luu" replace />} />
+      <Route path="/anime/practice" element={<Navigate to="/phieu-luu/luyen-cung-linh" replace />} />
       <Route path="/home" element={<Navigate to="/" replace />} />
       <Route path="/learn" element={<Navigate to="/lessons" replace />} />
       <Route path="/practice" element={<PracticeHub />} />

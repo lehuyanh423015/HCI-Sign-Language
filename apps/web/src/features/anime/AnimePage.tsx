@@ -5,6 +5,12 @@ import { useLearning } from '../../app/LearningState';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
 import { useAnimeProgress } from './progress';
 import { dueEntries } from '../adaptive/history';
+import { s001Animations } from '../technical/s001Animations';
+
+const drills = [
+  s001Animations.greeting, s001Animations.lift, s001Animations.wave,
+  { label: 'Luyện hạ tay', practice: { label: 'Luyện hạ tay', range: [1.53, 2] as const } },
+];
 
 export function AnimeHome() {
   const { profile, signs, entries, resume, loading, error } = useLearning();
@@ -15,7 +21,7 @@ export function AnimeHome() {
     !rows.some((row) => row.kind === 'lesson' && row.key === sign.id)) ?? signs[0];
   const action = due.length ? { to: '/review', label: 'Ôn ký hiệu đến hạn' }
     : next ? { to: '/lessons/' + next.id, label: resume === next.id ? 'Tiếp tục bài học' : 'Bắt đầu học' }
-      : { to: '/anime/practice', label: 'Thử trình xem 3D' };
+      : { to: '/phieu-luu/luyen-cung-linh', label: 'Bắt đầu cùng Linh' };
   const done = signs.filter((sign) => rows.some((row) => row.kind === 'lesson' && row.key === sign.id)).length;
   const practiced = rows.some((row) => row.kind === 'practice' && row.day === stats.today);
   const progress = (value: number, max: number, label: string) => (
@@ -26,7 +32,7 @@ export function AnimeHome() {
   return <div className="anime-home">
     <section className="anime-hero" aria-labelledby="anime-title">
       <div className="anime-hero-copy">
-        <span className="anime-kicker"><Sparkles size={17} aria-hidden="true" /> Học cùng Linh</span>
+        <span className="anime-kicker"><Sparkles size={17} aria-hidden="true" /> Phiêu lưu cùng Linh</span>
         <h1 id="anime-title">Học ký hiệu<em>qua thế giới 3D.</em></h1>
         <div className="anime-dialogue">
           <strong>Linh</strong>
@@ -44,6 +50,7 @@ export function AnimeHome() {
       </div>
       <div className="anime-portrait">
         <Sparkles className="anime-portrait-star" aria-hidden="true" />
+        <Star className="anime-portrait-star adventure-star-small" aria-hidden="true" />
         <img src="/images/linh-preview.webp" width="640" height="640" alt="Linh, nhân vật hướng dẫn 3D, đang chào bằng hai tay" />
       </div>
     </section>
@@ -70,7 +77,7 @@ export function AnimeHome() {
         <Link className="quest-inline" to="/progress">Xem tiến độ <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
     </div>
-    <Link className="quest-today" to="/practice"><Target size={19} aria-hidden="true" />
+    <Link className="quest-today" to="/phieu-luu/luyen-cung-linh"><Target size={19} aria-hidden="true" />
       {practiced ? 'Đã luyện cùng Linh hôm nay' : 'Nhiệm vụ hôm nay · Luyện cùng Linh'} <ArrowRight size={17} aria-hidden="true" /></Link>
   </div>;
 }
@@ -99,12 +106,22 @@ export function AnimeCompletion({ kind, id, viewed }: {
 
 export function AnimePractice() {
   const [viewed, setViewed] = useState(false);
+  const [selected, setSelected] = useState(0);
+  const drill = drills[selected];
   return <>
     <div className="page-heading">
       <h1>Luyện cùng Linh</h1>
       <p>S001 — Xin chào · Bản xem trước kỹ thuật, chờ xác minh ngôn ngữ.</p>
     </div>
-    <TechnicalViewer modelUrl="/models/technical/s001-vroid.glb" clipName="S001_MAIN" vrmGuide onViewed={setViewed} />
-    <AnimeCompletion kind="practice" id="S001" viewed={viewed} />
+    <fieldset className="adventure-drills">
+      <legend>Chọn đoạn luyện</legend>
+      <div>{drills.map((item, index) =>
+        <label key={item.label}><input type="radio" name="adventure-drill" checked={selected === index}
+          onChange={() => setSelected(index)} />{item.label}</label>)}</div>
+      <p>Các đoạn nâng, vẫy và hạ tay phát xuôi rồi ngược để quan sát từng phần.</p>
+    </fieldset>
+    <TechnicalViewer key={drill.label} modelUrl="/models/technical/s001-vroid.glb" clipName="S001_MAIN" vrmGuide
+      practice={drill.practice} onViewed={selected === 0 ? setViewed : undefined} />
+    {selected === 0 && <AnimeCompletion kind="practice" id="S001" viewed={viewed} />}
   </>;
 }

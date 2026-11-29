@@ -32,7 +32,7 @@ export function PracticeHub() {
         <Hand aria-hidden="true" />
         <h2>Thử trình xem cùng Linh</h2>
         <p>Bản mẫu kỹ thuật. Tập tua, xem chậm và quan sát bàn tay từ nhiều góc.</p>
-        <Link className="primary" to="/anime/practice">Mở bản mẫu</Link>
+        <Link className="primary" to="/phieu-luu/luyen-cung-linh">Mở bản mẫu</Link>
       </section>
     </div>
   </>;
@@ -111,7 +111,7 @@ export function AboutPage() {
     <div className="quest-grid">
       <section className="panel quest-panel"><Hand aria-hidden="true" /><h2>Quan sát ký hiệu</h2>
         <p>Phát rồi tạm dừng ở tư thế cần xem. Chọn 0,5× để xem chậm. Dùng mục Góc nhìn để xoay hoặc phóng to bàn tay.</p>
-        <Link to="/anime/practice">Thử trình xem của Linh</Link>
+        <Link to="/phieu-luu/luyen-cung-linh">Thử trình xem của Linh</Link>
       </section>
       <section className="panel quest-panel"><BookOpen aria-hidden="true" /><h2>Nguồn học liệu</h2>
         {signs.length ? <ul className="quest-progress-list">{signs.map((sign) =>

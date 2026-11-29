@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
+import { s001Animations as animations } from './s001Animations';
 
 const avatars = {
   snow: { name: 'Khang', model: 'Snow v4.2', file: 's001-snow.glb' },
   vroid: { name: 'Linh', model: 'AvatarSample_A (VRoid)', file: 's001-vroid.glb' },
 };
 
-const animations = {
-  greeting: { label: 'Xin chào', practice: undefined },
-  lift: { label: 'Luyện nâng tay', practice: { label: 'Luyện nâng tay', range: [0, 0.54] as const } },
-  wave: { label: 'Luyện vẫy tay', practice: { label: 'Luyện vẫy tay', range: [0.54, 1.53] as const } },
-};
 
 export function SignAnimationPreviewPage() {
   const [selection, setSelection] = useState<keyof typeof avatars>('snow');

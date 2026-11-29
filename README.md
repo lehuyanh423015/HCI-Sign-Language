@@ -1,6 +1,6 @@
 # SignQuest — Học Ngôn ngữ Ký hiệu Việt Nam với avatar 3D
 
-Mở `/anime` để vào không gian học, `/practice` để chọn cách luyện, `/progress` để xem tiến độ và `/settings` để đổi tùy chọn hiển thị. [Khung MVP](docs/signquest-mvp.md) · [Design System](design-system/README.md)
+Mở `/hoc-tap` cho Học tập hoặc `/phieu-luu` cho Phiêu lưu cùng Linh. Dùng `/practice` để chọn cách luyện, `/progress` để xem tiến độ và `/settings` để đổi tùy chọn hiển thị. [Khung MVP](docs/signquest-mvp.md) · [Design System](design-system/README.md)
 
 Monorepo dùng chung cho nhóm HCI bốn thành viên. TASK-0001 chỉ dựng nền tảng kỹ thuật: web shell, hợp đồng dữ liệu/3D/adaptive, kiểm tra tự động và quy trình cộng tác. Repository **chưa chứa animation ký hiệu đã xác minh**.
 
