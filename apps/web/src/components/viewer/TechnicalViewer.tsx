@@ -160,7 +160,7 @@ export function TechnicalViewer({
     const center = bounds.getCenter(new Vector3());
     const size = bounds.getSize(new Vector3());
     const { up, forward } = skeletonBasis(model);
-    const upperBody = learner || clipName === 'S001_MAIN';
+    const upperBody = learner || /^S\d{3}_MAIN$/.test(clipName);
     const frameHeight = upperBody ? size.y * 0.75 : size.y;
     if (upperBody) center.addScaledVector(up, size.y * 0.2);
     // The rest-pose mesh is narrower than the animated arm span.

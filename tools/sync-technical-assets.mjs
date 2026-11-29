@@ -28,6 +28,10 @@ const assets = [
     source: 'assets/exports/signs/staging/S001-vroid.glb',
     destination: 's001-vroid.glb',
   },
+  ...['linh', 'khang'].map((avatar) => ({
+    source: `assets/exports/signs/staging/${avatar}-drafts.glb`,
+    destination: `${avatar}-drafts.glb`,
+  })),
 ];
 const checkOnly = process.argv.includes('--check');
 
