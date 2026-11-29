@@ -91,6 +91,13 @@ function armFor(rig, format, side) {
   return { upper, lower, hand, fingers, palmNodes, carpals };
 }
 
+// The baked QIPEDC W01497B draft starts at source time 0.15 s.
+// Ease into the existing hand-contact window and release with the source motion.
+function s004ContactWeight(time) {
+  const progress = Math.max(0, Math.min(1, (time - 0.30) / 0.15, (1.62 - time) / 0.15));
+  return progress * progress * (3 - 2 * progress);
+}
+
 function retarget(file, id, base, avatar) {
   const from = skeleton(file.json);
   const to = skeleton(base.json);
@@ -101,6 +108,8 @@ function retarget(file, id, base, avatar) {
   const targetCenter = center(target);
   const sourceWidth = position(source[0].upper).distanceTo(position(source[1].upper));
   const targetWidth = position(target[0].upper).distanceTo(position(target[1].upper));
+  const palmSpan = ({ palmNodes: [, index, pinky] }) => position(index).distanceTo(position(pinky));
+  const contactScale = palmSpan(target[0]) / palmSpan(source[0]);
   const mappings = source.map((s, i) => {
     const t = target[i];
     const sourcePalm = palm(...s.palmNodes);
@@ -148,6 +157,8 @@ function retarget(file, id, base, avatar) {
     key(bone, 'rotation');
   }
   let closest = Infinity;
+  let contactError = 0;
+  let uncorrectedError = 0;
   for (const time of times) {
     mixer.setTime(time);
     const sourceCenter = center(source);
@@ -155,6 +166,18 @@ function retarget(file, id, base, avatar) {
       const start = position(t.upper);
       const wrist = position(s.hand).sub(sourceCenter);
       wrist.set(wrist.x * targetWidth / sourceWidth, wrist.y * ratio, wrist.z * ratio).add(targetCenter);
+      // Keep the source wrist relationship in the left palm's frame, scaled
+      // by the avatar's palm size instead of its shoulder width or arm length.
+      let contactGoal;
+      const contactWeight = id === 'S004' && t === target[1] ? s004ContactWeight(time) : 0;
+      if (contactWeight > 0) {
+        const leftSource = source[0], leftTarget = target[0];
+        contactGoal = position(s.hand).sub(position(leftSource.hand))
+          .applyQuaternion(palm(...leftSource.palmNodes).invert()).multiplyScalar(contactScale)
+          .applyQuaternion(palm(...leftTarget.palmNodes)).add(position(leftTarget.hand));
+        if (contactWeight === 1) uncorrectedError = Math.max(uncorrectedError, wrist.distanceTo(contactGoal));
+        wrist.lerp(contactGoal, contactWeight);
+      }
       const ray = wrist.sub(start);
       const length = Math.min(upperLength + lowerLength - 0.001, Math.max(Math.abs(upperLength - lowerLength) + 0.001, ray.length()));
       ray.normalize();
@@ -177,10 +200,12 @@ function retarget(file, id, base, avatar) {
         if (t.carpals.includes(bone)) rotate(bone, hand.clone().multiply(rotation));
       }
       for (const { src, dst, offset } of digitsMap) rotate(dst, orientation(src).multiply(offset));
+      if (contactWeight === 1) contactError = Math.max(contactError, position(t.hand).distanceTo(contactGoal));
     }
     closest = Math.min(closest, position(target[0].hand).distanceTo(position(target[1].hand)));
   }
   console.log(`${avatar} ${id}: ${tracks.size} channels, ${times.length} samples, minimum wrist separation ${closest.toFixed(3)} m`);
+  if (id === 'S004') console.log(`  Maximum wrist offset from contact goal: ${(uncorrectedError * 100).toFixed(1)} → ${(contactError * 100).toFixed(1)} cm`);
   return { name: clip.name, times, tracks };
 }
 
