@@ -11,15 +11,21 @@ import {
   ChevronRight,
   UserRound,
   Sparkles,
+  ChartNoAxesColumnIncreasing,
+  Settings,
+  Target,
 } from "lucide-react";
 import { AppRoutes } from "./AppRoutes";
 import { AccountMenu, useAccount } from './Account';
 import { LearningProvider } from "./LearningState";
+import { usePreferences } from './Preferences';
 
 const links = [
   { to: "/", label: "Trang chủ", Icon: House },
   { to: "/lessons", label: "Bài học", Icon: BookOpen },
+  { to: "/practice", label: "Luyện tập", Icon: Target },
   { to: "/review", label: "Ôn tập", Icon: History },
+  { to: "/progress", label: "Tiến độ", Icon: ChartNoAxesColumnIncreasing },
 ];
 const tools = [
   { to: "/technical-sign-preview", label: "Bản mẫu ký hiệu", Icon: Box },
@@ -44,15 +50,20 @@ export function App() {
   const { user } = useAccount();
   const { pathname: path, search } = useLocation();
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
+  useEffect(() => {
+    document.documentElement.classList.toggle('signquest-large', preferences.largeText);
+    return () => document.documentElement.classList.remove('signquest-large');
+  }, [preferences.largeText]);
   const animePath = path === '/anime' || path.startsWith('/anime/');
   const [animePreference, setAnimePreference] = useState(() => {
-    try { return animePath || localStorage.getItem('hci-vsl:theme') === 'anime'; }
-    catch { return animePath; }
+    try { return animePath || localStorage.getItem('hci-vsl:theme') !== 'classic'; }
+    catch { return true; }
   });
   const anime = animePath || animePreference;
   const home = anime ? '/anime' : '/';
   const navigation = [{ ...links[0], to: home }, ...links.slice(1)];
-  const animatePage = anime && ['/anime', '/lessons', '/review', '/results'].includes(path);
+  const animatePage = anime && ['/anime', '/lessons', '/practice', '/review', '/results', '/progress', '/settings', '/about', '/profiles'].includes(path);
   function changeTheme() {
     const next = !anime;
     setAnimePreference(next);
@@ -70,13 +81,14 @@ export function App() {
     }
   }, [path]);
   const group = path === '/anime/practice' ? 'Luyện cùng Linh' :
+    path === '/settings' ? 'Cài đặt' : path === '/about' ? 'Hướng dẫn' : path === '/profiles' ? 'Hồ sơ' :
     [...navigation, ...tools].find((x) =>
       x.to === "/" ? path === "/" : path.startsWith(x.to),
     )?.label ??
     (path.startsWith('/admin') ? 'Quản trị' : path === '/login' || path === '/register' ? 'Tài khoản' : path.startsWith("/results") ? "Kết quả" : "Kiểm tra nhận biết");
   return (
     <LearningProvider key={activeProfile} profile={activeProfile} account={!!user && !demo}>
-      <div className={anime ? 'workspace theme-anime' : 'workspace'}>
+      <div className={['workspace', anime && 'theme-anime', preferences.reduced && 'signquest-reduced'].filter(Boolean).join(' ')}>
         <a className="skip" href="#content">
           Đến nội dung
         </a>
@@ -85,7 +97,7 @@ export function App() {
             <span className="brandmark">
               <Hand />
             </span>
-            Ký hiệu <b>3D</b>
+            <span>Sign<b>Quest</b></span>
           </Link>
           <nav aria-label="Điều hướng chính">
             {navigation.map(({ to, label, Icon }) => (
@@ -114,7 +126,7 @@ export function App() {
               <Hand size={18} /> <span className="crumb-label">Không gian học</span> <ChevronRight size={15} />{" "}
               <strong>{group}</strong>
             </span>
-            <div className="account-actions"><button className="theme-toggle" type="button" onClick={changeTheme}>
+            <div className="account-actions"><Link className="theme-toggle signquest-settings-link" to="/settings" aria-label="Cài đặt"><Settings size={18} aria-hidden="true" /></Link><button className="theme-toggle signquest-mode-link" type="button" onClick={changeTheme}>
               <Sparkles size={17} aria-hidden="true" /> {anime ? 'Cổ điển' : 'Anime'}
             </button><AccountMenu/>{demo && <label className="profile">
               <UserRound size={18} />

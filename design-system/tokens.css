@@ -1,11 +1,13 @@
 .theme-anime {
-  --anime-primary: #a78bfa;
-  --anime-secondary: #f9a8d4;
-  --anime-success: #6ee7b7;
-  --anime-reward: #fde68a;
+  --anime-primary: #7955c7;
+  --anime-lavender: #d9c8fa;
+  --anime-secondary: #f6c3dc;
+  --anime-success: #168052;
+  --anime-error: #bd384f;
+  --anime-reward: #f8d98b;
   --anime-bg: #f8f5ff;
   --anime-paper: #fff;
-  --anime-ink: #2d2047;
+  --anime-ink: #342b48;
   --anime-muted: #625373;
   --anime-action: #6334a8;
   --anime-line: #ded1f2;

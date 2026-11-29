@@ -1,4 +1,4 @@
-# Giao diện Anime
+# SignQuest — Anime Learning
 
 ## Phân tích dự án
 
@@ -8,8 +8,8 @@ React và React Router chia sẻ luồng tài khoản, danh mục bài đã duy�
 
 ## Quy chuẩn hình ảnh
 
-- Bảng màu Kawaii với nền #F8F5FF, tím #A78BFA, hồng #F9A8D4, xanh bạc hà #6EE7B7 và vàng #FDE68A. Dùng tím mực cho văn bản và tím đậm cho nút có chữ trắng.
-- Inter hỗ trợ tiếng Việt. Lucide dùng nét 2px. Khoảng cách theo bội số 4px, vùng bấm ít nhất 44px, bán kính 12/20/28px, bóng tím nhẹ.
+- Nền #F8F5FF, tím #7955C7, lavender #D9C8FA, hồng #F6C3DC, chữ #342B48, xanh #168052, đỏ #BD384F và vàng #F8D98B. Nút chữ trắng dùng tím đậm để giữ tương phản.
+- Be Vietnam Pro hỗ trợ tiếng Việt. Lucide dùng nét 2px. Khoảng cách theo bội số 4px, vùng bấm ưu tiên 44px, bán kính 12/20/28px, bóng tím nhẹ.
 - Trang Anime đặt Linh và khung thoại làm điểm nhìn chính. Thẻ nhiệm vụ và tiến độ nằm bên dưới. Trang bài học ưu tiên khung nhân vật và điều khiển phát. Kích thước dưới 620px dùng một cột cho khối chính và thẻ.
 - Dùng điều khiển HTML có nhãn, trạng thái bằng chữ và vòng viền focus. Trên điện thoại chuyển các khối sang một cột. Ảnh poster xuất từ mô hình Linh trong dự án.
 - Token triển khai tại [tokens.css](tokens.css). Render giao diện dựa trên token ngữ nghĩa.

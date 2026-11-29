@@ -22,6 +22,7 @@ import { Play, Pause, RotateCcw, Repeat2, Gauge, Focus, Hand, MousePointer2, Sli
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { VRM } from '@pixiv/three-vrm';
+import { usePreferences } from '../../app/Preferences';
 
 export const TECHNICAL_MODEL_URL = '/models/technical/technical-hand-test-neutral.glb';
 export const TECHNICAL_CLIP_NAME = 'TECH_HAND_CONTROL_TEST';
@@ -108,6 +109,8 @@ export function TechnicalViewer({
   const guideRef = useRef<VRM | null>(null);
   const idleRef = useRef<{ animate: (elapsed: number) => void; restore: () => void } | null>(null);
   const viewedRef = useRef(onViewed);
+  const { preferences } = usePreferences();
+  const { reduced, speed: defaultSpeed } = preferences;
   const startedAtBeginning = useRef(true);
   const [reportViewing] = useState(Boolean(onViewed));
   useEffect(() => { viewedRef.current = onViewed; }, [onViewed]);
@@ -259,8 +262,8 @@ export function TechnicalViewer({
         action.setLoop(reportViewing ? LoopOnce : LoopRepeat, reportViewing ? 1 : Infinity);
         action.clampWhenFinished = true;
         action.play();
-        action.paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        setLooping(!reportViewing); setSpeed(1); setPlaying(!action.paused);
+        action.paused = reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setLooping(!reportViewing); setSpeed(defaultSpeed); setPlaying(!action.paused);
         startedAtBeginning.current = true;
         function completePlayback() {
           if (startedAtBeginning.current) viewedRef.current?.(true);
@@ -271,7 +274,7 @@ export function TechnicalViewer({
           setPlaying(false);
           completePlayback();
         });
-        mixer.timeScale = 1;
+        mixer.timeScale = defaultSpeed;
         mixerRef.current = mixer;
         actionRef.current = action;
         frameModel();
@@ -353,7 +356,7 @@ export function TechnicalViewer({
       cameraRef.current = null;
       modelRef.current = null;
     };
-  }, [clipName, modelUrl, attempt, learner, practice, vrmGuide, reportViewing]);
+  }, [clipName, modelUrl, attempt, learner, practice, vrmGuide, reportViewing, reduced, defaultSpeed]);
 
   function stopIdle() {
     idleRef.current?.restore();
@@ -379,12 +382,13 @@ export function TechnicalViewer({
     const expressions = guide.expressionManager;
     const happy = expressions?.getValue('happy') ?? 0;
     const blink = expressions?.getValue('blink') ?? 0;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     idleRef.current = {
       animate(elapsed) {
-        if (chest) chest.rotation.x = pitch + (reduced.matches ? 0 : Math.sin(elapsed * 1.7) * 0.014);
+        const still = reduced || motion.matches;
+        if (chest) chest.rotation.x = pitch + (still ? 0 : Math.sin(elapsed * 1.7) * 0.014);
         expressions?.setValue('happy', 0.2);
-        expressions?.setValue('blink', reduced.matches ? 0 : Math.max(0, 1 - Math.abs(elapsed % 4 - 3.6) / 0.09));
+        expressions?.setValue('blink', still ? 0 : Math.max(0, 1 - Math.abs(elapsed % 4 - 3.6) / 0.09));
         expressions?.update();
       },
       restore() {

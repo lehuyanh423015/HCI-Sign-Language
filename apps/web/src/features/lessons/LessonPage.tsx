@@ -210,6 +210,9 @@ export function LessonPage({ anime = false }: { anime?: boolean }) {
         {!s.loading && <Link to="/lessons">Về thư viện bài học</Link>}
       </>
     );
+  const position = s.signs.findIndex((item) => item.id === sign.id);
+  const previous = s.signs[position - 1];
+  const next = s.signs[position + 1];
   return (
     <>
       <h1>{sign.label}</h1>
@@ -236,6 +239,11 @@ export function LessonPage({ anime = false }: { anime?: boolean }) {
         </aside>
       </div>
       {anime && <AnimeCompletion key={sign.id} kind="lesson" id={sign.id} viewed={viewed === sign.id} />}
+      <nav aria-label="Chuyển bài học" className="quest-links">
+        {previous && <Link to={'/lessons/' + previous.id}>Bài trước · {previous.label}</Link>}
+        <Link to="/lessons">Về thư viện</Link>
+        {next && <Link to={'/lessons/' + next.id}>Bài tiếp · {next.label}</Link>}
+      </nav>
     </>
   );
 }

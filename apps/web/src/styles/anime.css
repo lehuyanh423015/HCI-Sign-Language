@@ -1,3 +1,10 @@
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
+@import "@fontsource/be-vietnam-pro/latin-700.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-700.css";
+
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -19,6 +26,7 @@
   --teal: var(--anime-action);
   background: var(--anime-bg);
   color: var(--ink);
+  font-family: 'Be Vietnam Pro', Inter, system-ui, sans-serif;
 }
 .theme-anime :is(.sidebar, .topbar, .mobile-nav) { background: var(--anime-paper); }
 .theme-anime :is(.brand, .sidebar a, .toolmenu a, .mobile-nav a) { color: var(--ink); }
@@ -63,7 +71,8 @@
   display: inline-flex; align-items: center; gap: 7px;
   color: var(--anime-action); font-weight: 700; margin-bottom: 14px;
 }
-.theme-anime .anime-hero h1 { font-size: clamp(2.25rem, 5vw, 4.3rem); letter-spacing: -.07em; line-height: 1.04; }
+.theme-anime .anime-hero h1 { font-size: clamp(2.1rem, 4.35vw, 3.8rem); letter-spacing: -.062em; line-height: 1.09; }
+.anime-hero h1 em { display: block; color: var(--anime-action); font-style: normal; }
 .anime-dialogue {
   width: fit-content; margin: 24px 0; padding: 12px 16px;
   border: 1px solid var(--anime-line); border-radius: 5px 16px 16px;
@@ -93,23 +102,15 @@
 }
 .anime-card:nth-child(2) { animation-delay: 65ms; }
 .anime-card:nth-child(3) { animation-delay: 130ms; }
-.anime-card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 1.1rem; }
-.anime-card h2 svg { color: var(--anime-action); flex: none; }
+.anime-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 1.1rem; }
+.anime-card h3 svg { color: var(--anime-action); flex: none; }
 .anime-card p { display: flex; align-items: center; gap: 7px; margin: 12px 0; }
 .anime-stat { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: .9rem; }
 .anime-meter { background: var(--anime-wash); height: 8px; overflow: hidden; border-radius: 999px; }
 .anime-meter span { display: block; width: var(--progress); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--anime-action), var(--anime-primary)); animation: anime-meter var(--anime-progress) ease-out both; }
-.anime-quest {
-  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 0;
-  color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); font-weight: 600;
-}
-.anime-quest:last-child { border: 0; }
-.anime-quest span { flex: 1; }
-.anime-quest svg { color: var(--anime-action); flex: none; }
-.anime-quest:hover span { text-decoration: underline; }
 .anime-badges { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .anime-badges li { background: #fff8d9; border-radius: 9px; padding: 6px 9px; font-size: .89rem; }
-.anime-quest small, .anime-badges small { display: block; font-weight: 400; color: var(--muted); }
+.anime-badges small { display: block; font-weight: 400; color: var(--muted); }
 .anime-completion { margin: 18px 0; }
 .anime-completion > button { min-height: 44px; }
 .anime-completion p { margin: 6px 0; color: var(--muted); }
@@ -125,6 +126,34 @@
   rotate: calc(var(--i) * 45deg); animation: anime-confetti 650ms ease-out both;
 }
 .anime-confetti i:nth-child(2n) { background: var(--anime-success); }
+.signquest-large { font-size: 112.5%; }
+.signquest-settings-link { justify-content: center; min-width: 44px; text-decoration: none; }
+.quest-home-heading { margin: 30px 0 0; }
+.quest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin: 22px 0; }
+.quest-panel > svg { color: var(--teal); }
+.quest-panel h2 { margin-top: 10px; }
+.quest-inline, .quest-today, .quest-links a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700;
+}
+.quest-today { margin-top: 16px; padding: 10px 16px; border-radius: 12px; background: var(--anime-wash); text-decoration: none; }
+.quest-summary dt { color: var(--muted); }
+.quest-summary dd { margin: 7px 0 0; font-weight: 700; font-size: 1.55rem; }
+.quest-summary p { margin-bottom: 0; }
+.quest-progress-list { padding: 0; list-style: none; }
+.quest-progress-list li { padding-block: 10px; }
+.quest-settings { max-width: 680px; }
+.quest-settings label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; }
+.quest-settings label + label { border-top: 1px solid var(--line); }
+.quest-settings small { display: block; color: var(--muted); }
+.quest-settings input { width: 22px; height: 22px; flex: none; accent-color: var(--teal); }
+.quest-settings select { min-height: 44px; color: var(--ink); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: white; }
+.quest-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+.quest-badges { margin-top: 16px; }
+.quest-badges ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); }
+.signquest-reduced *, .signquest-reduced *::before, .signquest-reduced *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+.signquest-reduced .anime-confetti { display: none; }
 @keyframes anime-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes anime-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes anime-meter { from { width: 0; } }
@@ -144,6 +173,10 @@
   .anime-portrait::before { width: 220px; }
   .theme-toggle { padding-inline: 8px; }
   .theme-anime .crumb-label, .theme-anime .crumb > svg { display: none; }
+  .theme-anime .account-actions { gap: 6px; }
+  .signquest-mode-link svg { display: none; }
+  .mobile-nav a { min-width: 0; min-height: 44px; padding-inline: 3px; font-size: .67rem; text-align: center; }
+  .quest-settings { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-anime *, .theme-anime *::before, .theme-anime *::after {
