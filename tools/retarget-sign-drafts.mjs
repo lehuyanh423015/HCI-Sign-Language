@@ -98,6 +98,11 @@ function s004ContactWeight(time) {
   return progress * progress * (3 - 2 * progress);
 }
 
+function easeBetween(time, start, end) {
+  const progress = Math.max(0, Math.min(1, (time - start) / (end - start)));
+  return progress * progress * (3 - 2 * progress);
+}
+
 function retarget(file, id, base, avatar) {
   const from = skeleton(file.json);
   const to = skeleton(base.json);
@@ -106,6 +111,11 @@ function retarget(file, id, base, avatar) {
   const target = sides.map((side) => armFor(to, avatar, side));
   const center = (arms) => position(arms[0].upper).add(position(arms[1].upper)).multiplyScalar(0.5);
   const targetCenter = center(target);
+  const forward = new Vector3(0, 0, avatar === 'linh' ? -1 : 1);
+  const mouth = id !== 'S006' ? null : avatar === 'khang'
+    ? position(to.get('DEF-OuterLip_Bot_Center')).add(new Vector3(0, 0.005, 0.012))
+    : position(to.get('J_Adj_L_FaceEye')).lerp(position(to.get('J_Adj_R_FaceEye')), 0.5)
+      .add(new Vector3(0, -0.033, -0.050));
   const sourceWidth = position(source[0].upper).distanceTo(position(source[1].upper));
   const targetWidth = position(target[0].upper).distanceTo(position(target[1].upper));
   const palmSpan = ({ palmNodes: [, index, pinky] }) => position(index).distanceTo(position(pinky));
@@ -152,20 +162,55 @@ function retarget(file, id, base, avatar) {
     values.push(...value.toArray());
     tracks.set(name, values);
   }
-  function rotate(bone, absolute) {
+  function rotate(bone, absolute, record = true) {
     bone.quaternion.copy(orientation(bone.parent).invert().multiply(absolute)).normalize();
-    key(bone, 'rotation');
+    if (record) key(bone, 'rotation');
+  }
+  function placeHand({ t, roots, digitsMap }, hand, record) {
+    rotate(t.hand, hand, record);
+    const origin = position(t.hand);
+    for (const { bone, offset, rotation } of roots) {
+      bone.position.copy(bone.parent.worldToLocal(offset.clone().applyQuaternion(hand).add(origin)));
+      if (record) key(bone, 'translation');
+      if (t.carpals.includes(bone)) rotate(bone, hand.clone().multiply(rotation), record);
+    }
+    for (const { src, dst, offset } of digitsMap) rotate(dst, orientation(src).multiply(offset), record);
+  }
+  function foodFingertips(hand) {
+    const points = hand.fingers.slice(1, 4).map(([, middle, distal]) => {
+      const tip = position(distal);
+      return tip.addScaledVector(tip.clone().sub(position(middle)), 0.65);
+    });
+    return points.reduce((sum, tip) => sum.add(tip), new Vector3()).multiplyScalar(1 / points.length);
   }
   let closest = Infinity;
   let contactError = 0;
   let uncorrectedError = 0;
   for (const time of times) {
-    mixer.setTime(time);
+    // Both drafts have a reset pose at the clip boundaries. Sample within
+    // the relaxed lead-in/out to avoid a flick outward whenever playback loops.
+    const sampleTime = id === 'S004' ? time : Math.max(0.20, Math.min(clip.duration - 0.20, time));
+    mixer.setTime(sampleTime);
     const sourceCenter = center(source);
-    for (const { s, t, roots, segments, digitsMap, handOffset, upperLength, lowerLength, ratio } of mappings) {
+    for (const mapping of mappings) {
+      const { s, t, segments, handOffset, upperLength, lowerLength, ratio } = mapping;
       const start = position(t.upper);
       const wrist = position(s.hand).sub(sourceCenter);
       wrist.set(wrist.x * targetWidth / sourceWidth, wrist.y * ratio, wrist.z * ratio).add(targetCenter);
+      const hand = palm(...s.palmNodes).multiply(handOffset);
+      if (id === 'S005') {
+        // The two fists cross close to the chest in W03373B.
+        const embrace = easeBetween(time, 0.68, 1.02) * (1 - easeBetween(time, 1.95, 2.33));
+        wrist.addScaledVector(forward, -embrace * (avatar === 'linh' ? 0.075 : 0.050));
+      }
+      if (mouth && t === target[1]) {
+        const reach = easeBetween(time, 0.67, 0.89) * (1 - easeBetween(time, 1.07, 1.20));
+        if (reach > 0) {
+          placeHand(mapping, hand, false);
+          const fingerOffset = foodFingertips(t).sub(position(t.hand));
+          wrist.lerp(mouth.clone().sub(fingerOffset), reach);
+        }
+      }
       // Keep the source wrist relationship in the left palm's frame, scaled
       // by the avatar's palm size instead of its shoulder width or arm length.
       let contactGoal;
@@ -191,15 +236,7 @@ function retarget(file, id, base, avatar) {
         const candidate = direction.clone().applyQuaternion(rest.clone().invert()).applyQuaternion(basis);
         rotate(dst, new Quaternion().setFromUnitVectors(candidate, directions[index]).multiply(basis));
       });
-      const hand = palm(...s.palmNodes).multiply(handOffset);
-      rotate(t.hand, hand);
-      const origin = position(t.hand);
-      for (const { bone, offset, rotation } of roots) {
-        bone.position.copy(bone.parent.worldToLocal(offset.clone().applyQuaternion(hand).add(origin)));
-        key(bone, 'translation');
-        if (t.carpals.includes(bone)) rotate(bone, hand.clone().multiply(rotation));
-      }
-      for (const { src, dst, offset } of digitsMap) rotate(dst, orientation(src).multiply(offset));
+      placeHand(mapping, hand, true);
       if (contactWeight === 1) contactError = Math.max(contactError, position(t.hand).distanceTo(contactGoal));
     }
     closest = Math.min(closest, position(target[0].hand).distanceTo(position(target[1].hand)));
