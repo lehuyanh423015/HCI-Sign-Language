@@ -21,11 +21,14 @@ import {
 import { Play, Pause, RotateCcw, Repeat2, Gauge, Focus, Hand, MousePointer2, SlidersHorizontal, Minus, Plus, RotateCw } from 'lucide-react';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import type { VRM } from '@pixiv/three-vrm';
 
 export const TECHNICAL_MODEL_URL = '/models/technical/technical-hand-test-neutral.glb';
 export const TECHNICAL_CLIP_NAME = 'TECH_HAND_CONTROL_TEST';
 
 type TechnicalViewerProps = {
+  vrmGuide?: boolean;
+  onViewed?: (viewed: boolean) => void;
   practice?: { label: string; range: readonly [number, number] };
   modelUrl?: string;
   clipName?: string;
@@ -91,6 +94,8 @@ export function TechnicalViewer({
   learner = false,
   modelUrl = TECHNICAL_MODEL_URL,
   practice,
+  vrmGuide = false,
+  onViewed,
   clipName = TECHNICAL_CLIP_NAME,
   classification = 'TECHNICAL TEST - NOT VERIFIED SIGN LANGUAGE',
 }: TechnicalViewerProps = {}) {
@@ -100,6 +105,14 @@ export function TechnicalViewer({
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<PerspectiveCamera | null>(null);
   const modelRef = useRef<Object3D | null>(null);
+  const guideRef = useRef<VRM | null>(null);
+  const idleRef = useRef<{ animate: (elapsed: number) => void; restore: () => void } | null>(null);
+  const viewedRef = useRef(onViewed);
+  const startedAtBeginning = useRef(true);
+  const [reportViewing] = useState(Boolean(onViewed));
+  useEffect(() => { viewedRef.current = onViewed; }, [onViewed]);
+  const [idle, setIdle] = useState(false);
+  const [guideReady, setGuideReady] = useState(false);
   const [attempt,setAttempt] = useState(0);
   const [status, setStatus] = useState<ViewerStatus>('loading');
   const [statusMessage, setStatusMessage] = useState('Đang tải mô hình 3D…');
@@ -172,14 +185,14 @@ export function TechnicalViewer({
     let lastUiUpdate = 0;
 
     const scene = new Scene();
-    scene.background = new Color(0xcedfd7);
+    scene.background = new Color(vrmGuide ? 0xf1ebfa : 0xcedfd7);
     const camera = new PerspectiveCamera(42, 1, 0.01, 100);
     cameraRef.current = camera;
     let renderer: WebGLRenderer;
     try { renderer = new WebGLRenderer({ antialias: true, alpha: false }); }
     catch { setStatus('error'); setStatusMessage('Thiết bị chưa mở được trình xem 3D.'); return; }
     renderer.outputColorSpace = SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, vrmGuide ? 1.5 : 2));
     mount.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -211,10 +224,25 @@ export function TechnicalViewer({
     resize();
 
     const loader = new GLTFLoader();
-    loader.load(
+    const readyLoader = vrmGuide
+      ? import('@pixiv/three-vrm').then(({ VRMLoaderPlugin }) => {
+        loader.register((parser) => new VRMLoaderPlugin(parser, { autoUpdateHumanBones: false }));
+      })
+      : Promise.resolve();
+    let guideDispose: ((scene: Object3D) => void) | undefined;
+    void readyLoader.then(() => {
+      if (disposed) return;
+      loader.load(
       modelUrl,
       (gltf) => {
-        if (disposed) return;
+        if (disposed) {
+          disposeModel(gltf.scene);
+          return;
+        }
+        if (vrmGuide) {
+          guideRef.current = gltf.userData.vrm as VRM | undefined ?? null;
+          setGuideReady(Boolean(guideRef.current));
+        }
         setClipNames(gltf.animations.map((item) => item.name));
         const sourceClip = gltf.animations.find((item) => item.name === clipName);
         if (!sourceClip) {
@@ -228,12 +256,21 @@ export function TechnicalViewer({
         setDuration(clip.duration);
         const mixer = new AnimationMixer(gltf.scene);
         const action = mixer.clipAction(clip);
-        action.setLoop(LoopRepeat, Infinity);
+        action.setLoop(reportViewing ? LoopOnce : LoopRepeat, reportViewing ? 1 : Infinity);
         action.clampWhenFinished = true;
         action.play();
         action.paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        setLooping(true); setSpeed(1); setPlaying(!action.paused);
-        mixer.addEventListener('finished', () => setPlaying(false));
+        setLooping(!reportViewing); setSpeed(1); setPlaying(!action.paused);
+        startedAtBeginning.current = true;
+        function completePlayback() {
+          if (startedAtBeginning.current) viewedRef.current?.(true);
+          startedAtBeginning.current = true;
+        }
+        mixer.addEventListener('loop', completePlayback);
+        mixer.addEventListener('finished', () => {
+          setPlaying(false);
+          completePlayback();
+        });
         mixer.timeScale = 1;
         mixerRef.current = mixer;
         actionRef.current = action;
@@ -250,14 +287,42 @@ export function TechnicalViewer({
         setStatus('error');
         setStatusMessage(`Không thể tải mô hình 3D: ${error instanceof Error ? error.message : 'unknown error'}`);
       },
-    );
+      );
+    }).catch(() => {
+      if (!disposed) {
+        setStatus('error');
+        setStatusMessage('Không thể khởi tạo trình xem VRM.');
+      }
+    });
+    if (vrmGuide) void import('@pixiv/three-vrm').then(({ VRMUtils }) => { guideDispose = VRMUtils.deepDispose; }).catch(() => {});
+
+    function disposeModel(model: Object3D) {
+      if (guideDispose) {
+        guideDispose(model);
+        return;
+      }
+      model.traverse((object) => {
+        if (object instanceof Mesh) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material) => material.dispose());
+        }
+      });
+    }
 
     let previousTime = performance.now();
+    let idleTime = 0;
     const render = (time: number) => {
       if (disposed) return;
       const delta = Math.min(Math.max((time - previousTime) / 1000, 0), 0.1);
       previousTime = time;
       mixerRef.current?.update(delta);
+      if (idleRef.current) {
+        idleTime += delta;
+        idleRef.current.animate(idleTime);
+      } else {
+        idleTime = 0;
+      }
       controls.update();
       renderer.render(scene, camera);
       if (time - lastUiUpdate > 150) {
@@ -276,13 +341,10 @@ export function TechnicalViewer({
       controls.dispose();
       actionRef.current?.stop();
       mixerRef.current?.stopAllAction();
-      modelRef.current?.traverse((object) => {
-        if (object instanceof Mesh) {
-          object.geometry.dispose();
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
-          materials.forEach((material) => material.dispose());
-        }
-      });
+      idleRef.current?.restore();
+      idleRef.current = null;
+      guideRef.current = null;
+      if (modelRef.current) disposeModel(modelRef.current);
       renderer.dispose();
       renderer.domElement.remove();
       actionRef.current = null;
@@ -291,19 +353,69 @@ export function TechnicalViewer({
       cameraRef.current = null;
       modelRef.current = null;
     };
-  }, [clipName, modelUrl, attempt, learner, practice]);
+  }, [clipName, modelUrl, attempt, learner, practice, vrmGuide, reportViewing]);
+
+  function stopIdle() {
+    idleRef.current?.restore();
+    idleRef.current = null;
+    setIdle(false);
+  }
+
+  function toggleIdle() {
+    if (idleRef.current) {
+      stopIdle();
+      return;
+    }
+    const guide = guideRef.current;
+    const action = actionRef.current;
+    if (!guide || !action) return;
+    action.paused = true;
+    setPlaying(false);
+    const actionTime = action.time;
+    action.time = 0;
+    mixerRef.current?.update(0);
+    const chest = guide.humanoid.getRawBoneNode('chest');
+    const pitch = chest?.rotation.x ?? 0;
+    const expressions = guide.expressionManager;
+    const happy = expressions?.getValue('happy') ?? 0;
+    const blink = expressions?.getValue('blink') ?? 0;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    idleRef.current = {
+      animate(elapsed) {
+        if (chest) chest.rotation.x = pitch + (reduced.matches ? 0 : Math.sin(elapsed * 1.7) * 0.014);
+        expressions?.setValue('happy', 0.2);
+        expressions?.setValue('blink', reduced.matches ? 0 : Math.max(0, 1 - Math.abs(elapsed % 4 - 3.6) / 0.09));
+        expressions?.update();
+      },
+      restore() {
+        if (chest) chest.rotation.x = pitch;
+        expressions?.setValue('happy', happy);
+        expressions?.setValue('blink', blink);
+        expressions?.update();
+        action.time = actionTime;
+        mixerRef.current?.update(0);
+      },
+    };
+    setIdle(true);
+  }
 
   const togglePlayback = () => {
+    stopIdle();
     const action = actionRef.current;
     if (!action) return;
-    if (!playing && action.time >= action.getClip().duration) action.reset().play();
+    if (!playing && action.time >= action.getClip().duration) {
+      startedAtBeginning.current = true;
+      action.reset().play();
+    }
     action.paused = playing;
     setPlaying(!playing);
   };
 
   const replay = () => {
+    stopIdle();
     const action = actionRef.current;
     if (!action) return;
+    startedAtBeginning.current = true;
     action.reset().play();
     mixerRef.current?.update(0);
     setAnimationTime(0);
@@ -334,9 +446,11 @@ export function TechnicalViewer({
     setCameraPreset('custom');
   }
   function seek(time: number) {
+    stopIdle();
     const action = actionRef.current;
     const mixer = mixerRef.current;
     if (!action || !mixer) return;
+    startedAtBeginning.current = time === 0;
     action.paused = true;
     action.time = time;
     mixer.update(0);
@@ -360,6 +474,9 @@ export function TechnicalViewer({
           <button onClick={replay} disabled={disabled}><RotateCcw/>Phát lại</button>
           <button onClick={toggleLoop} disabled={disabled} aria-pressed={looping}><Repeat2/>Lặp lại: {looping ? 'Bật' : 'Tắt'}</button>
           <button onClick={toggleSpeed} disabled={disabled}><Gauge/>Tốc độ: {speed.toLocaleString('vi-VN')}×</button>
+          {vrmGuide && <button type="button" onClick={toggleIdle} disabled={disabled || !guideReady} aria-pressed={idle}>
+            {idle ? 'Về khung ký hiệu' : 'Chế độ nghỉ'}
+          </button>}
         </div>
         <div className="camera-row">
           <span className="gesture-help"><MousePointer2/><span className="mouse-help">Kéo để xoay · Lăn chuột để thu phóng</span><span className="touch-help">Vuốt để xoay · Chụm hai ngón để thu phóng</span></span>

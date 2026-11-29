@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   BookOpen,
@@ -14,6 +14,7 @@ import {
 import { TechnicalViewer } from "../../components/viewer/TechnicalViewer";
 import { useLearning } from "../../app/LearningState";
 import { dueEntries } from "../adaptive/history";
+import { AnimeCompletion } from '../anime/AnimePage';
 
 export function DataMessage() {
   const s = useLearning();
@@ -193,10 +194,11 @@ export function Library() {
     </>
   );
 }
-export function LessonPage() {
+export function LessonPage({ anime = false }: { anime?: boolean }) {
   const { id } = useParams();
   const s = useLearning();
   const sign = s.signs.find((x) => x.id === id);
+  const [viewed, setViewed] = useState('');
   const remember = s.remember;
   useEffect(() => {
     if (sign && s.resume !== sign.id) remember(sign.id);
@@ -213,10 +215,11 @@ export function LessonPage() {
       <h1>{sign.label}</h1>
       <div className="lesson-grid">
         <TechnicalViewer
-          key={sign.id}
+          key={sign.id + (anime ? ':anime' : ':classic')}
           learner
           modelUrl={"/" + sign.glbPath}
           clipName={sign.animationClip}
+          onViewed={anime ? () => setViewed(sign.id) : undefined}
         />
         <aside className="panel">
           <h2>Thông tin ký hiệu</h2>
@@ -232,6 +235,7 @@ export function LessonPage() {
           )}
         </aside>
       </div>
+      {anime && <AnimeCompletion key={sign.id} kind="lesson" id={sign.id} viewed={viewed === sign.id} />}
     </>
   );
 }

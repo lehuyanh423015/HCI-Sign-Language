@@ -5,6 +5,8 @@ import { AccountProvider } from './app/Account';
 import { App } from './app/App';
 import './styles/global.css';
 import './styles/learning.css';
+import '../../../design-system/tokens.css';
+import './styles/anime.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

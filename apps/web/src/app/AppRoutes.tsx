@@ -13,7 +13,8 @@ import { ReviewPage } from "../features/review/ReviewPage";
 import { TechnicalViewerPage } from "../features/technical/TechnicalViewerPage";
 import { TechnicalFacialViewerPage } from "../features/technical/TechnicalFacialViewerPage";
 import { SignAnimationPreviewPage } from "../features/technical/SignAnimationPreviewPage";
-export function AppRoutes() {
+import { AnimeHome, AnimePractice } from '../features/anime/AnimePage';
+export function AppRoutes({ anime = false }: { anime?: boolean } = {}) {
   const location = useLocation();
   const demo = new URLSearchParams(location.search).get('demo') === '1';
   const guard = (view: React.ReactNode) => demo ? view : <RequireAccount>{view}</RequireAccount>;
@@ -23,9 +24,11 @@ export function AppRoutes() {
       <Route path="/register" element={<AccountPage key="register" registering/>}/>
       <Route path="/admin" element={<RequireAccount admin><AdminDashboard/></RequireAccount>}/>
       <Route path="/admin/catalog" element={<RequireAccount admin><AdminPage/></RequireAccount>}/>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={anime ? <Navigate to="/anime" replace /> : <Home />} />
+      <Route path="/anime" element={<AnimeHome />} />
+      <Route path="/anime/practice" element={<AnimePractice />} />
       <Route path="/lessons" element={<Library />} />
-      <Route path="/lessons/:id" element={<RequireAccount><LessonPage /></RequireAccount>} />
+      <Route path="/lessons/:id" element={<RequireAccount><LessonPage anime={anime} /></RequireAccount>} />
       <Route path="/quiz" element={guard(<QuizPage key={location.search} />)} />
       <Route path="/results" element={guard(<ResultsPage />)} />
       <Route path="/review" element={guard(<ReviewPage />)} />
