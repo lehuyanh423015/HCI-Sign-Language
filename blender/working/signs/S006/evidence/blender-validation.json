@@ -7,7 +7,7 @@
   "classification": "SIGN_PRODUCTION_CANDIDATE",
   "source": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\blender\\working\\signs\\S006\\S006.blend",
-    "sha256": "E620B5C89385112196E96F1538A7477B14AD6ACC58AF29998F0B8CDD6A0B4BB5"
+    "sha256": "277A216586D10ECC0C6EE917F75AD50C8426E688FA76D37A5C790E5594AF43AD"
   },
   "inventory": {
     "armature_object": "Human.rig",

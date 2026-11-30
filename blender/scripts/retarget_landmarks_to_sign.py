@@ -52,6 +52,8 @@ HANDSHAPES = {
     # Hand at rest: fingers lightly curled, thumb alongside the index finger.
     "relaxed": {"flex": (18, 24, 12), "spread": 0.4, "thumb": (25, 30, 30)},
     "bunched": {"flex": (48, 38, 22), "spread": 1.0},
+    # Fingertips drawn closer together, for a hand bunched at the mouth; pair with --thumb-pinch.
+    "bunched_tight": {"flex": (62, 52, 32), "spread": 1.0},
 }
 
 
@@ -80,6 +82,12 @@ def arguments():
                         help="degrees the hand bends toward the palm from the forearm line during body contact")
     parser.add_argument("--body-reference-end", type=float, default=0.8,
                         help="seconds of neutral standing at the start of the video, the ruler for body contact positions")
+    parser.add_argument("--image-follow", action="append", default=[],
+                        help="SIDE[:START:END]: that arm follows its wrist and elbow image positions, over the whole segment or the window, without body contact")
+    parser.add_argument("--thumb-pinch", action="append", default=[],
+                        help="SIDE:START:END bends the thumb so its tip meets the index and middle fingertips")
+    parser.add_argument("--mouth-contact", action="append", default=[],
+                        help="SIDE:START:END[:FORWARD_CM] puts the avatar's fingertip centre on the middle of its lips")
     parser.add_argument("--body-follow", action="store_true",
                         help="the body-contact arms also follow their image positions over the whole segment")
     parser.add_argument("--body-protract", type=float, default=0.0,
@@ -956,6 +964,9 @@ def apply_body_contact(solver, tracks, frames, specs, torso, ref, flex_deg=10.0,
     order = [spec["side"] for spec in specs]
     weights = {}
     for spec in specs:
+        if spec["window"] is None:
+            weights[spec["side"]] = [0.0] * len(times)
+            continue
         a, b = spec["window"]
         row = []
         for t in times:
@@ -963,6 +974,10 @@ def apply_body_contact(solver, tracks, frames, specs, torso, ref, flex_deg=10.0,
             row.append(ease(max(0.0, w)) if a - ramp <= t <= b + ramp else 0.0)
         weights[spec["side"]] = row
     active = list(range(len(frames))) if follow else [i for i in range(len(frames)) if any(weights[s][i] > 0 for s in order)]
+    # An arm may follow the image only inside its own window, easing in and out over 0.25 s: the arm
+    # moves from the landmark pose to the image pose there, which needs a gentler ramp than contact.
+    follow_weight = {spec["side"]: (window_weights(times, *spec["follow"], ramp=0.25) if spec.get("follow") else [1.0] * len(times))
+                     for spec in specs}
     names = [f"{b}.{s}" for s in order for b in ARM]
     if protract:
         names += [f"clavicle.{s}" for s in order]
@@ -1144,7 +1159,7 @@ def apply_body_contact(solver, tracks, frames, specs, torso, ref, flex_deg=10.0,
                 if res_f is not None and res_c is not None:
                     q = blend(res_f[name], res_c[name], w)
                 elif res_f is not None:
-                    q = res_f[name]
+                    q = blend(tracks[name][i], res_f[name], follow_weight[side][i])
                 else:
                     q = blend(tracks[name][i], res_c[name], w)
                 tracks[name][i] = q
@@ -1167,6 +1182,125 @@ def apply_body_contact(solver, tracks, frames, specs, torso, ref, flex_deg=10.0,
             tracks[name] = smooth(align(tracks[name]), 2)
     return {"torso_mesh": torso.name, "torso_faces": torso.faces, "image_reference": ref, "follow": follow, "flex_deg": flex_deg,
             "hand_up": up, "clavicle_protraction_deg": protract, "smoothed_after_radius": 2 if follow else 0, "frames": stats}
+
+
+# ---------- fingertips: thumb pinch and mouth contact ----------
+
+def window_weights(times, a, b, ramp=0.1):
+    """Eased weight per frame: 1 inside [a, b], easing to 0 over ``ramp`` seconds outside."""
+    out = []
+    for t in times:
+        w = min(1.0, (t - (a - ramp)) / ramp, ((b + ramp) - t) / ramp)
+        out.append(ease(max(0.0, w)) if a - ramp <= t <= b + ramp else 0.0)
+    return out
+
+
+def blend_into(tracks, i, local, weight):
+    for name, q in local.items():
+        cur = tracks[name][i]
+        tracks[name][i] = cur.slerp(q, weight) if cur.dot(q) >= 0 else cur.slerp(-q, weight)
+
+
+def fingertip_centre(pose, side):
+    """Mean of the thumb, index and middle fingertips, as MediaPipe landmarks 4, 8 and 12."""
+    return sum((pose.tail(f"finger{k}-3.{side}") for k in (1, 2, 3)), Vector()) / 3
+
+
+def apply_thumb_pinch(solver, tracks, frames, side, window):
+    """Bend the thumb so its tip meets the index and middle fingertips, as in a bunched hand.
+
+    MediaPipe loses the thumb behind the other fingers, and the hand-shape presets only move the thumb
+    in the plane of the palm. Here the thumb is solved as two links: the first segment, then the last two
+    straight, pointing at the fingertips; the knuckle bows toward the back of the hand.
+    """
+    s = side
+    chain = [f"finger1-{k}.{s}" for k in (1, 2, 3)]
+    for name in chain:
+        tracks.setdefault(name, [Quaternion() for _ in frames])
+    h, t = solver.head, solver.tail
+    l1 = (h[chain[1]] - h[chain[0]]).length
+    l23 = (h[chain[2]] - h[chain[1]]).length + (t[chain[2]] - h[chain[2]]).length
+    weights = window_weights([f["t"] for f in frames], *window)
+    gaps = []
+    for i, w in enumerate(weights):
+        if w <= 0:
+            continue
+        local = {name: track[i] for name, track in tracks.items()}
+        pose = Pose(solver, local)
+        p0 = pose.bone(chain[0])[1]
+        target = (pose.tail(f"finger2-3.{s}") + pose.tail(f"finger3-3.{s}")) / 2
+        u = target - p0
+        d = max(abs(l1 - l23) + 1e-4, min(u.length, l1 + l23 - 1e-4))
+        u.normalize()
+        back = -palm_frame(pose, s)[1]
+        pole = back - u * back.dot(u)
+        if pole.length < 1e-6:
+            continue
+        pole.normalize()
+        cos_a = (l1 * l1 + d * d - l23 * l23) / (2 * l1 * d)
+        knuckle = p0 + (u * cos_a + pole * math.sqrt(max(0.0, 1 - cos_a * cos_a))) * l1
+        dirs = [(knuckle - p0).normalized(), (p0 + u * d - knuckle).normalized()]
+        dirs.append(dirs[1])
+        parent = pose.bone(f"wrist.{s}")[0]
+        out = {}
+        for bone, direction in zip(chain, dirs):
+            m_id = solver.identity_matrix(bone, parent)
+            m_b = unit_from(m_id.col[1].to_3d().normalized(), direction) @ m_id
+            out[bone] = solver.local(bone, parent, m_b)
+            parent = m_b
+        blend_into(tracks, i, out, w)
+        result = Pose(solver, {**local, **out})
+        gaps.append((result.tail(chain[2]) - target).length)
+    return {"side": side, "window": list(window), "frames": len(gaps),
+            "thumb_tip_to_fingertips_cm_max": round(100 * max(gaps), 2) if gaps else None}
+
+
+def apply_mouth_contact(solver, tracks, frames, side, window, forward_cm=1.0, relax=0.4):
+    """Move the wrist so the avatar's own fingertip centre sits on the middle of its lips.
+
+    The earlier mouth anchoring places the wrist from the landmark hand, whose fingertips differ from
+    the avatar's after a hand-shape preset, so the avatar's fingertips landed on the lower lip and chin.
+    The lip point is the tail of ``oris05`` (where the lips meet), ``forward_cm`` in front along the
+    head's facing, so it follows the head. Moving the wrist while holding the hand's orientation bends the
+    wrist further, so ``relax`` (0..1) of the bend away from the forearm line is taken out, keeping twist.
+    The elbow keeps its side.
+    """
+    s = side
+    for name in (f"{b}.{s}" for b in ARM):
+        tracks.setdefault(name, [Quaternion() for _ in frames])
+    weights = window_weights([f["t"] for f in frames], *window, ramp=0.15)
+
+    def lip_point(pose):
+        turn = pose.bone("head")[0] @ solver.rest["head"].transposed()
+        return pose.tail("oris05") + turn @ Vector((0.0, -forward_cm / 100, 0.0))
+
+    errors, bends = [], []
+    for i, w in enumerate(weights):
+        if w <= 0:
+            continue
+        local = {name: track[i] for name, track in tracks.items()}
+        final = dict(local)
+        hint = Pose(solver, local).bone(f"lowerarm01.{s}")[1]
+        for step in range(4):
+            pose = Pose(solver, final)
+            orient = pose.bone(f"wrist.{s}")[0]
+            straight = solver.identity_matrix(f"wrist.{s}", pose.bone(f"lowerarm02.{s}")[0])
+            unbend = orient.col[1].to_3d().rotation_difference(straight.col[1].to_3d())
+            # Unbend once; later passes only re-aim the wrist.
+            orient = Quaternion().slerp(unbend, relax if step == 0 else 0.0).to_matrix() @ orient
+            target = pose.bone(f"wrist.{s}")[1] + (lip_point(pose) - fingertip_centre(pose, s))
+            final.update(solve_arm_to(solver, final, s, target, hint, orient))
+            # Re-aim the wrist after the hand turned, so the fingertips land on the lip point.
+            pose = Pose(solver, final)
+            target = pose.bone(f"wrist.{s}")[1] + (lip_point(pose) - fingertip_centre(pose, s))
+            final.update(solve_arm_to(solver, final, s, target, hint, pose.bone(f"wrist.{s}")[0]))
+        pose = Pose(solver, final)
+        errors.append((fingertip_centre(pose, s) - lip_point(pose)).length)
+        bends.append(wrist_bend(solver, final, s)[0])
+        blend_into(tracks, i, {k: v for k, v in final.items() if k.endswith(f".{s}") and k.split(".")[0] in ARM}, w)
+    return {"side": side, "window": list(window), "forward_cm": forward_cm, "frames": len(errors),
+            "fingertip_to_lip_cm_max": round(100 * max(errors), 2) if errors else None,
+            "wrist_bend_deg_max": round(max(bends), 1) if bends else None}
 
 
 # ---------- main ----------
@@ -1238,7 +1372,7 @@ def main():
         for name in tracks:
             tracks[name] = align(tracks[name])
     body_stats = {}
-    if args.body_contact:
+    if args.body_contact or args.image_follow:
         specs = []
         for spec in args.body_contact:
             parts = spec.split(":")
@@ -1246,11 +1380,31 @@ def main():
                 raise RuntimeError(f"Invalid --body-contact {spec}")
             specs.append({"side": parts[0], "window": (float(parts[1]), float(parts[2])),
                           "gap": (float(parts[3]) if len(parts) == 4 else 2.5) / 100})
+        for spec in args.image_follow:
+            parts = spec.split(":")
+            if len(parts) not in (1, 3) or parts[0] not in ("L", "R") or parts[0] in [s["side"] for s in specs]:
+                raise RuntimeError(f"Invalid --image-follow {spec}")
+            specs.append({"side": parts[0], "window": None, "gap": 0.0,
+                          "follow": (float(parts[1]), float(parts[2])) if len(parts) == 3 else None})
         reference = image_reference([f for f in raw["frames"] if f["t"] < args.body_reference_end])
         body_stats = apply_body_contact(solver, tracks, frames, specs, Torso(armature), reference, args.body_flex, args.body_hand_up,
-                                        args.body_protract, args.body_follow)
+                                        args.body_protract, args.body_follow or bool(args.image_follow))
         for name in tracks:
             tracks[name] = align(tracks[name])
+    fingertip_stats = []
+    for spec in args.thumb_pinch:
+        parts = spec.split(":")
+        if len(parts) != 3 or parts[0] not in ("L", "R"):
+            raise RuntimeError(f"Invalid --thumb-pinch {spec}")
+        fingertip_stats.append(apply_thumb_pinch(solver, tracks, frames, parts[0], (float(parts[1]), float(parts[2]))))
+    for spec in args.mouth_contact:
+        parts = spec.split(":")
+        if len(parts) not in (3, 4) or parts[0] not in ("L", "R"):
+            raise RuntimeError(f"Invalid --mouth-contact {spec}")
+        fingertip_stats.append(apply_mouth_contact(solver, tracks, frames, parts[0], (float(parts[1]), float(parts[2])),
+                                                   float(parts[3]) if len(parts) == 4 else 1.0))
+    for name in tracks:
+        tracks[name] = align(tracks[name])
     wrist_limited = {}
     if args.wrist_limit > 0:
         for name in ("wrist.L", "wrist.R"):
@@ -1356,7 +1510,8 @@ def main():
         "arm_mode": args.arm_mode,
         "hand_depth_scale": args.hand_depth_scale,
         "hand_contact": {"spec": args.contact, "thumb_up": args.contact_thumb_up, "elbow_swivel": args.contact_swivel, **contact_stats} if args.contact else None,
-        "body_contact": {"specs": args.body_contact, **body_stats} if args.body_contact else None,
+        "body_contact": {"specs": args.body_contact, "image_follow": args.image_follow, **body_stats} if (args.body_contact or args.image_follow) else None,
+        "fingertip_constraints": fingertip_stats or None,
         "nmm_keys": {"targets": list(CORE_NMM), "value": 0.0, "frames": [1, last]},
         "outlier_threshold_deg": args.outlier_deg,
         "forearm_twist_split": list(solver.twist_split),

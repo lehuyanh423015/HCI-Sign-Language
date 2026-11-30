@@ -1,6 +1,6 @@
 # TASK-0011 — Bản nháp hoạt ảnh S004–S006 từ video tham chiếu
 
-- Ngày/Timezone: 2026-11-22, Asia/Ho_Chi_Minh; cập nhật S004 0.3.0-draft và 0.4.0-draft ngày 2026-11-28; S005 0.3.0-draft, S004 0.4.1-draft, S006 0.2.1-draft ngày 2026-11-29
+- Ngày/Timezone: 2026-11-22, Asia/Ho_Chi_Minh; cập nhật S004 0.3.0-draft và 0.4.0-draft ngày 2026-11-28; S005 0.3.0-draft, S004 0.4.1-draft, S006 0.2.1-draft ngày 2026-11-29; S006 0.3.0-draft ngày 2026-11-30
 - Branch/base commit: `feat/task-0011-mien-signs-s004-s006` từ `main` tại `b030fcd7d63ee564354ba3d5b20ed479dd2b4b39`
 - Scope: dựng bản nháp kỹ thuật cho ba ký hiệu được giao cho Lê Quang Miền trên Master Avatar v1.0.0: S004 "giúp đỡ", S005 "yêu", S006 "ăn"
 - Overall status: PARTIAL. Technical pipeline PASS; reference, technical review của 3D Lead và linguistic review chưa thực hiện
@@ -18,6 +18,8 @@ Cùng ngày, sau khi xem bản 0.3.0-draft, chủ task nhận xét bàn tay đã
 Ngày 2026-11-29, S005 "yêu" được tinh chỉnh lên **0.3.0-draft** với yêu cầu bám sát video gốc. So với điểm mốc video theo thước đo lấy từ tư thế đứng nghỉ của người ký, bản 0.2.0-draft lệch trung bình 7,4 cm ở cổ tay và 7,4 cm ở khuỷu; khuỷu trái lệch tới 13,6 cm, nắm tay còn cách ngực. Bản 0.3.0-draft thêm ràng buộc tay chạm cơ thể: cổ tay và khuỷu bám vị trí trên ảnh video trong cả đoạn ký hiệu, độ sâu lấy từ tiếp xúc để nắm tay áp mặt áo và cẳng tay áp ngực, tay trái vắt phía trước tay phải như video, vai khuỳnh ra trước 20° trong đoạn ôm, đầu theo video với hệ số 1,0. Sai lệch còn trung bình 0,6 cm ở cổ tay và 2,7 cm ở khuỷu; trong đoạn ôm cổ tay lệch dưới 1 cm, khuỷu phải 0,9 cm, khuỷu trái 4,3 cm. Số đo ở mục Known issues 12.
 
 Cũng trong lần này phát hiện mọi GLB của task xuất ra với trọng số mặc định 1 cho cả 6 Morph Target `NMM_`, nên viewer three.js hiện mọi biểu cảm cùng lúc. Script retarget nay luôn đặt khóa 0 cho 6 target, giống cấu trúc của S001; S004 lên 0.4.1-draft và S006 lên 0.2.1-draft chỉ để xuất lại GLB, chuyển động giữ nguyên. Mục Known issues 13.
+
+Ngày 2026-11-30, S006 "ăn" được tinh chỉnh lên **0.3.0-draft**. Bản 0.2.1-draft để đầu ngón chạm môi dưới và cằm, cuối đoạn trượt sang má, ngón chụm còn tách, và lúc đưa lên tay đi sau video tới 10,6 cm. Bản mới: cổ tay và khuỷu bám vị trí ảnh từ lúc tay bắt đầu đưa lên; mẫu chụm chặt hơn và ngón cái hướng tới các đầu ngón; trong đoạn chạm, đầu ngón thật của nhân vật được đặt đúng giữa môi. Cổ tay lệch video trung bình 2,9 cm (bản trước 4,7 cm); đầu ngón cách điểm giữa môi dưới 1 cm. Mục Known issues 14.
 
 ## Initial repository status
 
@@ -74,6 +76,12 @@ Cũng trong lần này phát hiện mọi GLB của task xuất ra với trọng
    - `--body-protract DEG`: xoay `clavicle` quanh trục đứng để vai khuỳnh ra trước trong khoảng chạm. Để hỗ trợ, IK cánh tay nay tính từ vị trí và hướng vai sau khi xoay `clavicle`; khi `clavicle` đứng yên kết quả không đổi.
    - `retarget.json` ghi thêm `body_contact`: thước ảnh, và theo từng frame sai lệch cổ tay và khuỷu so với ảnh, độ lún vào áo, khoảng hở cẳng tay, độ chồng hai cẳng tay, độ nổi khỏi ngực.
 9. **Khóa biểu cảm trung tính cho mọi ký hiệu**: Action nay có slot `OBJECT` và slot `KEY`; cả 6 Morph Target `NMM_` được đặt khóa 0 ở frame đầu và cuối. `retarget.json` ghi `nmm_keys`. Đã thử dựng nhắm mắt cho S005 bằng `NMM_EYE_BLINK_L/R` kèm co xương `eye.L/R` theo quy ước TASK-0006; trong Blender hiển thị đúng nhưng GLB không giữ được đường cong, nên đã bỏ tùy chọn này khỏi script (Known issues 13).
+10. **Bổ sung cho S006 0.3.0-draft**, trong `retarget_landmarks_to_sign.py`. Các tùy chọn mới đều tắt theo mặc định; dựng lại S004 và S005 bằng lệnh hiện hành cho keyframe trùng tuyệt đối với bản đã commit.
+   - `--image-follow SIDE[:START:END]`: một tay bám vị trí cổ tay và khuỷu trên ảnh như `--body-follow`, không cần chạm thân; có thể giới hạn trong một khoảng thời gian, vào và ra trong 0,25 giây. S006 bắt đầu bám từ lúc tay đưa lên, vì lúc tay buông, vị trí ảnh nằm trong lớp quần rộng của Master.
+   - `--thumb-pinch SIDE:START:END`: ngón cái được giải như hai đoạn, đốt đầu rồi hai đốt sau thẳng, hướng tới trung điểm đầu ngón trỏ và ngón giữa; khớp gốc cong về phía mu bàn tay.
+   - `--mouth-contact SIDE:START:END[:FORWARD_CM]`: dời cổ tay để tâm ba đầu ngón cái, trỏ, giữa của nhân vật nằm ở đuôi xương `oris05`, chỗ hai môi gặp nhau, cách ra trước `FORWARD_CM` theo hướng mặt; điểm này đi theo đầu. Hướng bàn tay được nắn 40% về thẳng với cẳng tay, vì dời cổ tay mà giữ nguyên hướng tay làm cổ tay gập tới 80°. Vào và ra trong 0,15 giây.
+   - Mẫu `bunched_tight`: chụm 62/52/32°.
+   - `retarget.json` ghi thêm `fingertip_constraints`.
 
 ### Tham chiếu và đoạn sử dụng
 
@@ -81,7 +89,7 @@ Cũng trong lần này phát hiện mọi GLB của task xuất ra với trọng
 |---|---|---|---|---|---|
 | S004 | giúp đỡ | W01497B "giúp đỡ" | 0,15–1,95 giây | depth 0,5; hand depth 1,0; tay phải `relaxed` → `fist_thumb_up` 0,3–1,72 giây → `relaxed`, tay trái `relaxed` → `flat` → `relaxed`; tiếp xúc 0,6–1,62 giây, khe 2,5 cm, ngửa 0,6, ngón cái 0,9; chọn khuỷu; xoắn 0,3:0,4; giới hạn cổ tay 35° | Đúng từ; chưa xác nhận biến thể |
 | S005 | yêu | W03373B "thương yêu" | 1,00–3,10 giây | depth 0,5; hand depth 1,0; hai tay `fist`; chạm thân: phải 1,55 đến 2,8 giây, trái 1,62 đến 2,8 giây, khe 1,5 cm; bám ảnh cả đoạn; bàn tay dựng 0,6; vai khuỳnh 20°; đầu 1,0 | Gần nghĩa; cần chọn biến thể cho "yêu" |
-| S006 | ăn | W00042 "ăn uống", phần đầu | 1,50–2,30 giây | depth 0,5; hand depth 0,3; lead-out 16; tay phải `bunched` | Một phần của từ ghép; "đồ ăn" D0444 có cùng động tác mở đầu |
+| S006 | ăn | W00042 "ăn uống", phần đầu | 1,50–2,30 giây | depth 0,5; hand depth 0,3; lead-out 16; tay phải `bunched_tight`; bám ảnh từ 1,72 giây; ngón cái chụm 1,6 đến 2,3 giây; đầu ngón chạm giữa môi 2,05 đến 2,25 giây; đầu 1,0 | Một phần của từ ghép; "đồ ăn" D0444 có cùng động tác mở đầu |
 
 Video lấy qua bản sao Hugging Face `Lakeserl/SignConnect`. Sau đó đã tải lại từ trang gốc theo dạng `https://qipedc.moet.gov.vn/videos/<mã>.mp4`; cả sáu tệp W01497B, W03373B, W00042, D0444, W04058B, W03451 trùng từng byte với bản sao. Video và tệp điểm mốc **không** đưa vào repo vì chưa rõ quyền sử dụng.
 
@@ -98,6 +106,7 @@ Video lấy qua bản sao Hugging Face `Lakeserl/SignConnect`. Sau đó đã t�
 - Cập nhật S004 0.3.0-draft: sửa `retarget_landmarks_to_sign.py`; mới `blender/scripts/measure_hand_contact.py`, `blender/working/signs/S004/evidence/contact-metrics.json`; tạo lại `S004.blend`, `S004.glb`, evidence, preview và `sign.json` của S004
 - Cập nhật S004 0.4.0-draft: sửa `retarget_landmarks_to_sign.py`, `measure_hand_contact.py`; tạo lại `S004.blend`, `S004.glb`, evidence, preview, `sign.json`; `S004-v0.3-threejs-node-playback.json` đổi thành `docs/reports/artifacts/TASK-0011/S004-threejs-node-playback.json` cho bản hiện hành
 - Cập nhật 2026-11-29: sửa `retarget_landmarks_to_sign.py`; tạo lại `S005.blend`, `S005.glb`, evidence, preview, `sign.json` của S005; tạo lại `.blend`, `.glb`, `retarget.json`, `blender-validation.json`, `glb-export.json` và `sign.json` của S004, S006; mới `docs/reports/artifacts/TASK-0011/S005-threejs-node-playback.json`, `S006-threejs-node-playback.json`, cập nhật `S004-threejs-node-playback.json` và ba tệp `Snnn-glb-validation.json`
+- Cập nhật 2026-11-30: sửa `retarget_landmarks_to_sign.py`; tạo lại `S006.blend`, `S006.glb`, evidence, preview và `sign.json` của S006; cập nhật `S006-glb-validation.json`, `S006-threejs-node-playback.json`
 - Không đưa vào commit: `blender/working/signs/Snnn/Snnn_base.blend`, là working copy trung gian, tạo lại được bằng lệnh ở mục dưới
 
 ## Commands actually executed
@@ -117,8 +126,8 @@ npm run eval -w studio -- <thư mục chứa S004.mp4, S005.mp4, S006.mp4> <eval
   (lệnh trên cũng dùng cho S004 0.4.1-draft)
 %B% -b blender/working/signs/S005/S005_base.blend --python blender/scripts/retarget_landmarks_to_sign.py -- --raw %RAW%/S005.raw.json --sign-id S005 --start 1.0 --end 3.1 --handshape L:fist --handshape R:fist --body-contact R:1.55:2.8:1.5 --body-contact L:1.62:2.8:1.5 --body-follow --body-hand-up 0.6 --body-protract 20 --head-weight 1.0 --output-blend blender/working/signs/S005/S005.blend --report blender/working/signs/S005/evidence/retarget.json
   (0.3.0-draft. 0.2.0-draft: chỉ --handshape L:fist --handshape R:fist)
-%B% -b blender/working/signs/S006/S006_base.blend --python blender/scripts/retarget_landmarks_to_sign.py -- --raw %RAW%/S006.raw.json --sign-id S006 --start 1.5 --end 2.3 --hand-depth-scale 0.3 --lead-out 16 --handshape R:bunched --outlier-deg 0 --output-blend blender/working/signs/S006/S006.blend --report blender/working/signs/S006/evidence/retarget.json
-  (0.2.1-draft thêm --outlier-deg 0 để giữ đúng chuyển động của 0.2.0-draft, vốn dựng trước khi có bộ lọc)
+%B% -b blender/working/signs/S006/S006_base.blend --python blender/scripts/retarget_landmarks_to_sign.py -- --raw %RAW%/S006.raw.json --sign-id S006 --start 1.5 --end 2.3 --hand-depth-scale 0.3 --lead-out 16 --outlier-deg 0 --handshape R:bunched_tight --image-follow R:1.72:2.3 --thumb-pinch R:1.6:2.3 --mouth-contact R:2.05:2.25 --head-weight 1.0 --output-blend blender/working/signs/S006/S006.blend --report blender/working/signs/S006/evidence/retarget.json
+  (0.3.0-draft. 0.2.1-draft: --handshape R:bunched --outlier-deg 0, giữ đúng chuyển động của 0.2.0-draft, vốn dựng trước khi có bộ lọc; bật bộ lọc cho 0.3.0-draft không đổi kết quả nên vẫn giữ --outlier-deg 0)
 
 %B% -b blender/working/signs/S004/S004.blend --python blender/scripts/validate_sign_animation.py -- --sign-id S004 --expected-clip S004_MAIN --output blender/working/signs/S004/evidence/blender-validation.json
 %B% -b blender/working/signs/S004/S004.blend --python blender/scripts/export_sign_animation.py -- --clip S004_MAIN --output assets/exports/signs/S004.glb --report blender/working/signs/S004/evidence/glb-export.json
@@ -134,6 +143,8 @@ npm run eval -w studio -- <thư mục chứa S004.mp4, S005.mp4, S006.mp4> <eval
   (tương tự S006; chênh lệch lớn nhất 0 ở cả hai)
 # Kiểm tra hồi quy 2026-11-29 sau khi sửa IK vai và thêm khóa NMM: so keyframe xoay của S004, S006 mới với bản trong HEAD 5f963b4
   (S004: 164 đường cong, lệch lớn nhất 4e-6; S006: 88 đường cong, lệch 0; phần thêm chỉ là 6 đường cong NMM bằng 0)
+# Kiểm tra hồi quy 2026-11-30 sau khi thêm --image-follow, --thumb-pinch, --mouth-contact: dựng lại S004, S005 bằng lệnh hiện hành, so với HEAD 76d2df8
+  (S004: 170 đường cong, S005: 178 đường cong; lệch 0 ở cả hai)
 
 npm ci
 node tools/validate-sign-package.mjs --report docs/reports/artifacts/TASK-0011/sign-package-validation.json --pilot-glb assets/exports/technical/task-0009/technical-sign-pipeline-pilot.glb --pilot-clip TECH_HAND_FACE_TEST
@@ -164,6 +175,9 @@ Trong quá trình phát triển, script được chạy nhiều lần với các
 | S004 0.4.0-draft độ gập cổ tay: đoạn chạm tối đa 13,6° phải, 10,3° trái; toàn hoạt ảnh tối đa 35° | `S004/evidence/contact-metrics.json` | PASS |
 | Dựng lại S005, S006 bằng script mới với lệnh cũ và `--outlier-deg 0`: keyframe trùng bản đã commit | so sánh ngoài repo | PASS |
 | S004 0.4.1-draft, S006 0.2.1-draft: keyframe xoay so với HEAD 5f963b4, lệch tối đa 4e-6 và 0 | so sánh ngoài repo | PASS |
+| S006 0.3.0-draft khớp video, 1,5 đến 2,3 giây: cổ tay lệch trung bình 2,9 cm, tối đa 5,8 cm (0.2.1-draft 4,7 / 10,6); khuỷu 5,3 / 8,0 cm (0.2.1-draft 3,5 / 6,3); đầu ngón cách điểm giữa môi 0,7 đến 0,9 cm trong đoạn chạm | so sánh ngoài repo; `S006/evidence/retarget.json` | PASS |
+| S006 0.3.0-draft độ gập cổ tay tối đa 53,2° (0.2.1-draft 53,8°); độ thay đổi tốc độ góc lớn nhất 8,6° (0.2.1-draft 10,1°) | `measure_hand_contact.py`, ngoài repo | PASS |
+| Dựng lại S004, S005 sau khi thêm tùy chọn cho S006: keyframe trùng tuyệt đối với HEAD 76d2df8 | so sánh ngoài repo | PASS |
 | GLB S004, S005, S006: trọng số mặc định 6 `NMM_` bằng 0; nạp bằng `GLTFLoader`, lấy mẫu mọi frame, ảnh hưởng `NMM_` lớn nhất 0; clip đúng, 412 track | `artifacts/TASK-0011/Snnn-threejs-node-playback.json` | PASS |
 | S005 0.3.0-draft khớp video, đoạn 1,7 đến 2,7 giây: cổ tay phải/trái lệch trung bình 0,1/0,3 cm, khuỷu phải/trái 0,9/4,3 cm; cả đoạn 1,0 đến 3,1 giây cổ tay tối đa 3,1 cm | so sánh ngoài repo; số theo frame trước bước làm mượt ở `S005/evidence/retarget.json` | PASS |
 | S005 0.3.0-draft độ mượt: độ thay đổi tốc độ góc lớn nhất của các xương tay 6,2°, bản 0.2.0-draft 15,3° | `measure_hand_contact.py`, ngoài repo | PASS |
@@ -181,10 +195,10 @@ Trong quá trình phát triển, script được chạy nhiều lần với các
 |---|---|
 | `assets/exports/signs/S004.glb`, 0.4.1-draft | `19885A27A83236B3E5EA44F4C8CA9E265E08064AED3C6A979DE61702708558F9` |
 | `assets/exports/signs/S005.glb`, 0.3.0-draft | `C32BC2EDF27CB99AC4C4C88001646789DD532A21FB03186BDBF8600F2DADA74E` |
-| `assets/exports/signs/S006.glb`, 0.2.1-draft | `F607D4C2B821171219A30E3C603E4DA3F9C138FF222C42431A4D5AB3B54E5A6E` |
+| `assets/exports/signs/S006.glb`, 0.3.0-draft | `1626309EB1CE7CBB36A37DB517212C638D1BEA8C3D6A6E2D5AB8463D596007C1` |
 | `blender/working/signs/S004/S004.blend`, 0.4.1-draft | `4EC4B2532CCC944C4DEDFAC9F3ACD19D9EBA836DF2EDF32347C7B1C9F1B0F698` |
 | `blender/working/signs/S005/S005.blend`, 0.3.0-draft | `E9C0E3BC4158E6DA012809DF70A403D670C326F369137E81F421A41BC12C84E6` |
-| `blender/working/signs/S006/S006.blend`, 0.2.1-draft | `E620B5C89385112196E96F1538A7477B14AD6ACC58AF29998F0B8CDD6A0B4BB5` |
+| `blender/working/signs/S006/S006.blend`, 0.3.0-draft | `277A216586D10ECC0C6EE917F75AD50C8426E688FA76D37A5C790E5594AF43AD` |
 | Điểm mốc S004, ngoài repo | `F831DB5CE90B1E19F1802F6EFA4018861C7C1F9DAEE6815ECDC641AB84566D55` |
 | Điểm mốc S005, ngoài repo | `8439F032FE0592F74AA858BD4F3068322C3805BBF62BE5DBC33EA45E86822E2A` |
 | Điểm mốc S006, ngoài repo | `7917937C5DACF1FF3850769AE64416373CDBD078FD26C617855DCB331BB3AA7B` |
@@ -193,13 +207,13 @@ Trong quá trình phát triển, script được chạy nhiều lần với các
 |---|---|---|---|
 | S004 | 1–74 | 2,47 giây | 41 |
 | S005 | 1–84 | 2,80 giây | 43, thêm hai `clavicle` |
-| S006 | 1–49 | 1,63 giây | 22, chỉ tay phải làm ký hiệu |
+| S006 | 1–49 | 1,63 giây | 23, chỉ tay phải làm ký hiệu |
 
 ## Known issues and limitations
 
 1. **Hình dạng bàn tay đã sửa bằng mẫu, còn cần tinh chỉnh tay.** Bản 0.1.0-draft dựng theo điểm mốc chỉ gập ngón khoảng một nửa. Bản 0.2.0-draft dùng mẫu `fist` và `bunched`; so bằng ảnh cận thì gần video hơn rõ rệt. Còn lại:
    - S004: đã xử lý ở 0.3.0-draft và 0.4.0-draft, xem mục 10 và 11; từ 0.4.0-draft tay thả lỏng trước và sau ký hiệu.
-   - S006: các ngón đã chụm nhưng đầu ngón chạm cằm và môi dưới, thấp hơn video khoảng 1–2 cm; ngón cái vẫn theo điểm mốc nên chưa chạm hẳn các đầu ngón.
+   - S006: đã xử lý ở 0.3.0-draft, xem mục 14.
    - Mẫu gập ngón áp dụng cho cả đoạn ký hiệu, nên lúc tay đang đưa lên cũng đã nắm hoặc chụm.
 2. **Chưa có biểu cảm.** S005 tham chiếu có nhắm mắt và mỉm cười; chưa có `NMM_` nào khác 0 trong GLB, xem mục 13. Đầu S005 đã cúi và nghiêng theo video.
 3. **Vị trí tay so với người ký.** S005 từ 0.3.0-draft bám vị trí ảnh, xem mục 12. S006 đã neo theo miệng nên chạm đúng. Với S004 0.3.0-draft, độ cao tay trái so với vai và hông khớp video ở bốn mốc thời gian (tỷ lệ 0,44/0,29/0,26/0,32 so với 0,44/0,30/0,26/0,31 trong video); đỉnh động tác nâng tay thấp hơn video một chút.
@@ -257,6 +271,19 @@ Trong quá trình phát triển, script được chạy nhiều lần với các
     - Hằng số và vùng áo phụ thuộc `EDU_NeutralTop` của Master v1.
 13. **Trọng số biểu cảm trong GLB.** Trước 2026-11-29, các GLB S004, S005, S006 không có khóa `NMM_` nên exporter ghi trọng số mặc định 1 cho cả 6 target, và `GLTFLoader` nạp với cả 6 biểu cảm ở mức 1. GLB S004 0.4.0-draft đã push mang lỗi này. Đã sửa bằng khóa 0 (mục 8 và 9 của Implemented changes), kiểm tra bằng three.js trong Node. Khi thử nhắm mắt cho S005, track `weights` trong GLB chỉ còn 2 mốc đầu clip với giá trị sai, trong khi Blender hiển thị đúng; GLB S001 trên `main` cũng chỉ có track 2 mốc toàn số 0. Cần Huy Anh xem bước `export_sign_animation.py` trước khi dựng biểu cảm cho ký hiệu.
 
+14. **S006 0.3.0-draft so với 0.2.1-draft**, cùng thước tư thế nghỉ, mỗi 2 frame trong đoạn 1,5 đến 2,3 giây:
+
+    | Số đo | 0.2.1-draft | 0.3.0-draft |
+    |---|---|---|
+    | Cổ tay, trung bình / tối đa | 4,7 / 10,6 cm | 2,9 / 5,8 cm |
+    | Khuỷu, trung bình / tối đa | 3,5 / 6,3 cm | 5,3 / 8,0 cm |
+    | Đầu ngón tới miệng lúc đang đưa lên, 1,7 đến 1,9 giây, so với video | xa hơn video 7 đến 14 cm | lệch dưới 4 cm |
+    | Đầu ngón trong đoạn chạm | môi dưới và cằm, cuối đoạn trượt sang má | giữa môi, cách điểm môi dưới 1 cm |
+    | Độ gập cổ tay tối đa | 53,8° | 53,2° |
+    | Độ thay đổi tốc độ góc lớn nhất, xương tay phải | 10,1° | 8,6° |
+
+    Trong đoạn chạm, cổ tay lệch vị trí ảnh 4 đến 6 cm vì ràng buộc ưu tiên đặt đầu ngón đúng môi nhân vật, mà tỷ lệ mặt và bàn tay nhân vật khác người ký; khuỷu vì vậy cũng lệch hơn bản trước. Lúc tay buông đầu đoạn vẫn theo bản dựng từ điểm mốc, vì vị trí ảnh nằm trong lớp quần rộng của Master. Chưa có khẩu hình.
+
 ## Git branch and commit information
 
 - Branch: `feat/task-0011-mien-signs-s004-s006`, base `b030fcd7d63ee564354ba3d5b20ed479dd2b4b39`.
@@ -267,7 +294,8 @@ Trong quá trình phát triển, script được chạy nhiều lần với các
   - `f1c7b76` docs: record TASK-0011 commit hashes
   - `cf35186` feat(sign): refine S004 to 0.3.0-draft with two-hand contact
   - `5f963b4` feat(sign): straighten S004 forearms and wrists for 0.4.0-draft
-  - Commit S005 0.3.0-draft được tạo sau khi viết báo cáo này, nên không tự ghi được hash của chính nó; xem `git log`.
+  - `76d2df8` feat(sign): follow the reference video for S005 0.3.0-draft, đã push 2026-11-30
+  - Commit S006 0.3.0-draft được tạo sau khi viết báo cáo này, nên không tự ghi được hash của chính nó; xem `git log`.
 - `Snnn_base.blend` không đưa vào commit.
 
 ## Outstanding blockers
@@ -285,7 +313,7 @@ Trong quá trình phát triển, script được chạy nhiều lần với các
 - [ ] S004 0.4.0-draft: xem `S004-hands.png` và `S004-front-side.mp4`, xác nhận nắm tay giơ ngón cái nằm trên giữa lòng bàn tay trái, cẳng tay và cổ tay thẳng hàng, khuỷu không xuyên áo, lúc hai tay rời nhau ở frame 56 không giật.
 - [ ] S005 0.3.0-draft: xem `S005-front-side.mp4`, `S005-key-poses.png`, `S005-hands-*.png`; xác nhận tư thế ôm, tay trái ngoài, nắm tay trái nổi khỏi ngực có chấp nhận được không.
 - [ ] Mở GLB S004, S005, S006 trong viewer, xác nhận khuôn mặt trung tính.
-- [ ] S006: nâng đầu ngón lên môi khoảng 1–2 cm, cho ngón cái chạm đầu ngón; quyết định có lặp động tác chạm miệng không.
+- [ ] S006 0.3.0-draft: xem `S006-hands.png`, `S006-front-side.mp4`; xác nhận đầu ngón chụm chạm giữa môi; quyết định có lặp động tác chạm miệng không.
 - [ ] Quyết định có dựng biểu cảm cho S005 không.
 - [ ] Xác nhận không có xuyên mesh hoặc méo da ở cổ tay và vai.
 - [ ] Commit trên branch task khi đã hài lòng.
