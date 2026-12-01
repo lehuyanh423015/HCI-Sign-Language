@@ -115,6 +115,29 @@ const LINH_CHEST = {
   ],
 };
 
+// Linh's torso including cardigan and hips, measured on her Body mesh at rest: for each height (glTF y),
+// half width across, and the back and front of the body (forward distance, glTF -z).
+const LINH_TORSO = [
+  [0.75, 0.155, -0.105, 0.085], [0.80, 0.155, -0.100, 0.095], [0.85, 0.160, -0.100, 0.125],
+  [0.90, 0.158, -0.122, 0.133], [0.95, 0.150, -0.115, 0.125], [1.00, 0.145, -0.108, 0.120],
+  [1.05, 0.145, -0.100, 0.117], [1.10, 0.125, -0.095, 0.132], [1.15, 0.105, -0.091, 0.128],
+  [1.20, 0.092, -0.088, 0.105], [1.25, 0.092, -0.080, 0.060], [1.30, 0.085, -0.060, 0.020],
+];
+
+// How far a sphere of the given radius at p reaches into Linh's torso, in metres (0 when clear).
+function linhTorsoDepth(p, radius) {
+  const h = p.y;
+  if (h < LINH_TORSO[0][0] || h > LINH_TORSO.at(-1)[0]) return 0;
+  let i = 0;
+  while (i < LINH_TORSO.length - 2 && h > LINH_TORSO[i + 1][0]) i += 1;
+  const [h0, ...r0] = LINH_TORSO[i], [h1, ...r1] = LINH_TORSO[i + 1];
+  const f = (h - h0) / (h1 - h0);
+  const [half, back, front] = r0.map((v, k) => v + (r1[k] - v) * f);
+  const a = half + radius, b = (front - back) / 2 + radius, centre = (front + back) / 2;
+  const e = Math.hypot(p.x / a, (-p.z - centre) / b);
+  return Math.max(0, 1 - e) * Math.min(a, b);
+}
+
 function linhChestFront(x, y) {
   const { xs, ys, depth } = LINH_CHEST;
   const locate = (values, v, falling) => {
@@ -236,8 +259,10 @@ function retarget(file, id, base, avatar) {
     });
     return points.reduce((sum, tip) => sum.add(tip), new Vector3()).multiplyScalar(1 / points.length);
   }
-  function solveArm(mapping, wrist, hand, record, thumbUp = 0, elbowShift = null) {
-    const { s, t, segments, upperLength, lowerLength } = mapping;
+  // Elbow for a wrist target: two-bone IK with the bend plane of the source arm, optionally swung toward
+  // an elbow shift and then turned by mapping.swivel degrees about the shoulder-to-wrist axis.
+  function armPose(mapping, wrist, elbowShift = null, swivel = mapping.swivel) {
+    const { s, t, upperLength, lowerLength } = mapping;
     const start = position(t.upper);
     const ray = wrist.clone().sub(start);
     const length = Math.min(upperLength + lowerLength - 0.001, Math.max(Math.abs(upperLength - lowerLength) + 0.001, ray.length()));
@@ -252,7 +277,13 @@ function retarget(file, id, base, avatar) {
       wanted.addScaledVector(ray, -wanted.dot(ray));
       if (wanted.lengthSq() > 1e-10) bend.copy(wanted.normalize());
     }
+    if (swivel) bend.applyAxisAngle(ray, swivel * Math.PI / 180);
     const elbow = ray.clone().multiplyScalar(along).addScaledVector(bend, reachOut);
+    return { start, ray, length, elbow };
+  }
+  function solveArm(mapping, wrist, hand, record, thumbUp = 0, elbowShift = null) {
+    const { segments } = mapping;
+    const { ray, length, elbow } = armPose(mapping, wrist, elbowShift);
     const directions = [elbow.clone().normalize(), ray.multiplyScalar(length).sub(elbow).normalize()];
     segments.forEach(({ src, dst, direction, offset, rest }, index) => {
       const basis = orientation(src).multiply(offset);
@@ -260,6 +291,50 @@ function retarget(file, id, base, avatar) {
       rotate(dst, new Quaternion().setFromUnitVectors(candidate, directions[index]).multiply(basis), record);
     });
     placeHand(mapping, hand, record, thumbUp);
+  }
+  // Upper arm (lower 40%, below the armpit where sleeve and cardigan always meet), forearm and palm samples
+  // of an arm pose, each kept one sleeve radius clear of the torso.
+  function armSamples({ start, ray, length, elbow }) {
+    const shoulder = start, elbowAt = start.clone().add(elbow), wristAt = start.clone().add(ray.clone().multiplyScalar(length));
+    const out = [];
+    for (let k = 6; k <= 10; k += 1) out.push(shoulder.clone().lerp(elbowAt, k / 10));
+    // Forearm down to the wrist, then the palm about a quarter forearm beyond it.
+    for (let k = 1; k <= 10; k += 1) out.push(elbowAt.clone().lerp(wristAt, k / 10));
+    out.push(elbowAt.clone().lerp(wristAt, 1.25));
+    return out;
+  }
+  // Elbow swing, within SWIVEL_LIMIT degrees of the source bend plane, that keeps Linh's arm out of her
+  // torso; it prefers the source plane and the previous frame's swing, so the elbow does not flip.
+  const SWIVEL_LIMIT = 45;
+  function bestSwivel(mapping, wrist, elbowShift = null) {
+    const previous = mapping.previousSwivel ?? 0;
+    const cost = (angle) => {
+      const depth = armSamples(armPose(mapping, wrist, elbowShift, angle)).reduce((sum, p) => sum + linhTorsoDepth(p, ARM_RADIUS), 0);
+      return 1000 * depth + 0.3 * Math.abs(angle) + 0.03 * Math.abs(angle - previous);
+    };
+    let best = 0;
+    for (let angle = -SWIVEL_LIMIT; angle <= SWIVEL_LIMIT; angle += 5) if (cost(angle) < cost(best)) best = angle;
+    const coarse = best;
+    for (let angle = Math.max(-SWIVEL_LIMIT, coarse - 4); angle <= Math.min(SWIVEL_LIMIT, coarse + 4); angle += 1) {
+      if (cost(angle) < cost(best)) best = angle;
+    }
+    return best;
+  }
+  function torsoDepth(mapping, wrist, elbowShift = null) {
+    return Math.max(...armSamples(armPose(mapping, wrist, elbowShift)).map((p) => linhTorsoDepth(p, ARM_RADIUS)));
+  }
+  // Turn the hand toward the forearm line until the wrist bends at most WRIST_BEND_GENERAL degrees.
+  function limitWrist(mapping, wrist, hand, thumbUp = 0, elbowShift = null) {
+    const { t } = mapping;
+    for (let step = 0; step < 8; step += 1) {
+      solveArm(mapping, wrist, hand, false, thumbUp, elbowShift);
+      const bend = wristBend(t);
+      if (bend <= WRIST_BEND_GENERAL) break;
+      const forearm = position(t.hand).sub(position(t.lower)).normalize();
+      const axis = position(t.fingers[2][0]).sub(position(t.hand)).normalize();
+      hand = new Quaternion().slerp(new Quaternion().setFromUnitVectors(axis, forearm), (bend - WRIST_BEND_GENERAL + 0.5) / bend).multiply(hand);
+    }
+    return hand;
   }
   // Closest points between two segments, sampled finely enough for forearm clearance.
   function closestBetween(a0, a1, b0, b1) {
@@ -283,20 +358,56 @@ function retarget(file, id, base, avatar) {
   // cuff. Keeping 8.5 cm between crossed forearm bones leaves at most two sleeve vertices inside the
   // other arm on her deformed mesh (7.5 cm: up to 4, 6.5 cm: up to 5; Nhật's draft: up to 68).
   const SLEEVE_CLEARANCE = 0.085;
-  const WRIST_BEND_LIMIT = 45;
-  // Elsewhere on Linh the wrist bends at most 50 degrees; the Master rest pose and fast transitions
-  // otherwise reach 56 to 66 degrees on her rig.
-  const WRIST_BEND_GENERAL = 50;
+  // On Linh no wrist bends more than 25 degrees from the forearm line, at the mouth or anywhere else.
+  const WRIST_BEND_LIMIT = 25;
+  const WRIST_BEND_GENERAL = 25;
+  // Sleeve radius of Linh's upper arm and forearm kept clear of her torso (median 3 to 4 cm on her mesh),
+  // and the most a lowered wrist may move out to the side to get there.
+  const ARM_RADIUS = 0.04;
+  const MAX_PUSH = 0.25;
+  // S006 on Linh: the least distance the rising hand keeps in front of her and to her right of the
+  // midline, at the middle of the lift.
+  const LIFT_ARC_FORWARD = 0.24;
+  const LIFT_ARC_SIDE = 0.10;
+  // A hanging arm may rest against the cardigan: up to 1 cm into the proxy reads as touching on her mesh.
+  const TOUCH = 0.01;
   let closest = Infinity;
   let contactError = 0;
   let uncorrectedError = 0;
-  const report = { minForearmGap: Infinity, maxWristBend: 0, maxShift: 0 };
-  // S005 on Linh runs twice: the first pass finds the forward shift of the outer arm for every frame, which
-  // is then widened and smoothed over time so the arm does not jump when the forearms start or stop crossing.
+  const report = { minForearmGap: Infinity, maxWristBend: 0, maxShift: 0, maxTorsoDepth: 0 };
+  // Linh runs twice. The first pass picks, for every frame, the elbow swing that keeps each arm out of her
+  // torso and (S005) the forward shift of the outer arm; both are smoothed over time before the second pass
+  // records the keys, so the arms do not jump between neighbouring solutions.
   const separate = avatar === 'linh' && id === 'S005';
+  const twoPass = avatar === 'linh';
   const shifts = [];
+  const swivels = mappings.map(() => []);
+  const pushes = mappings.map(() => []);
+  let smoothPushes = null;
+  const sourceWrists = mappings.map(() => []);
+  let smoothSourceWrists = null;
   let smoothShifts = null;
-  for (const pass of separate ? [0, 1] : [1]) {
+  let smoothSwivels = null;
+  const smoothed = (values) => values.map((_, i) => {
+    let sum = 0, weight = 0;
+    for (let j = Math.max(0, i - 3); j <= Math.min(values.length - 1, i + 3); j += 1) {
+      sum += values[j] * (4 - Math.abs(i - j)); weight += 4 - Math.abs(i - j);
+    }
+    return sum / weight;
+  });
+  for (const pass of twoPass ? [0, 1] : [1]) {
+  // A LoopOnce action that reached its end stays paused; restart it so the second pass samples the clip again.
+  action.reset().play();
+  if (pass === 1 && twoPass) {
+    smoothSwivels = swivels.map(smoothed);
+    // Plain smoothing: widening first would carry the full sideways push into the frames where the hand
+    // is already rising in front, swinging the elbow out to the side.
+    smoothPushes = pushes.map(smoothed);
+    smoothSourceWrists = sourceWrists.map((points) => {
+      const axes = ['x', 'y', 'z'].map((axis) => smoothed(points.map((point) => point[axis])));
+      return points.map((_, i) => new Vector3(axes[0][i], axes[1][i], axes[2][i]));
+    });
+  }
   if (pass === 1 && separate) {
     const widen = shifts.map((_, i) => Math.max(...shifts.slice(Math.max(0, i - 3), i + 4)));
     smoothShifts = widen.map((_, i) => {
@@ -314,18 +425,39 @@ function retarget(file, id, base, avatar) {
     mixer.setTime(sampleTime);
     const sourceCenter = center(source);
     const plan = [];
-    for (const mapping of mappings) {
+    for (const [side, mapping] of mappings.entries()) {
       const { s, t, handOffset, ratio } = mapping;
+      mapping.swivel = twoPass && pass === 1 ? smoothSwivels[side][frameIndex] : 0;
       const wrist = position(s.hand).sub(sourceCenter);
       wrist.set(wrist.x * targetWidth / sourceWidth, wrist.y * ratio, wrist.z * ratio).add(targetCenter);
+      if (twoPass) {
+        // The source wrist path is smoothed over seven frames: a hand dropping 45 cm in four frames swung
+        // Linh's forearm by up to 46 degrees between two frames.
+        if (pass === 0) sourceWrists[side].push(wrist.clone());
+        else wrist.copy(smoothSourceWrists[side][frameIndex]);
+      }
       let hand = palm(...s.palmNodes).multiply(handOffset);
       let reach = 0;
+      let embraceWeight = 0;
+      if (avatar === 'linh' && mouth && t === target[1]) {
+        // The S006 source keeps the rising hand close to the body plane (hand depth 0.3), so on Linh's wide
+        // cardigan it slid over her belly with the elbow thrown out sideways. Mid-way between hanging (wrist
+        // about 0.75 m up) and the mouth (about 1.29 m) the hand stays at least LIFT_ARC_FORWARD in front of
+        // her and LIFT_ARC_SIDE to her right, so the elbow stays low and in front as in a real
+        // hand-to-mouth move. The falling hand already passes further forward and is left as it is.
+        const lift = Math.min(1, Math.max(0, (wrist.y - 0.80) / 0.45));
+        const bulge = 4 * lift * (1 - lift);
+        const ahead = wrist.dot(forward);
+        if (ahead < LIFT_ARC_FORWARD * bulge) wrist.addScaledVector(forward, LIFT_ARC_FORWARD * bulge - ahead);
+        wrist.x = Math.max(wrist.x, LIFT_ARC_SIDE * bulge);
+      }
       const base = wrist.clone();
       if (id === 'S005' && avatar === 'linh') {
         // The two fists cross on the chest in W03373B, the left arm in front. Linh's neck is short, so the
         // fists drop 2.5 cm to read as chest rather than chin; their depth follows her measured chest,
         // the inner (right) fist resting on it and the outer (left) one on the right wrist.
         const embrace = easeBetween(time, 0.70, 0.95) * (1 - easeBetween(time, 2.05, 2.25));
+        embraceWeight = embrace;
         if (embrace > 0) {
           placeHand(mapping, hand, false);
           const fistOffset = fistCentre(t).sub(position(t.hand));
@@ -361,6 +493,38 @@ function retarget(file, id, base, avatar) {
         if (contactWeight === 1) uncorrectedError = Math.max(uncorrectedError, wrist.distanceTo(contactGoal));
         wrist.lerp(contactGoal, contactWeight);
       }
+      if (twoPass) {
+        // Hanging or lowered arms meet Linh's wide cardigan and hips: move the wrist out to the side, just
+        // enough that the forearm and the lower 40% of the upper arm clear her torso. While the hand travels
+        // to a contact (the other hand, the chest or the mouth) it moves forward instead, off her belly.
+        const free = 1 - Math.max(reach, contactWeight, embraceWeight, id === 'S004' ? s004ContactWeight(time) : 0);
+        // S004's left palm is the base the right fist lands on and rises late from hanging, so it keeps at
+        // least 60% of the sideways move while the contact holds.
+        const lateral = id === 'S004' && side === 0 ? Math.max(free, 0.6) : free;
+        const outward = new Vector3(side === 0 ? -lateral : lateral, 0, 0).addScaledVector(forward, 1 - free).normalize();
+        if (pass === 0) {
+          const depthAt = (push) => {
+            const moved = wrist.clone().addScaledVector(outward, push);
+            mapping.swivel = bestSwivel(mapping, moved);
+            return torsoDepth(mapping, moved);
+          };
+          let push = 0;
+          if (depthAt(0) > TOUCH) {
+            let low = 0, high = MAX_PUSH;
+            for (let step = 0; step < 12; step += 1) {
+              const middle = (low + high) / 2;
+              if (depthAt(middle) > TOUCH) low = middle; else high = middle;
+            }
+            push = high;
+          }
+          pushes[side].push(push);
+          wrist.addScaledVector(outward, push);
+          mapping.swivel = bestSwivel(mapping, wrist);
+        } else {
+          wrist.addScaledVector(outward, smoothPushes[side][frameIndex]);
+          report.maxPush = Math.max(report.maxPush ?? 0, smoothPushes[side][frameIndex]);
+        }
+      }
       // S004 raises the right thumb from 0.42 to 1.84 s of the clip (fist_thumb_up of the source).
       const thumbUp = avatar === 'linh' && id === 'S004' && t === target[1]
         ? easeBetween(time, 0.40, 0.55) * (1 - easeBetween(time, 1.80, 1.95)) : 0;
@@ -368,31 +532,24 @@ function retarget(file, id, base, avatar) {
         // Holding the source hand orientation while moving the fingertips onto Linh's lips bends the
         // wrist up to 75 degrees. Turn the hand toward the forearm until the bend is at most 45 degrees,
         // keeping the fingertips on the lips.
-        for (let step = 0; step < 4; step += 1) {
+        for (let step = 0; step < 10; step += 1) {
+          if (twoPass && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
           solveArm(mapping, wrist, hand, false);
           const bend = wristBend(t);
-          if (bend <= WRIST_BEND_LIMIT + 0.5) break;
+          if (bend <= WRIST_BEND_LIMIT) break;
           const forearm = position(t.hand).sub(position(t.lower)).normalize();
           const axis = position(t.fingers[2][0]).sub(position(t.hand)).normalize();
-          const turn = new Quaternion().slerp(new Quaternion().setFromUnitVectors(axis, forearm), (bend - WRIST_BEND_LIMIT) / bend);
+          const turn = new Quaternion().slerp(new Quaternion().setFromUnitVectors(axis, forearm), (bend - WRIST_BEND_LIMIT + 0.5) / bend);
           hand = turn.multiply(hand);
           placeHand(mapping, hand, false);
           const fingerOffset = foodFingertips(t).sub(position(t.hand));
           wrist.copy(base).lerp(mouth.clone().sub(fingerOffset), reach);
         }
       }
-      if (avatar === 'linh' && reach === 0) {
-        for (let step = 0; step < 4; step += 1) {
-          solveArm(mapping, wrist, hand, false, thumbUp);
-          const bend = wristBend(t);
-          if (bend <= WRIST_BEND_GENERAL + 0.5) break;
-          const forearm = position(t.hand).sub(position(t.lower)).normalize();
-          const axis = position(t.fingers[2][0]).sub(position(t.hand)).normalize();
-          hand = new Quaternion().slerp(new Quaternion().setFromUnitVectors(axis, forearm), (bend - WRIST_BEND_GENERAL) / bend).multiply(hand);
-        }
-      }
+      if (avatar === 'linh' && reach === 0) hand = limitWrist(mapping, wrist, hand, thumbUp);
+      if (twoPass && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
       solveArm(mapping, wrist, hand, false, thumbUp);
-      plan.push({ mapping, wrist, hand, thumbUp, contactWeight, contactGoal });
+      plan.push({ side, mapping, wrist, hand, thumbUp, contactWeight, contactGoal });
     }
     if (avatar === 'linh' && id === 'S005') {
       // Move the whole outer (left) arm forward, wrist and elbow alike, so its forearm lies over the right
@@ -414,20 +571,31 @@ function retarget(file, id, base, avatar) {
           shift = high;
         }
         shifts.push(shift);
-        continue;
+        outer.wrist.addScaledVector(forward, shift);
+        outer.elbowShift = forward.clone().multiplyScalar(shift);
+        outer.mapping.swivel = bestSwivel(outer.mapping, outer.wrist, outer.elbowShift);
       }
+      if (pass === 1) {
       shift = smoothShifts[frameIndex];
       outer.wrist.addScaledVector(forward, shift);
       outer.elbowShift = forward.clone().multiplyScalar(shift);
       report.maxShift = Math.max(report.maxShift ?? 0, shift);
+      // The shifted arm turns its forearm, so hold the wrist limit again.
+      outer.hand = limitWrist(outer.mapping, outer.wrist, outer.hand, 0, outer.elbowShift);
       report.minForearmGap = Math.min(report.minForearmGap, gapAt(0) * 0 + (() => {
         solveArm(outer.mapping, outer.wrist, outer.hand, false, 0, outer.elbowShift);
         return closestBetween(position(outer.mapping.t.lower), position(outer.mapping.t.hand),
           position(inner.mapping.t.lower), position(inner.mapping.t.hand)).distance;
       })());
+      }
+    }
+    if (twoPass && pass === 0) {
+      plan.forEach(({ side, mapping }) => { swivels[side].push(mapping.swivel); mapping.previousSwivel = mapping.swivel; });
+      continue;
     }
     for (const { mapping, wrist, hand, thumbUp, contactWeight, contactGoal, elbowShift } of plan) {
       solveArm(mapping, wrist, hand, true, thumbUp, elbowShift);
+      if (twoPass) report.maxTorsoDepth = Math.max(report.maxTorsoDepth, torsoDepth(mapping, wrist, elbowShift));
       if (contactWeight === 1) contactError = Math.max(contactError, position(mapping.t.hand).distanceTo(contactGoal));
       report.maxWristBend = Math.max(report.maxWristBend, wristBend(mapping.t));
     }
@@ -436,7 +604,7 @@ function retarget(file, id, base, avatar) {
   }
   console.log(`${avatar} ${id}: ${tracks.size} channels, ${times.length} samples, minimum wrist separation ${closest.toFixed(3)} m`);
   if (id === 'S004') console.log(`  Maximum wrist offset from contact goal: ${(uncorrectedError * 100).toFixed(1)} → ${(contactError * 100).toFixed(1)} cm`);
-  console.log(`  Maximum wrist bend ${report.maxWristBend.toFixed(1)}°` + (Number.isFinite(report.minForearmGap)
+  console.log(`  Maximum wrist bend ${report.maxWristBend.toFixed(1)}°` + (twoPass ? `, arm into torso proxy ${(report.maxTorsoDepth * 100).toFixed(1)} cm, largest outward push ${((report.maxPush ?? 0) * 100).toFixed(1)} cm` : '') + (Number.isFinite(report.minForearmGap)
     ? `, closest forearms ${(report.minForearmGap * 100).toFixed(1)} cm, largest outer-arm shift ${(report.maxShift * 100).toFixed(1)} cm` : ''));
   return { name: clip.name, times, tracks };
 }
