@@ -1,46 +1,91 @@
 {
-  "schema_version": 1,
-  "artifact": "sign_glb_threejs_node_playback",
-  "three_version": "0.187.0",
-  "loader": "GLTFLoader.parse + AnimationMixer.setTime, Node.js, không render",
-  "note": "Kiểm tra S004 0.4.0-draft. Chỉ nạp và lấy mẫu hoạt ảnh, không vẽ hình; vị trí xương wristR theo hệ glTF (Y hướng lên).",
-  "samples_fraction_of_clip": [
-    0,
-    0.4,
-    0.6,
-    0.8
-  ],
-  "results": {
-    "S004": {
-      "status": "ready",
-      "clips": [
-        "S004_MAIN"
-      ],
-      "duration_seconds": 2.467,
-      "tracks": 411,
-      "nmm_morph_targets": 6,
-      "wrist_R_world_at_samples": [
-        [
-          -0.38,
-          1.033,
-          0.277
-        ],
-        [
-          -0.022,
-          1.211,
-          0.218
-        ],
-        [
-          -0.039,
-          1.23,
-          0.298
-        ],
-        [
-          -0.065,
-          0.917,
-          0.24
-        ]
-      ]
-    }
+ "glb": "assets/exports/signs/S004.glb",
+ "clips": [
+  "S004_MAIN"
+ ],
+ "duration_seconds": 2.467,
+ "tracks": 412,
+ "nmm_morph_targets": 6,
+ "nmm_max_influence_over_clip": 0,
+ "samples": [
+  {
+   "frame": 1,
+   "wrist_L_world": [
+    0.499,
+    1.024,
+    0.058
+   ],
+   "wrist_R_world": [
+    -0.38,
+    1.033,
+    0.277
+   ]
+  },
+  {
+   "frame": 16,
+   "wrist_L_world": [
+    0.219,
+    0.902,
+    0.109
+   ],
+   "wrist_R_world": [
+    -0.045,
+    0.983,
+    0.255
+   ]
+  },
+  {
+   "frame": 31,
+   "wrist_L_world": [
+    0.118,
+    1.155,
+    0.199
+   ],
+   "wrist_R_world": [
+    -0.019,
+    1.218,
+    0.222
+   ]
+  },
+  {
+   "frame": 46,
+   "wrist_L_world": [
+    0.098,
+    1.166,
+    0.275
+   ],
+   "wrist_R_world": [
+    -0.039,
+    1.229,
+    0.298
+   ]
+  },
+  {
+   "frame": 61,
+   "wrist_L_world": [
+    0.213,
+    0.869,
+    0.073
+   ],
+   "wrist_R_world": [
+    -0.084,
+    0.889,
+    0.209
+   ]
+  },
+  {
+   "frame": 75,
+   "wrist_L_world": [
+    0.499,
+    1.024,
+    0.058
+   ],
+   "wrist_R_world": [
+    -0.38,
+    1.033,
+    0.277
+   ]
   }
+ ],
+ "renderer": "not rendered; GLTFLoader.parse and AnimationMixer sampling in Node"
 }
