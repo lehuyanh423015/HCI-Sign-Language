@@ -53,7 +53,8 @@ function animation(file, id, rig) {
     const start = (view.byteOffset ?? 0) + (a.byteOffset ?? 0);
     return Float32Array.from({ length: a.count * size }, (_, i) => file.bin.readFloatLE(start + i * 4));
   }
-  const tracks = source.channels.map(({ sampler, target }) => {
+  // Morph-weight channels only hold the source face at neutral; the target rigs keep their own face.
+  const tracks = source.channels.filter(({ target }) => target.path !== 'weights').map(({ sampler, target }) => {
     const { input, output, interpolation = 'LINEAR' } = source.samplers[sampler];
     if (interpolation !== 'LINEAR' && interpolation !== 'STEP') throw new Error('Unsupported interpolation');
     const property = { rotation: 'quaternion', translation: 'position', scale: 'scale' }[target.path];
@@ -98,6 +99,36 @@ function s004ContactWeight(time) {
   return progress * progress * (3 - 2 * progress);
 }
 
+// Front of Linh's chest at rest, measured by ray casts on her Body mesh in Blender: how far forward the
+// surface is, in metres (glTF -z), by height (rows, glTF y) and across the body (columns, glTF x).
+const LINH_CHEST = {
+  xs: [-0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12],
+  ys: [1.27, 1.24, 1.21, 1.18, 1.15, 1.12, 1.08],
+  depth: [
+    [0.025, 0.021, -0.008, 0.015, -0.008, 0.021, 0.025],
+    [0.049, 0.053, 0.045, 0.056, 0.045, 0.053, 0.049],
+    [0.066, 0.076, 0.071, 0.074, 0.071, 0.076, 0.066],
+    [0.079, 0.098, 0.101, 0.090, 0.101, 0.098, 0.079],
+    [0.084, 0.108, 0.121, 0.102, 0.121, 0.108, 0.084],
+    [0.081, 0.111, 0.129, 0.106, 0.122, 0.111, 0.081],
+    [0.076, 0.106, 0.117, 0.119, 0.117, 0.106, 0.076],
+  ],
+};
+
+function linhChestFront(x, y) {
+  const { xs, ys, depth } = LINH_CHEST;
+  const locate = (values, v, falling) => {
+    const clamped = falling ? Math.min(values[0], Math.max(values.at(-1), v)) : Math.max(values[0], Math.min(values.at(-1), v));
+    let i = 0;
+    while (i < values.length - 2 && (falling ? clamped < values[i + 1] : clamped > values[i + 1])) i += 1;
+    return [i, (clamped - values[i]) / (values[i + 1] - values[i])];
+  };
+  const [r, fr] = locate(ys, y, true);
+  const [c, fc] = locate(xs, x, false);
+  const row = (k) => depth[k][c] * (1 - fc) + depth[k][c + 1] * fc;
+  return row(r) * (1 - fr) + row(r + 1) * fr;
+}
+
 function easeBetween(time, start, end) {
   const progress = Math.max(0, Math.min(1, (time - start) / (end - start)));
   return progress * progress * (3 - 2 * progress);
@@ -114,8 +145,10 @@ function retarget(file, id, base, avatar) {
   const forward = new Vector3(0, 0, avatar === 'linh' ? -1 : 1);
   const mouth = id !== 'S006' ? null : avatar === 'khang'
     ? position(to.get('DEF-OuterLip_Bot_Center')).add(new Vector3(0, 0.005, 0.012))
+    // Linh: the lips meet 6.4 cm below the eye bones and their front is 8.7 cm ahead of them, measured
+    // on her Face mesh; the target sits 0.7 cm in front so the fingertips rest on the lips.
     : position(to.get('J_Adj_L_FaceEye')).lerp(position(to.get('J_Adj_R_FaceEye')), 0.5)
-      .add(new Vector3(0, -0.033, -0.050));
+      .add(new Vector3(0, -0.064, -0.089));
   const sourceWidth = position(source[0].upper).distanceTo(position(source[1].upper));
   const targetWidth = position(target[0].upper).distanceTo(position(target[1].upper));
   const palmSpan = ({ palmNodes: [, index, pinky] }) => position(index).distanceTo(position(pinky));
@@ -176,6 +209,10 @@ function retarget(file, id, base, avatar) {
     }
     for (const { src, dst, offset } of digitsMap) rotate(dst, orientation(src).multiply(offset), record);
   }
+  function fistCentre(hand) {
+    const joints = hand.fingers.slice(1).flat();
+    return joints.reduce((sum, bone) => sum.add(position(bone)), new Vector3()).multiplyScalar(1 / joints.length);
+  }
   function foodFingertips(hand) {
     const points = hand.fingers.slice(1, 4).map(([, middle, distal]) => {
       const tip = position(distal);
@@ -198,13 +235,28 @@ function retarget(file, id, base, avatar) {
       const wrist = position(s.hand).sub(sourceCenter);
       wrist.set(wrist.x * targetWidth / sourceWidth, wrist.y * ratio, wrist.z * ratio).add(targetCenter);
       const hand = palm(...s.palmNodes).multiply(handOffset);
-      if (id === 'S005') {
+      if (id === 'S005' && avatar === 'linh') {
+        // The two fists cross on the chest in W03373B, the left arm in front. Linh's neck is short, so the
+        // fists drop 2.5 cm to read as chest rather than chin; their depth follows her measured chest,
+        // the inner (right) fist resting on it and the outer (left) one on the right wrist.
+        const embrace = easeBetween(time, 0.70, 0.95) * (1 - easeBetween(time, 2.05, 2.25));
+        if (embrace > 0) {
+          placeHand(mapping, hand, false);
+          const fistOffset = fistCentre(t).sub(position(t.hand));
+          const fist = wrist.clone().add(fistOffset);
+          fist.y -= 0.025;
+          fist.z = -(linhChestFront(fist.x, fist.y) + (t === target[0] ? 0.065 : 0.025));
+          wrist.lerp(fist.sub(fistOffset), embrace);
+        }
+      } else if (id === 'S005') {
         // The two fists cross close to the chest in W03373B.
         const embrace = easeBetween(time, 0.68, 1.02) * (1 - easeBetween(time, 1.95, 2.33));
-        wrist.addScaledVector(forward, -embrace * (avatar === 'linh' ? 0.075 : 0.050));
+        wrist.addScaledVector(forward, -embrace * 0.050);
       }
       if (mouth && t === target[1]) {
-        const reach = easeBetween(time, 0.67, 0.89) * (1 - easeBetween(time, 1.07, 1.20));
+        // S006 0.3 touches the lips from 2.05 to 2.25 s of the source, 0.82 to 1.02 s of the clip.
+        const reach = avatar === 'linh' ? easeBetween(time, 0.67, 0.82) * (1 - easeBetween(time, 1.02, 1.17))
+          : easeBetween(time, 0.67, 0.89) * (1 - easeBetween(time, 1.07, 1.20));
         if (reach > 0) {
           placeHand(mapping, hand, false);
           const fingerOffset = foodFingertips(t).sub(position(t.hand));

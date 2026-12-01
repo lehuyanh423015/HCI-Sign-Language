@@ -38,6 +38,7 @@
       "R:1.55:2.8:1.5",
       "L:1.62:2.8:1.5"
     ],
+    "image_follow": [],
     "torso_mesh": "EDU_NeutralTop",
     "torso_faces": 88,
     "image_reference": {
@@ -1525,6 +1526,26 @@
       }
     ]
   },
+  "fingertip_constraints": [
+    {
+      "side": "R",
+      "window": [
+        1.0,
+        3.1
+      ],
+      "frames": 64,
+      "thumb_tip_to_fingertips_cm_max": 0.0
+    },
+    {
+      "side": "L",
+      "window": [
+        1.0,
+        3.1
+      ],
+      "frames": 64,
+      "thumb_tip_to_fingertips_cm_max": 0.0
+    }
+  ],
   "nmm_keys": {
     "targets": [
       "NMM_BROW_RAISE_L",
@@ -1640,6 +1661,6 @@
   "neutral_frame_1": true,
   "output": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\blender\\working\\signs\\S005\\S005.blend",
-    "sha256": "E9C0E3BC4158E6DA012809DF70A403D670C326F369137E81F421A41BC12C84E6"
+    "sha256": "80C30A154C0E51E796E7DFCB7A710044CE3053F4F3D863B1CCA4DC1E4215C6A4"
   }
 }

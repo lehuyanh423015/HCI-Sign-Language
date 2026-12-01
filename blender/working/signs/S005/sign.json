@@ -21,7 +21,7 @@
   "production": {
     "master_avatar_version": "1.0.0",
     "master_avatar_sha256": "DCA77E3D11463C25B783310D057CFD64C38D04A6D89A0F181B27F9CA143C5FEC",
-    "animation_version": "0.3.0-draft",
+    "animation_version": "0.3.1-draft",
     "animation_file": "blender/working/signs/S005/S005.blend",
     "export_file": "assets/exports/signs/S005.glb",
     "animation_clips": [
@@ -33,7 +33,7 @@
     "technical_review_status": "NOT YET TESTED",
     "linguistic_review_status": "NOT YET TESTED",
     "reviewer": null,
-    "review_notes": "Bản nháp dựng tự động từ điểm mốc MediaPipe bằng blender/scripts/retarget_landmarks_to_sign.py. Bản 0.3.0-draft: vị trí cổ tay và khuỷu trên mặt phẳng ảnh bám theo video, đo bằng thước lấy từ tư thế đứng nghỉ của người ký; độ sâu lấy từ tiếp xúc, nắm tay áp mặt áo, cẳng tay áp ngực; tay trái vắt phía trước tay phải; vai khuỳnh 20 độ trong đoạn ôm; đầu theo video với hệ số 1,0. Số đo theo từng frame ở evidence/retarget.json, mục body_contact. Cần Huy Anh duyệt kỹ thuật, Thảo xác nhận nguồn và người thành thạo kiểm chứng.",
+    "review_notes": "Bản nháp dựng tự động từ điểm mốc MediaPipe bằng blender/scripts/retarget_landmarks_to_sign.py. Bản 0.3.0-draft: vị trí cổ tay và khuỷu trên mặt phẳng ảnh bám theo video, đo bằng thước lấy từ tư thế đứng nghỉ của người ký; độ sâu lấy từ tiếp xúc, nắm tay áp mặt áo, cẳng tay áp ngực; tay trái vắt phía trước tay phải; vai khuỳnh 20 độ trong đoạn ôm; đầu theo video với hệ số 1,0. Số đo theo từng frame ở evidence/retarget.json, mục body_contact. Cần Huy Anh duyệt kỹ thuật, Thảo xác nhận nguồn và người thành thạo kiểm chứng. Bản 0.3.1-draft (TASK-0031) thêm --thumb-pinch cho hai tay: ngón cái gập vắt qua nắm tay thay vì dựng lên; phần còn lại giữ nguyên 0.3.0-draft.",
     "approval_date": null
   },
   "non_manual_markers": {

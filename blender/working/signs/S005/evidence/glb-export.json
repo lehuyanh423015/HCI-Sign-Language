@@ -7,7 +7,7 @@
   "blender_version": "5.2.4 LTS",
   "source": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\blender\\working\\signs\\S005\\S005.blend",
-    "sha256": "E9C0E3BC4158E6DA012809DF70A403D670C326F369137E81F421A41BC12C84E6"
+    "sha256": "80C30A154C0E51E796E7DFCB7A710044CE3053F4F3D863B1CCA4DC1E4215C6A4"
   },
   "clip": "S005_MAIN",
   "nla_bindings": [
@@ -61,7 +61,7 @@
   },
   "output": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\assets\\exports\\signs\\S005.glb",
-    "sha256": "C32BC2EDF27CB99AC4C4C88001646789DD532A21FB03186BDBF8600F2DADA74E",
+    "sha256": "65F84F2B40EDF3C54961DCD81469817ED61572FF130B95FC882487FE52F9CFE7",
     "size_bytes": 2359348
   },
   "settings": {
