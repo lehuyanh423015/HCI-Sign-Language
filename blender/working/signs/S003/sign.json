@@ -1,8 +1,46 @@
 {
   "schema_version": 1,
-  "identity": { "sign_id": "S003", "display_name": null, "gloss": null, "language_variant": null, "status": "REFERENCE_PENDING" },
-  "reference": { "reference_source": null, "reference_url": null, "reference_author": null, "reference_date": null, "reference_media": [], "reference_notes": null, "source_verification_status": "NOT YET TESTED" },
-  "production": { "master_avatar_version": "1.0.0", "master_avatar_sha256": "DCA77E3D11463C25B783310D057CFD64C38D04A6D89A0F181B27F9CA143C5FEC", "animation_version": "0.0.0-placeholder", "animation_file": null, "export_file": null, "animation_clips": ["S003_MAIN"], "preview_file": null },
-  "review": { "technical_review_status": "NOT YET TESTED", "linguistic_review_status": "NOT YET TESTED", "reviewer": null, "review_notes": null, "approval_date": null },
-  "non_manual_markers": { "nmm_targets": [], "eye_gaze": null, "head_movement": null, "jaw_movement": null, "notes": null }
+  "identity": {
+    "sign_id": "S003",
+    "display_name": "Xin lỗi",
+    "gloss": "XIN LỖI",
+    "language_variant": "Hà Nội",
+    "status": "TECHNICAL_REVIEW"
+  },
+  "reference": {
+    "reference_source": "Video cục bộ do chủ dự án cung cấp; SHA-256 đã đối chiếu, provenance đến URL chưa xác minh độc lập",
+    "reference_url": "https://www.youtube.com/watch?v=4avGnxaLmb0",
+    "reference_author": null,
+    "reference_date": null,
+    "reference_media": [
+      "blender/working/signs/S003/references/xin_loi-owner-provided.mp4"
+    ],
+    "reference_notes": "Clip 6,762667 giây, hai lượt 1,3–3,3 s và 4,5–6,4 s. Dùng một lượt chuyển động cho Action; file tham chiếu riêng tư, Git-ignored. URL/timestamp gốc 00:18–00:23 chưa được kiểm tra trực tiếp.",
+    "source_verification_status": "NOT YET TESTED"
+  },
+  "production": {
+    "master_avatar_version": "1.0.0",
+    "master_avatar_sha256": "DCA77E3D11463C25B783310D057CFD64C38D04A6D89A0F181B27F9CA143C5FEC",
+    "animation_version": "0.5.0-draft",
+    "animation_file": "blender/working/signs/S003/S003.blend",
+    "export_file": "assets/exports/signs/S003.glb",
+    "animation_clips": [
+      "S003_MAIN"
+    ],
+    "preview_file": "docs/reports/artifacts/TASK-0013F/s003-xin-loi-final-motion-polish-720p.mp4"
+  },
+  "review": {
+    "technical_review_status": "NOT YET TESTED",
+    "linguistic_review_status": "NOT YET TESTED",
+    "reviewer": null,
+    "review_notes": "TASK-0013F: Bản nháp kỹ thuật S003 dùng Action S003_MAIN, 72 frame ở 30 FPS và ba chu kỳ cọ lòng bàn tay trong frame 20–56. Chủ dự án đã chấp nhận hình dáng, vị trí và tương tác tay của TASK-0013E về mặt thị giác; nhịp cuối của TASK-0013F vẫn chờ duyệt. Hoạt ảnh sẵn sàng cho đánh giá tích hợp kỹ thuật. Tính đúng ngôn ngữ chưa được xác minh và chưa được phê duyệt làm bài học production.",
+    "approval_date": null
+  },
+  "non_manual_markers": {
+    "nmm_targets": [],
+    "eye_gaze": "Người diễn nhìn gần hướng camera; rig giữ trung tính, không author gaze riêng.",
+    "head_movement": "Không thấy chuyển động đầu lớn có thể gán chắc chắn cho nghĩa; rig giữ trung tính.",
+    "jaw_movement": "Có cử động miệng như đang nói; chưa author vì vai trò NMM chưa xác minh.",
+    "notes": "Sáu morph NMM được giữ ở 0 trong S003_MAIN."
+  }
 }

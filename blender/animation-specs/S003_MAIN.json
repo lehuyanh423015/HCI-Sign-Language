@@ -1,0 +1,5762 @@
+{
+  "schema_version": 1,
+  "classification": "SIGN_PRODUCTION_CANDIDATE",
+  "identification": {
+    "sign_id": "S003",
+    "label": "Xin lỗi",
+    "language_variant": "Hà Nội",
+    "reference_timestamp_range": "local take 1 approximately 00:01.25-00:03.30; take 2 approximately 00:04.45-00:06.40",
+    "fixture_id": null,
+    "source_reference": "Owner-provided private local file: blender/working/signs/S003/references/xin_loi-owner-provided.mp4; designated URL https://www.youtube.com/watch?v=4avGnxaLmb0 (provenance not independently verified)",
+    "master_version": "1.0.0",
+    "animator": "3D Animation Development Agent",
+    "animation_name": "S003_MAIN",
+    "fps": 30,
+    "dominant_hand": "RIGHT"
+  },
+  "timing": {
+    "frame_start": 1,
+    "duration_frames": 72,
+    "interpolation": "BEZIER",
+    "meaningful_interval": [
+      10,
+      56
+    ],
+    "technical_transition_frames": [
+      1,
+      72
+    ]
+  },
+  "key_poses": [
+    {
+      "frame": 1,
+      "label": "neutral_pre_sign",
+      "hold_frames": 3,
+      "left_hand": {
+        "pose": "relaxed_hand",
+        "finger_overrides": {
+          "finger1-1": 7,
+          "finger1-2": 7,
+          "finger1-3": 5
+        },
+        "wrist_orientation_degrees": [
+          -11.35,
+          4.29,
+          7.57
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            11.59,
+            5.48,
+            -12.44
+          ],
+          "lowerarm01": [
+            6.39,
+            4.21,
+            -26.1
+          ]
+        },
+        "palm_orientation": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "relaxed low hand",
+          "notes": "Keyed rest pose, not canonical armature rest."
+        },
+        "hand_location": {
+          "status": "OBSERVED",
+          "value": "low in front of abdomen",
+          "notes": "Approximation of the demonstrator rest without interlocking fingers."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "rest",
+          "notes": "Technical entry/return; one gesture execution."
+        }
+      },
+      "right_hand": {
+        "pose": "relaxed_hand",
+        "finger_overrides": {
+          "finger1-1": 7,
+          "finger1-2": 7,
+          "finger1-3": 5
+        },
+        "wrist_orientation_degrees": [
+          -9.5,
+          0,
+          2.1
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            25,
+            -12.27,
+            25
+          ],
+          "lowerarm01": [
+            -6.25,
+            -3.49,
+            24.82
+          ]
+        },
+        "palm_orientation": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "relaxed low hand",
+          "notes": "Keyed rest pose, not canonical armature rest."
+        },
+        "hand_location": {
+          "status": "OBSERVED",
+          "value": "low in front of abdomen",
+          "notes": "Approximation of the demonstrator rest without interlocking fingers."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "rest",
+          "notes": "Technical entry/return; one gesture execution."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 10,
+      "label": "bilateral_lift",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {},
+        "wrist_orientation_degrees": [
+          -42.16,
+          -17.11,
+          28.98
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            21.62,
+            -6.42,
+            -13.56
+          ],
+          "lowerarm01": [
+            27.4,
+            -15.04,
+            -56.42
+          ]
+        },
+        "palm_orientation": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "turning toward/from working orientation",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "between abdomen and upper chest",
+          "notes": "Approximate rig-space placement."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "technical entry/return transition",
+          "notes": "Single movement, not two reference takes concatenated."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {},
+        "wrist_orientation_degrees": [
+          17.82,
+          -10.39,
+          9.27
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            43.57,
+            -10.59,
+            13.24
+          ],
+          "lowerarm01": [
+            10.61,
+            -6.44,
+            17.62
+          ]
+        },
+        "palm_orientation": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "turning toward/from working orientation",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "between abdomen and upper chest",
+          "notes": "Approximate rig-space placement."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "technical entry/return transition",
+          "notes": "Single movement, not two reference takes concatenated."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 16,
+      "label": "upper_hover_over_support",
+      "hold_frames": 1,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -72.97,
+          -38.5,
+          50.4
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            31.66,
+            -18.33,
+            -14.68
+          ],
+          "lowerarm01": [
+            48.41,
+            -34.3,
+            -86.73
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "OBSERVED",
+          "value": "centered in front of upper chest",
+          "notes": "Approximate rig-space placement."
+        },
+        "movement_path": {
+          "status": "OBSERVED",
+          "value": "supporting hand remains comparatively stable",
+          "notes": "Single movement, not two reference takes concatenated."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          45.15,
+          -20.78,
+          16.43
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            62.14,
+            -8.9,
+            1.48
+          ],
+          "lowerarm01": [
+            27.46,
+            -9.39,
+            10.42
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "OBSERVED",
+          "value": "centered in front of upper chest",
+          "notes": "Approximate rig-space placement."
+        },
+        "movement_path": {
+          "status": "OBSERVED",
+          "value": "technical entry/return transition",
+          "notes": "Single movement, not two reference takes concatenated."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 20,
+      "label": "rub_cycle_1_sample_00",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.93902,
+          -38.52317,
+          50.58936
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.33613,
+            -15.7452,
+            -16.35027
+          ],
+          "lowerarm01": [
+            47.15408,
+            -34.96713,
+            -85.1766
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          45.50798,
+          -22.66495,
+          5.60228
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.06831,
+            -16.94827,
+            2.73356
+          ],
+          "lowerarm01": [
+            22.15569,
+            -15.61557,
+            14.24857
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 21,
+      "label": "rub_cycle_1_sample_01",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.71242,
+          -38.52226,
+          50.96066
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.08777,
+            -15.75433,
+            -16.43083
+          ],
+          "lowerarm01": [
+            47.22617,
+            -34.35928,
+            -85.59916
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          44.53098,
+          -22.51613,
+          5.5693
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            63.84263,
+            -16.93571,
+            2.59026
+          ],
+          "lowerarm01": [
+            23.33715,
+            -15.75675,
+            14.53906
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 22,
+      "label": "rub_cycle_1_sample_02",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.27115,
+          -38.5245,
+          51.25557
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.19921,
+            -15.39931,
+            -16.71385
+          ],
+          "lowerarm01": [
+            47.08634,
+            -34.04708,
+            -85.68002
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          43.42108,
+          -22.46384,
+          5.44114
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.13575,
+            -17.47753,
+            2.6342
+          ],
+          "lowerarm01": [
+            23.85894,
+            -16.05093,
+            14.77568
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 23,
+      "label": "rub_cycle_1_sample_03",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.73345,
+          -38.52928,
+          51.39507
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.64061,
+            -14.77526,
+            -17.12349
+          ],
+          "lowerarm01": [
+            46.77207,
+            -34.11419,
+            -85.39753
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          42.47568,
+          -22.52208,
+          5.25215
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.86911,
+            -18.42854,
+            2.85361
+          ],
+          "lowerarm01": [
+            23.58126,
+            -16.41928,
+            14.89503
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 24,
+      "label": "rub_cycle_1_sample_04",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.24338,
+          -38.53533,
+          51.34178
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.29367,
+            -14.0494,
+            -17.54999
+          ],
+          "lowerarm01": [
+            46.36757,
+            -34.54262,
+            -84.82737
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          41.94809,
+          -22.67524,
+          5.05296
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            65.84622,
+            -19.53393,
+            3.18971
+          ],
+          "lowerarm01": [
+            22.57851,
+            -16.76311,
+            14.86512
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 25,
+      "label": "rub_cycle_1_sample_05",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -68.93227,
+          -38.54101,
+          51.10998
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.98343,
+            -13.41623,
+            -17.87907
+          ],
+          "lowerarm01": [
+            45.98122,
+            -35.21758,
+            -84.12231
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          41.97968,
+          -22.8823,
+          4.89694
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            66.80525,
+            -20.4975,
+            3.55242
+          ],
+          "lowerarm01": [
+            21.11937,
+            -16.99028,
+            14.69398
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 26,
+      "label": "rub_cycle_1_sample_06",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -68.88348,
+          -38.54482,
+          50.76178
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.52505,
+            -13.04539,
+            -18.02255
+          ],
+          "lowerarm01": [
+            45.71655,
+            -35.95821,
+            -83.47129
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          42.56199,
+          -23.08776,
+          4.82591
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.48925,
+            -21.06107,
+            3.84457
+          ],
+          "lowerarm01": [
+            19.59482,
+            -17.03993,
+            14.42745
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 27,
+      "label": "rub_cycle_1_sample_07",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.11007,
+          -38.54573,
+          50.39048
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.77341,
+            -13.03626,
+            -17.94199
+          ],
+          "lowerarm01": [
+            45.64446,
+            -36.56606,
+            -83.04873
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          43.53898,
+          -23.23657,
+          4.85889
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.71492,
+            -21.07363,
+            3.98788
+          ],
+          "lowerarm01": [
+            18.41337,
+            -16.89875,
+            14.13696
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 28,
+      "label": "rub_cycle_1_sample_08",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.55134,
+          -38.54349,
+          50.09557
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.66196,
+            -13.39129,
+            -17.65897
+          ],
+          "lowerarm01": [
+            45.78429,
+            -36.87826,
+            -82.96786
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          44.64888,
+          -23.28887,
+          4.98705
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.42181,
+            -20.53181,
+            3.94394
+          ],
+          "lowerarm01": [
+            17.89157,
+            -16.60458,
+            13.90034
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 29,
+      "label": "rub_cycle_1_sample_09",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.08905,
+          -38.53871,
+          49.95607
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.22057,
+            -14.01533,
+            -17.24933
+          ],
+          "lowerarm01": [
+            46.09856,
+            -36.81115,
+            -83.25036
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          45.59429,
+          -23.23063,
+          5.17604
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            66.68845,
+            -19.5808,
+            3.72452
+          ],
+          "lowerarm01": [
+            18.16925,
+            -16.23622,
+            13.781
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 30,
+      "label": "rub_cycle_1_sample_10",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.57911,
+          -38.53267,
+          50.00936
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.5675,
+            -14.74119,
+            -16.82283
+          ],
+          "lowerarm01": [
+            46.50306,
+            -36.38272,
+            -83.82052
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          46.12188,
+          -23.07746,
+          5.37523
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            65.71134,
+            -18.47541,
+            3.38843
+          ],
+          "lowerarm01": [
+            19.17201,
+            -15.8924,
+            13.81091
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 31,
+      "label": "rub_cycle_1_sample_11",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.89022,
+          -38.52698,
+          50.24116
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.87775,
+            -15.37436,
+            -16.49375
+          ],
+          "lowerarm01": [
+            46.88941,
+            -35.70776,
+            -84.52557
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          46.09029,
+          -22.87041,
+          5.53125
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.7523,
+            -17.51184,
+            3.02571
+          ],
+          "lowerarm01": [
+            20.63114,
+            -15.66522,
+            13.98205
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 32,
+      "label": "rub_cycle_2_sample_00",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.93902,
+          -38.52317,
+          50.58936
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.33613,
+            -15.7452,
+            -16.35027
+          ],
+          "lowerarm01": [
+            47.15408,
+            -34.96713,
+            -85.1766
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          45.50798,
+          -22.66495,
+          5.60228
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.06831,
+            -16.94827,
+            2.73356
+          ],
+          "lowerarm01": [
+            22.15569,
+            -15.61557,
+            14.24857
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 33,
+      "label": "rub_cycle_2_sample_01",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.71242,
+          -38.52226,
+          50.96066
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.08777,
+            -15.75433,
+            -16.43083
+          ],
+          "lowerarm01": [
+            47.22617,
+            -34.35928,
+            -85.59916
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          44.53098,
+          -22.51613,
+          5.5693
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            63.84263,
+            -16.93571,
+            2.59026
+          ],
+          "lowerarm01": [
+            23.33715,
+            -15.75675,
+            14.53906
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 34,
+      "label": "rub_cycle_2_sample_02",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.27115,
+          -38.5245,
+          51.25557
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.19921,
+            -15.39931,
+            -16.71385
+          ],
+          "lowerarm01": [
+            47.08634,
+            -34.04708,
+            -85.68002
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          43.42108,
+          -22.46384,
+          5.44114
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.13575,
+            -17.47753,
+            2.6342
+          ],
+          "lowerarm01": [
+            23.85894,
+            -16.05093,
+            14.77568
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 35,
+      "label": "rub_cycle_2_sample_03",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.73345,
+          -38.52928,
+          51.39507
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.64061,
+            -14.77526,
+            -17.12349
+          ],
+          "lowerarm01": [
+            46.77207,
+            -34.11419,
+            -85.39753
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          42.47568,
+          -22.52208,
+          5.25215
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.86911,
+            -18.42854,
+            2.85361
+          ],
+          "lowerarm01": [
+            23.58126,
+            -16.41928,
+            14.89503
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 36,
+      "label": "rub_cycle_2_sample_04",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.24338,
+          -38.53533,
+          51.34178
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.29367,
+            -14.0494,
+            -17.54999
+          ],
+          "lowerarm01": [
+            46.36757,
+            -34.54262,
+            -84.82737
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          41.94809,
+          -22.67524,
+          5.05296
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            65.84622,
+            -19.53393,
+            3.18971
+          ],
+          "lowerarm01": [
+            22.57851,
+            -16.76311,
+            14.86512
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 37,
+      "label": "rub_cycle_2_sample_05",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -68.93227,
+          -38.54101,
+          51.10998
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.98343,
+            -13.41623,
+            -17.87907
+          ],
+          "lowerarm01": [
+            45.98122,
+            -35.21758,
+            -84.12231
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          41.97968,
+          -22.8823,
+          4.89694
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            66.80525,
+            -20.4975,
+            3.55242
+          ],
+          "lowerarm01": [
+            21.11937,
+            -16.99028,
+            14.69398
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 38,
+      "label": "rub_cycle_2_sample_06",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -68.88348,
+          -38.54482,
+          50.76178
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.52505,
+            -13.04539,
+            -18.02255
+          ],
+          "lowerarm01": [
+            45.71655,
+            -35.95821,
+            -83.47129
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          42.56199,
+          -23.08776,
+          4.82591
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.48925,
+            -21.06107,
+            3.84457
+          ],
+          "lowerarm01": [
+            19.59482,
+            -17.03993,
+            14.42745
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 39,
+      "label": "rub_cycle_2_sample_07",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.11007,
+          -38.54573,
+          50.39048
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.77341,
+            -13.03626,
+            -17.94199
+          ],
+          "lowerarm01": [
+            45.64446,
+            -36.56606,
+            -83.04873
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          43.53898,
+          -23.23657,
+          4.85889
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.71492,
+            -21.07363,
+            3.98788
+          ],
+          "lowerarm01": [
+            18.41337,
+            -16.89875,
+            14.13696
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 40,
+      "label": "rub_cycle_2_sample_08",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.55134,
+          -38.54349,
+          50.09557
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.66196,
+            -13.39129,
+            -17.65897
+          ],
+          "lowerarm01": [
+            45.78429,
+            -36.87826,
+            -82.96786
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          44.64888,
+          -23.28887,
+          4.98705
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.42181,
+            -20.53181,
+            3.94394
+          ],
+          "lowerarm01": [
+            17.89157,
+            -16.60458,
+            13.90034
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 41,
+      "label": "rub_cycle_2_sample_09",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.08905,
+          -38.53871,
+          49.95607
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.22057,
+            -14.01533,
+            -17.24933
+          ],
+          "lowerarm01": [
+            46.09856,
+            -36.81115,
+            -83.25036
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          45.59429,
+          -23.23063,
+          5.17604
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            66.68845,
+            -19.5808,
+            3.72452
+          ],
+          "lowerarm01": [
+            18.16925,
+            -16.23622,
+            13.781
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 42,
+      "label": "rub_cycle_2_sample_10",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.57911,
+          -38.53267,
+          50.00936
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.5675,
+            -14.74119,
+            -16.82283
+          ],
+          "lowerarm01": [
+            46.50306,
+            -36.38272,
+            -83.82052
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          46.12188,
+          -23.07746,
+          5.37523
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            65.71134,
+            -18.47541,
+            3.38843
+          ],
+          "lowerarm01": [
+            19.17201,
+            -15.8924,
+            13.81091
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 43,
+      "label": "rub_cycle_2_sample_11",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.89022,
+          -38.52698,
+          50.24116
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.87775,
+            -15.37436,
+            -16.49375
+          ],
+          "lowerarm01": [
+            46.88941,
+            -35.70776,
+            -84.52557
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          46.09029,
+          -22.87041,
+          5.53125
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.7523,
+            -17.51184,
+            3.02571
+          ],
+          "lowerarm01": [
+            20.63114,
+            -15.66522,
+            13.98205
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 44,
+      "label": "rub_cycle_3_sample_00",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.93902,
+          -38.52317,
+          50.58936
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.33613,
+            -15.7452,
+            -16.35027
+          ],
+          "lowerarm01": [
+            47.15408,
+            -34.96713,
+            -85.1766
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          45.50798,
+          -22.66495,
+          5.60228
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.06831,
+            -16.94827,
+            2.73356
+          ],
+          "lowerarm01": [
+            22.15569,
+            -15.61557,
+            14.24857
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 45,
+      "label": "rub_cycle_3_sample_01",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.71242,
+          -38.52226,
+          50.96066
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.08777,
+            -15.75433,
+            -16.43083
+          ],
+          "lowerarm01": [
+            47.22617,
+            -34.35928,
+            -85.59916
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          44.53098,
+          -22.51613,
+          5.5693
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            63.84263,
+            -16.93571,
+            2.59026
+          ],
+          "lowerarm01": [
+            23.33715,
+            -15.75675,
+            14.53906
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 46,
+      "label": "rub_cycle_3_sample_02",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.27115,
+          -38.5245,
+          51.25557
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.19921,
+            -15.39931,
+            -16.71385
+          ],
+          "lowerarm01": [
+            47.08634,
+            -34.04708,
+            -85.68002
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          43.42108,
+          -22.46384,
+          5.44114
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.13575,
+            -17.47753,
+            2.6342
+          ],
+          "lowerarm01": [
+            23.85894,
+            -16.05093,
+            14.77568
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 47,
+      "label": "rub_cycle_3_sample_03",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.73345,
+          -38.52928,
+          51.39507
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.64061,
+            -14.77526,
+            -17.12349
+          ],
+          "lowerarm01": [
+            46.77207,
+            -34.11419,
+            -85.39753
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          42.47568,
+          -22.52208,
+          5.25215
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.86911,
+            -18.42854,
+            2.85361
+          ],
+          "lowerarm01": [
+            23.58126,
+            -16.41928,
+            14.89503
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 48,
+      "label": "rub_cycle_3_sample_04",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.24338,
+          -38.53533,
+          51.34178
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.29367,
+            -14.0494,
+            -17.54999
+          ],
+          "lowerarm01": [
+            46.36757,
+            -34.54262,
+            -84.82737
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          41.94809,
+          -22.67524,
+          5.05296
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            65.84622,
+            -19.53393,
+            3.18971
+          ],
+          "lowerarm01": [
+            22.57851,
+            -16.76311,
+            14.86512
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 49,
+      "label": "rub_cycle_3_sample_05",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -68.93227,
+          -38.54101,
+          51.10998
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.98343,
+            -13.41623,
+            -17.87907
+          ],
+          "lowerarm01": [
+            45.98122,
+            -35.21758,
+            -84.12231
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          41.97968,
+          -22.8823,
+          4.89694
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            66.80525,
+            -20.4975,
+            3.55242
+          ],
+          "lowerarm01": [
+            21.11937,
+            -16.99028,
+            14.69398
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 50,
+      "label": "rub_cycle_3_sample_06",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -68.88348,
+          -38.54482,
+          50.76178
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.52505,
+            -13.04539,
+            -18.02255
+          ],
+          "lowerarm01": [
+            45.71655,
+            -35.95821,
+            -83.47129
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          42.56199,
+          -23.08776,
+          4.82591
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.48925,
+            -21.06107,
+            3.84457
+          ],
+          "lowerarm01": [
+            19.59482,
+            -17.03993,
+            14.42745
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 51,
+      "label": "rub_cycle_3_sample_07",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.11007,
+          -38.54573,
+          50.39048
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.77341,
+            -13.03626,
+            -17.94199
+          ],
+          "lowerarm01": [
+            45.64446,
+            -36.56606,
+            -83.04873
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          43.53898,
+          -23.23657,
+          4.85889
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.71492,
+            -21.07363,
+            3.98788
+          ],
+          "lowerarm01": [
+            18.41337,
+            -16.89875,
+            14.13696
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 52,
+      "label": "rub_cycle_3_sample_08",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -69.55134,
+          -38.54349,
+          50.09557
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.66196,
+            -13.39129,
+            -17.65897
+          ],
+          "lowerarm01": [
+            45.78429,
+            -36.87826,
+            -82.96786
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          44.64888,
+          -23.28887,
+          4.98705
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            67.42181,
+            -20.53181,
+            3.94394
+          ],
+          "lowerarm01": [
+            17.89157,
+            -16.60458,
+            13.90034
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 53,
+      "label": "rub_cycle_3_sample_09",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.08905,
+          -38.53871,
+          49.95607
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            35.22057,
+            -14.01533,
+            -17.24933
+          ],
+          "lowerarm01": [
+            46.09856,
+            -36.81115,
+            -83.25036
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          45.59429,
+          -23.23063,
+          5.17604
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            66.68845,
+            -19.5808,
+            3.72452
+          ],
+          "lowerarm01": [
+            18.16925,
+            -16.23622,
+            13.781
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 54,
+      "label": "rub_cycle_3_sample_10",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.57911,
+          -38.53267,
+          50.00936
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            34.5675,
+            -14.74119,
+            -16.82283
+          ],
+          "lowerarm01": [
+            46.50306,
+            -36.38272,
+            -83.82052
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          46.12188,
+          -23.07746,
+          5.37523
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            65.71134,
+            -18.47541,
+            3.38843
+          ],
+          "lowerarm01": [
+            19.17201,
+            -15.8924,
+            13.81091
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 55,
+      "label": "rub_cycle_3_sample_11",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.89022,
+          -38.52698,
+          50.24116
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.87775,
+            -15.37436,
+            -16.49375
+          ],
+          "lowerarm01": [
+            46.88941,
+            -35.70776,
+            -84.52557
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          46.09029,
+          -22.87041,
+          5.53125
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.7523,
+            -17.51184,
+            3.02571
+          ],
+          "lowerarm01": [
+            20.63114,
+            -15.66522,
+            13.98205
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 56,
+      "label": "rub_cycle_3_end",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0.0,
+          "finger1-2": 0.0,
+          "finger1-3": 0.0
+        },
+        "wrist_orientation_degrees": [
+          -70.93902,
+          -38.52317,
+          50.58936
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            33.33613,
+            -15.7452,
+            -16.35027
+          ],
+          "lowerarm01": [
+            47.15408,
+            -34.96713,
+            -85.1766
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "upward, supporting surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CCW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": -2,
+          "finger2-2": 0,
+          "finger2-3": 0,
+          "finger3-1": -2,
+          "finger3-2": 0,
+          "finger3-3": 0,
+          "finger4-1": -2,
+          "finger4-2": 0,
+          "finger4-3": 0,
+          "finger5-1": -2,
+          "finger5-2": 0,
+          "finger5-3": 0,
+          "finger1-1": 0,
+          "finger1-2": 0,
+          "finger1-3": 0
+        },
+        "wrist_orientation_degrees": [
+          45.50798,
+          -22.66495,
+          5.60228
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            64.06831,
+            -16.94827,
+            2.73356
+          ],
+          "lowerarm01": [
+            22.15569,
+            -15.61557,
+            14.24857
+          ]
+        },
+        "palm_orientation": {
+          "status": "OBSERVED",
+          "value": "downward, upper surface",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "aligned palm interaction region",
+          "notes": "TASK-0013E measured palm-surface alignment; centers shift in x/z and lower orbit phase offsets 8 frames while winding stays opposite."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "CW_FROM_ABOVE small elliptical palm orbit, cycle 1",
+          "notes": "TASK-0013F: three 12-frame cycles, periodic first-harmonic fit to the owner-accepted TASK-0013E palm orbit; exact 3D path remains technical interpretation."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 62,
+      "label": "release_to_low",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": 5,
+          "finger2-2": 6,
+          "finger2-3": 4,
+          "finger3-1": 5,
+          "finger3-2": 6,
+          "finger3-3": 4,
+          "finger4-1": 5,
+          "finger4-2": 6,
+          "finger4-3": 4,
+          "finger5-1": 5,
+          "finger5-2": 6,
+          "finger5-3": 4,
+          "finger1-1": 7,
+          "finger1-2": 7,
+          "finger1-3": 5
+        },
+        "wrist_orientation_degrees": [
+          -42.16,
+          -17.11,
+          28.98
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            21.62,
+            -6.42,
+            -13.56
+          ],
+          "lowerarm01": [
+            27.4,
+            -15.04,
+            -56.42
+          ]
+        },
+        "palm_orientation": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "turning toward/from working orientation",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "between abdomen and upper chest",
+          "notes": "Approximate rig-space placement."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "technical entry/return transition",
+          "notes": "Single movement, not two reference takes concatenated."
+        }
+      },
+      "right_hand": {
+        "pose": "open_hand",
+        "finger_overrides": {
+          "finger2-1": 5,
+          "finger2-2": 6,
+          "finger2-3": 4,
+          "finger3-1": 5,
+          "finger3-2": 6,
+          "finger3-3": 4,
+          "finger4-1": 5,
+          "finger4-2": 6,
+          "finger4-3": 4,
+          "finger5-1": 5,
+          "finger5-2": 6,
+          "finger5-3": 4,
+          "finger1-1": 7,
+          "finger1-2": 7,
+          "finger1-3": 5
+        },
+        "wrist_orientation_degrees": [
+          16.91,
+          -11.21,
+          2.64
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            46.02,
+            -15.21,
+            14.44
+          ],
+          "lowerarm01": [
+            6.59,
+            -10.6,
+            21.16
+          ]
+        },
+        "palm_orientation": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "turning toward/from working orientation",
+          "notes": "Frontal reference; depth/contact not measurable exactly."
+        },
+        "hand_location": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "between abdomen and upper chest",
+          "notes": "Approximate rig-space placement."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "technical entry/return transition",
+          "notes": "Single movement, not two reference takes concatenated."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    },
+    {
+      "frame": 72,
+      "label": "neutral_recovery",
+      "hold_frames": 0,
+      "left_hand": {
+        "pose": "relaxed_hand",
+        "finger_overrides": {
+          "finger1-1": 7,
+          "finger1-2": 7,
+          "finger1-3": 5
+        },
+        "wrist_orientation_degrees": [
+          -11.35,
+          4.29,
+          7.57
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            11.59,
+            5.48,
+            -12.44
+          ],
+          "lowerarm01": [
+            6.39,
+            4.21,
+            -26.1
+          ]
+        },
+        "palm_orientation": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "relaxed low hand",
+          "notes": "Keyed rest pose, not canonical armature rest."
+        },
+        "hand_location": {
+          "status": "OBSERVED",
+          "value": "low in front of abdomen",
+          "notes": "Approximation of the demonstrator rest without interlocking fingers."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "recovery to low rest",
+          "notes": "Technical entry/return; one gesture execution."
+        }
+      },
+      "right_hand": {
+        "pose": "relaxed_hand",
+        "finger_overrides": {
+          "finger1-1": 7,
+          "finger1-2": 7,
+          "finger1-3": 5
+        },
+        "wrist_orientation_degrees": [
+          -9.5,
+          0,
+          2.1
+        ],
+        "arm_rotations_degrees": {
+          "upperarm01": [
+            25,
+            -12.27,
+            25
+          ],
+          "lowerarm01": [
+            -6.25,
+            -3.49,
+            24.82
+          ]
+        },
+        "palm_orientation": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "relaxed low hand",
+          "notes": "Keyed rest pose, not canonical armature rest."
+        },
+        "hand_location": {
+          "status": "OBSERVED",
+          "value": "low in front of abdomen",
+          "notes": "Approximation of the demonstrator rest without interlocking fingers."
+        },
+        "movement_path": {
+          "status": "ASSUMED_TECHNICAL",
+          "value": "recovery to low rest",
+          "notes": "Technical entry/return; one gesture execution."
+        }
+      },
+      "non_manual": {
+        "head_orientation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "neck_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "eye_gaze": {
+          "status": "OBSERVED",
+          "value": "toward camera",
+          "notes": "No independent eye-gaze control in this technical draft."
+        },
+        "eyebrow_state": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "No verified linguistic NMM."
+        },
+        "mouth_shape": {
+          "status": "UNKNOWN",
+          "value": null,
+          "notes": "Speech-like mouth movement is visible; meaning and exact shape not verified or authored."
+        },
+        "jaw_position_degrees": 0,
+        "morph_targets": {}
+      }
+    }
+  ],
+  "review": {
+    "reference_status": "REFERENCE_READY",
+    "technical_status": "NOT YET TESTED",
+    "linguistic_status": "NOT YET TESTED",
+    "uncertainty_notes": [
+      "The exact depth and contact pressure are not recoverable from the frontal source video.",
+      "The local clip matches the recorded hash but its provenance to the designated YouTube timestamp is not independently verified.",
+      "Finger adduction is not independently authored because the reference does not establish a measurable requirement.",
+      "Visible speech-like mouth movement is not authored as linguistic NMM.",
+      "Entry and return are technical transitions; only one of the two observed takes is represented in the action.",
+      "The supporting thumb remains partly visible because this motion schema exposes finger flexion but not independent thumb abduction; owner visual review required.",
+      "Keyed low resting arms differ from canonical identity pose at frame 1; the existing source validator assumes identity at frame 1."
+    ]
+  }
+}
