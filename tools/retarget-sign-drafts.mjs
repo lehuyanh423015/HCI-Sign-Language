@@ -94,11 +94,29 @@ function armFor(rig, format, side) {
 
 // The baked QIPEDC W01497B draft starts at source time 0.15 s.
 // Ease into the existing hand-contact window and release with the source motion.
+// Per-sign fixes on Linh. rest: wrist [from the midline, height, in front] in metres (glTF) of a natural
+// rest held until restIn starts and again after restOut ends (seconds of the clip), replacing Master's reset
+// pose (hands on the hips). elbow: which arms (0 left, 1 right) bend early and how far while signing
+// (degrees), rising over `in` and falling over `out`. S005 only: fistDrop lowers the crossed fists (metres);
+// while the arms are crossed the elbows aim at crossElbow [from the midline, below the shoulder, in front]
+// (metres; the outer left arm `outerAhead` further in front), as in Master's S005 where the upper arms hang
+// close to the body and the forearms cross steeply.
+const LINH_STYLES = {
+  S004: { rest: [0.24, 0.78, 0.12], restIn: [0.15, 0.45], restOut: [1.85, 2.35],
+    elbow: { sides: [1], up: 90, in: [0.30, 0.60], out: [1.75, 2.10] } },
+  S005: { rest: [0.24, 0.78, 0.12], restIn: [0.30, 0.65], restOut: [2.20, 2.65],
+    elbow: { sides: [0, 1], up: 90, in: [0.40, 0.75], out: [2.05, 2.45] },
+    fistDrop: Number(process.env.S005_FIST_DROP ?? 0),
+    crossElbow: (process.env.S005_CROSS_ELBOW ?? '0.17,0.24,0.08').split(',').map(Number), outerAhead: Number(process.env.S005_OUTER_AHEAD ?? 0.05),
+    chestGap: Number(process.env.S005_CHEST_GAP ?? 0.045) },
+};
+
 // Share of the turn toward the raised direction for the thumb metacarpal in S004 on Linh.
 const THUMB_UP_SHARE = Number(process.env.THUMB_UP_SHARE ?? 0.5);
 // How far the raised thumb's phalanges follow the metacarpal instead of the raised direction (0 to 1).
 const THUMB_PHALANX_FOLLOW = Number(process.env.THUMB_PHALANX_FOLLOW ?? 0.5);
-// Share by which Linh's thumb end joint moves toward the middle one in S004 (the middle joint moves half).
+// Share by which Linh's thumb end joint moves toward the middle one (the middle joint moves half), in the
+// signs with a LINH_STYLES entry.
 const THUMB_SHORTEN = Number(process.env.THUMB_SHORTEN ?? 0.3);
 // Least flexion, in degrees, of each raised-thumb joint toward the knuckles: the thumb never bends back.
 const THUMB_MIN_FLEX = 3;
@@ -185,6 +203,7 @@ function retarget(file, id, base, avatar) {
   const targetWidth = position(target[0].upper).distanceTo(position(target[1].upper));
   const palmSpan = ({ palmNodes: [, index, pinky] }) => position(index).distanceTo(position(pinky));
   const contactScale = palmSpan(target[0]) / palmSpan(source[0]);
+  const style = avatar === 'linh' ? LINH_STYLES[id] : undefined;
   const mappings = source.map((s, i) => {
     const t = target[i];
     const sourcePalm = palm(...s.palmNodes);
@@ -216,7 +235,7 @@ function retarget(file, id, base, avatar) {
     // its own axis from the bend plane of the posed arm.
     const hingeRest = new Vector3().crossVectors(forward.clone().negate(), segments[0].direction).normalize();
     const thumbJoints = [thumbMid, thumbTip].map((bone) => ({ bone, rest: bone.position.clone() }));
-    return { s, t, roots, segments, digitsMap, thumbAxis, thumbJoints, hingeRest, hingeRoll: avatar === 'linh' && id === 'S004', handOffset: targetPalm.invert().multiply(orientation(t.hand)),
+    return { s, t, roots, segments, digitsMap, thumbAxis, thumbJoints, hingeRest, hingeRoll: Boolean(style), handOffset: targetPalm.invert().multiply(orientation(t.hand)),
       upperLength: position(t.upper).distanceTo(position(t.lower)), lowerLength: position(t.lower).distanceTo(position(t.hand)),
       ratio: position(t.upper).distanceTo(position(t.lower)) / position(s.upper).distanceTo(position(s.lower)) };
   });
@@ -244,7 +263,7 @@ function retarget(file, id, base, avatar) {
   }
   function placeHand({ t, roots, digitsMap, thumbAxis, thumbJoints }, hand, record, thumbUp = 0) {
     rotate(t.hand, hand, record);
-    if (avatar === 'linh' && id === 'S004') {
+    if (style) {
       // Linh's thumb reads long beside her fist: bring the thumb's middle and end joints closer to its
       // base, the end joint by THUMB_SHORTEN and the middle one by half of that; the thumb keeps its girth.
       thumbJoints.forEach(({ bone, rest }, index) => {
@@ -328,6 +347,11 @@ function retarget(file, id, base, avatar) {
     if (mapping.restWeight) {
       const hint = new Vector3(mapping.side === 0 ? -0.35 : 0.35, -0.2, 0).addScaledVector(forward, -1).normalize();
       bend.normalize().lerp(hint, mapping.restWeight);
+    }
+    if (mapping.elbowAim) {
+      const aim = mapping.elbowTarget.clone().sub(start);
+      aim.addScaledVector(ray, -aim.dot(ray));
+      if (aim.lengthSq() > 1e-8) bend.normalize().lerp(aim.normalize(), mapping.elbowAim);
     }
     bend.addScaledVector(ray, -bend.dot(ray)).normalize();
     const along = (upperLength ** 2 + length ** 2 - lowerLength ** 2) / (2 * length);
@@ -437,18 +461,10 @@ function retarget(file, id, base, avatar) {
   // and the most a lowered wrist may move out to the side to get there.
   const ARM_RADIUS = 0.04;
   const MAX_PUSH = 0.25;
-  // S004 rest on Linh: wrist [distance from the midline, height, distance in front], in metres (glTF), held
-  // until S004_REST_IN starts and again after S004_REST_OUT ends (seconds of the clip); the wrist straightens
-  // to S004_REST_WRIST degrees and the elbow points back and a little out.
-  const S004_REST = (process.env.S004_REST ?? '0.24,0.78,0.12').split(',').map(Number);
-  const S004_REST_IN = [0.15, 0.45];
-  const S004_REST_OUT = (process.env.S004_REST_OUT ?? '1.85,2.35').split(',').map(Number);
-  const S004_REST_WRIST = 8;
-  // Least bend of the right elbow in S004 on Linh (degrees), and when it rises and falls (seconds).
-  const S004_ELBOW_REST = 15;
-  const S004_ELBOW_UP = 90;
-  const S004_ELBOW_IN = [0.30, 0.60];
-  const S004_ELBOW_OUT = [1.75, 2.10];
+  // In a LINH_STYLES rest the wrist straightens to REST_WRIST degrees and the elbow points back and a little
+  // out; elbows that bend early keep at least ELBOW_REST degrees at rest.
+  const REST_WRIST = 8;
+  const ELBOW_REST = 15;
   // S006 on Linh: the least distance the rising hand keeps in front of her and to her right of the
   // midline, at the middle of the lift.
   const LIFT_ARC_FORWARD = 0.24;
@@ -522,12 +538,13 @@ function retarget(file, id, base, avatar) {
       }
       mapping.side = side;
       mapping.restWeight = 0;
-      if (avatar === 'linh' && id === 'S004') {
-        // S004 starts and ends on Master's reset pose (hands on the hips) and hangs its hands in front of
-        // the crotch, which Linh's wide cardigan only cleared with a 25 cm sideways push. Hold a natural rest
-        // instead, measured on her mesh: wrists beside the thighs, elbows a little bent and back.
-        mapping.restWeight = Math.max(1 - easeBetween(time, ...S004_REST_IN), easeBetween(time, ...S004_REST_OUT));
-        const rest = new Vector3(side === 0 ? -S004_REST[0] : S004_REST[0], S004_REST[1], 0).addScaledVector(forward, S004_REST[2]);
+      mapping.elbowAim = 0;
+      if (style) {
+        // S004 and S005 start and end on Master's reset pose (hands on the hips) and hang their hands in front
+        // of the crotch, which Linh's wide cardigan only cleared with a 25 cm sideways push. Hold a natural
+        // rest instead, measured on her mesh: wrists beside the thighs, elbows a little bent and back.
+        mapping.restWeight = Math.max(1 - easeBetween(time, ...style.restIn), easeBetween(time, ...style.restOut));
+        const rest = new Vector3(side === 0 ? -style.rest[0] : style.rest[0], style.rest[1], 0).addScaledVector(forward, style.rest[2]);
         wrist.lerp(rest, mapping.restWeight);
       }
       let hand = palm(...s.palmNodes).multiply(handOffset);
@@ -547,17 +564,22 @@ function retarget(file, id, base, avatar) {
       }
       const base = wrist.clone();
       if (id === 'S005' && avatar === 'linh') {
-        // The two fists cross on the chest in W03373B, the left arm in front. Linh's neck is short, so the
-        // fists drop 2.5 cm to read as chest rather than chin; their depth follows her measured chest,
+        // The two fists cross on the chest in W03373B, the left arm in front. Linh's neck is short: with the
+        // source height the fists sat at her collarbones and the elbows rose to shoulder height, so the fists
+        // drop by style.fistDrop and the elbows turn toward the floor. Their depth follows her measured chest,
         // the inner (right) fist resting on it and the outer (left) one on the right wrist.
         const embrace = easeBetween(time, 0.70, 0.95) * (1 - easeBetween(time, 2.05, 2.25));
         embraceWeight = embrace;
+        mapping.elbowAim = embrace;
+        const [out, below, ahead] = style.crossElbow;
+        mapping.elbowTarget = position(t.upper).add(new Vector3(side === 0 ? -out : out, -below, 0))
+          .addScaledVector(forward, ahead + (side === 0 ? style.outerAhead : 0));
         if (embrace > 0) {
           placeHand(mapping, hand, false);
           const fistOffset = fistCentre(t).sub(position(t.hand));
           const fist = wrist.clone().add(fistOffset);
-          fist.y -= 0.025;
-          fist.z = -(linhChestFront(fist.x, fist.y) + (t === target[0] ? 0.065 : 0.025));
+          fist.y -= style.fistDrop;
+          fist.z = -(linhChestFront(fist.x, fist.y) + style.chestGap + (t === target[0] ? 0.04 : 0));
           wrist.lerp(fist.sub(fistOffset), embrace);
         }
       } else if (id === 'S005') {
@@ -589,11 +611,11 @@ function retarget(file, id, base, avatar) {
       }
       // The right elbow bends as soon as the hand starts to rise, instead of the arm reaching out nearly
       // straight and bending 90 degrees within four frames; a nearly straight arm also leaves the upper
-      // arm's roll undefined. Least elbow bend: S004_ELBOW_REST at rest, S004_ELBOW_UP while signing. Held
+      // arm's roll undefined. Least elbow bend: ELBOW_REST at rest, style.elbow.up while signing. Held
       // again after the sideways push, which would otherwise straighten the arm.
-      const bendElbow = avatar === 'linh' && id === 'S004' && side === 1 ? (point) => {
-        const raise = easeBetween(time, ...S004_ELBOW_IN) * (1 - easeBetween(time, ...S004_ELBOW_OUT));
-        const least = (S004_ELBOW_REST + (S004_ELBOW_UP - S004_ELBOW_REST) * raise) * Math.PI / 180;
+      const bendElbow = style && style.elbow.sides.includes(side) ? (point) => {
+        const raise = easeBetween(time, ...style.elbow.in) * (1 - easeBetween(time, ...style.elbow.out));
+        const least = (ELBOW_REST + (style.elbow.up - ELBOW_REST) * raise) * Math.PI / 180;
         const { upperLength: a, lowerLength: b } = mapping;
         const longest = Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(least));
         const shoulder = position(t.upper);
@@ -657,7 +679,7 @@ function retarget(file, id, base, avatar) {
         }
       }
       if (avatar === 'linh' && reach === 0) {
-        const limit = WRIST_BEND_GENERAL + (S004_REST_WRIST - WRIST_BEND_GENERAL) * mapping.restWeight;
+        const limit = WRIST_BEND_GENERAL + (REST_WRIST - WRIST_BEND_GENERAL) * mapping.restWeight;
         hand = limitWrist(mapping, wrist, hand, thumbUp, null, limit);
       }
       if (twoPass && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
@@ -704,7 +726,7 @@ function retarget(file, id, base, avatar) {
     }
     if (twoPass && pass === 0) {
       plan.forEach(({ side, mapping }) => {
-        mapping.swivel *= 1 - mapping.restWeight;
+        mapping.swivel *= (1 - mapping.restWeight) * (1 - mapping.elbowAim);
         swivels[side].push(mapping.swivel);
         mapping.previousSwivel = mapping.swivel;
       });
