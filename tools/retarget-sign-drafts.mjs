@@ -98,6 +98,10 @@ function armFor(rig, format, side) {
 const THUMB_UP_SHARE = Number(process.env.THUMB_UP_SHARE ?? 0.5);
 // How far the raised thumb's phalanges follow the metacarpal instead of the raised direction (0 to 1).
 const THUMB_PHALANX_FOLLOW = Number(process.env.THUMB_PHALANX_FOLLOW ?? 0.5);
+// Share by which Linh's thumb end joint moves toward the middle one in S004 (the middle joint moves half).
+const THUMB_SHORTEN = Number(process.env.THUMB_SHORTEN ?? 0.3);
+// Least flexion, in degrees, of each raised-thumb joint toward the knuckles: the thumb never bends back.
+const THUMB_MIN_FLEX = 3;
 
 function s004ContactWeight(time) {
   const progress = Math.max(0, Math.min(1, (time - 0.30) / 0.15, (1.62 - time) / 0.15));
@@ -211,7 +215,8 @@ function retarget(file, id, base, avatar) {
     // Elbow hinge of the upper arm at rest, with the elbow pointing back: used to roll the upper arm about
     // its own axis from the bend plane of the posed arm.
     const hingeRest = new Vector3().crossVectors(forward.clone().negate(), segments[0].direction).normalize();
-    return { s, t, roots, segments, digitsMap, thumbAxis, hingeRest, hingeRoll: avatar === 'linh' && id === 'S004', handOffset: targetPalm.invert().multiply(orientation(t.hand)),
+    const thumbJoints = [thumbMid, thumbTip].map((bone) => ({ bone, rest: bone.position.clone() }));
+    return { s, t, roots, segments, digitsMap, thumbAxis, thumbJoints, hingeRest, hingeRoll: avatar === 'linh' && id === 'S004', handOffset: targetPalm.invert().multiply(orientation(t.hand)),
       upperLength: position(t.upper).distanceTo(position(t.lower)), lowerLength: position(t.lower).distanceTo(position(t.hand)),
       ratio: position(t.upper).distanceTo(position(t.lower)) / position(s.upper).distanceTo(position(s.lower)) };
   });
@@ -237,8 +242,16 @@ function retarget(file, id, base, avatar) {
     bone.quaternion.copy(orientation(bone.parent).invert().multiply(absolute)).normalize();
     if (record) key(bone, 'rotation');
   }
-  function placeHand({ t, roots, digitsMap, thumbAxis }, hand, record, thumbUp = 0) {
+  function placeHand({ t, roots, digitsMap, thumbAxis, thumbJoints }, hand, record, thumbUp = 0) {
     rotate(t.hand, hand, record);
+    if (avatar === 'linh' && id === 'S004') {
+      // Linh's thumb reads long beside her fist: bring the thumb's middle and end joints closer to its
+      // base, the end joint by THUMB_SHORTEN and the middle one by half of that; the thumb keeps its girth.
+      thumbJoints.forEach(({ bone, rest }, index) => {
+        bone.position.copy(rest).multiplyScalar(1 - THUMB_SHORTEN * (index === 0 ? 0.5 : 1));
+        if (record) key(bone, 'translation');
+      });
+    }
     const origin = position(t.hand);
     for (const { bone, offset, rotation } of roots) {
       bone.position.copy(bone.parent.worldToLocal(offset.clone().applyQuaternion(hand).add(origin)));
@@ -260,9 +273,34 @@ function retarget(file, id, base, avatar) {
         if (dst !== t.fingers[0][0]) {
           const metacarpal = position(t.fingers[0][1]).sub(position(t.fingers[0][0])).normalize();
           goal = radial.clone().lerp(metacarpal, THUMB_PHALANX_FOLLOW).normalize();
+          // Never bend the thumb backwards: measured in the plane of the hand's side (radial) and its
+          // length (wrist to knuckles), each phalanx leans toward the knuckles at least THUMB_MIN_FLEX
+          // degrees more than the segment before it.
+          const along = position(t.fingers[2][0]).sub(position(t.hand));
+          along.addScaledVector(radial, -along.dot(radial)).normalize();
+          const lean = (d) => Math.atan2(d.dot(along), d.dot(radial));
+          const index = t.fingers[0].indexOf(dst);
+          const parent = position(t.fingers[0][index]).sub(position(t.fingers[0][index - 1])).normalize();
+          const least = lean(parent) + THUMB_MIN_FLEX * Math.PI / 180;
+          if (lean(goal) < least) goal.applyAxisAngle(new Vector3().crossVectors(radial, along).normalize(), least - lean(goal));
         }
         const straight = new Quaternion().setFromUnitVectors(axis, goal).multiply(absolute);
         absolute.slerp(straight, thumbUp * share);
+        if (dst !== t.fingers[0][0]) {
+          // Hold the no-backward-bend rule at full strength as soon as the thumb starts to rise, also in the
+          // frames where the thumb is still on its way up.
+          const along = position(t.fingers[2][0]).sub(position(t.hand));
+          along.addScaledVector(radial, -along.dot(radial)).normalize();
+          const lean = (d) => Math.atan2(d.dot(along), d.dot(radial));
+          const index = t.fingers[0].indexOf(dst);
+          const parent = position(t.fingers[0][index]).sub(position(t.fingers[0][index - 1])).normalize();
+          const now = local.clone().applyQuaternion(absolute);
+          const deficit = lean(parent) + THUMB_MIN_FLEX * Math.PI / 180 - lean(now);
+          if (deficit > 0) {
+            const turn = new Quaternion().setFromAxisAngle(new Vector3().crossVectors(radial, along).normalize(), deficit);
+            absolute.premultiply(turn);
+          }
+        }
       }
       rotate(dst, absolute, record);
     }
@@ -406,6 +444,11 @@ function retarget(file, id, base, avatar) {
   const S004_REST_IN = [0.15, 0.45];
   const S004_REST_OUT = (process.env.S004_REST_OUT ?? '1.85,2.35').split(',').map(Number);
   const S004_REST_WRIST = 8;
+  // Least bend of the right elbow in S004 on Linh (degrees), and when it rises and falls (seconds).
+  const S004_ELBOW_REST = 15;
+  const S004_ELBOW_UP = 90;
+  const S004_ELBOW_IN = [0.30, 0.60];
+  const S004_ELBOW_OUT = [1.75, 2.10];
   // S006 on Linh: the least distance the rising hand keeps in front of her and to her right of the
   // midline, at the middle of the lift.
   const LIFT_ARC_FORWARD = 0.24;
@@ -544,6 +587,21 @@ function retarget(file, id, base, avatar) {
         if (contactWeight === 1) uncorrectedError = Math.max(uncorrectedError, wrist.distanceTo(contactGoal));
         wrist.lerp(contactGoal, contactWeight);
       }
+      // The right elbow bends as soon as the hand starts to rise, instead of the arm reaching out nearly
+      // straight and bending 90 degrees within four frames; a nearly straight arm also leaves the upper
+      // arm's roll undefined. Least elbow bend: S004_ELBOW_REST at rest, S004_ELBOW_UP while signing. Held
+      // again after the sideways push, which would otherwise straighten the arm.
+      const bendElbow = avatar === 'linh' && id === 'S004' && side === 1 ? (point) => {
+        const raise = easeBetween(time, ...S004_ELBOW_IN) * (1 - easeBetween(time, ...S004_ELBOW_OUT));
+        const least = (S004_ELBOW_REST + (S004_ELBOW_UP - S004_ELBOW_REST) * raise) * Math.PI / 180;
+        const { upperLength: a, lowerLength: b } = mapping;
+        const longest = Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(least));
+        const shoulder = position(t.upper);
+        const distance = point.distanceTo(shoulder);
+        if (distance > longest) point.sub(shoulder).multiplyScalar(longest / distance).add(shoulder);
+        return point;
+      } : (point) => point;
+      bendElbow(wrist);
       if (twoPass) {
         // Hanging or lowered arms meet Linh's wide cardigan and hips: move the wrist out to the side, just
         // enough that the forearm and the lower 40% of the upper arm clear her torso. While the hand travels
@@ -555,7 +613,7 @@ function retarget(file, id, base, avatar) {
         const outward = new Vector3(side === 0 ? -lateral : lateral, 0, 0).addScaledVector(forward, 1 - free).normalize();
         if (pass === 0) {
           const depthAt = (push) => {
-            const moved = wrist.clone().addScaledVector(outward, push);
+            const moved = bendElbow(wrist.clone().addScaledVector(outward, push));
             mapping.swivel = bestSwivel(mapping, moved);
             return torsoDepth(mapping, moved);
           };
@@ -570,10 +628,10 @@ function retarget(file, id, base, avatar) {
           }
           push *= 1 - mapping.restWeight;
           pushes[side].push(push);
-          wrist.addScaledVector(outward, push);
+          bendElbow(wrist.addScaledVector(outward, push));
           mapping.swivel = bestSwivel(mapping, wrist);
         } else {
-          wrist.addScaledVector(outward, smoothPushes[side][frameIndex]);
+          bendElbow(wrist.addScaledVector(outward, smoothPushes[side][frameIndex]));
           report.maxPush = Math.max(report.maxPush ?? 0, smoothPushes[side][frameIndex]);
         }
       }

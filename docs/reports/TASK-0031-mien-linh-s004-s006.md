@@ -1,6 +1,6 @@
 # TASK-0031 — Đưa S004–S006 bản mới sang nhân vật Linh
 
-- Ngày/Timezone: 2026-12-01, Asia/Ho_Chi_Minh; lần chỉnh 2 đến 5 ngày 2026-12-02
+- Ngày/Timezone: 2026-12-01, Asia/Ho_Chi_Minh; lần chỉnh 2 đến 6 ngày 2026-12-02
 - Branch/base commit: `feat/task-0031-mien-linh-signs` từ `origin/nhatdoankhanh/task-0023-home-linh` tại `b51ce63`, gộp thêm `feat/task-0011-mien-signs-s004-s006` tại `067252e`
 - Scope: dùng nhân vật Linh (VRoid AvatarSample_A) của Nhật cho ba ký hiệu của Lê Quang Miền: S004 "giúp đỡ" 0.4.1, S005 "yêu" 0.3.1, S006 "ăn" 0.3.0; bản gốc vẫn dựng trên Master Avatar v1.0.0 rồi chuyển sang Linh bằng `tools/retarget-sign-drafts.mjs`
 - Overall status: PARTIAL. Kỹ thuật PASS; duyệt kỹ thuật của 3D Lead, kiểm chứng ngôn ngữ và kiểm tra trong trình duyệt chưa thực hiện
@@ -18,6 +18,8 @@ Lần chỉnh 3 (2026-12-02), theo yêu cầu chủ task: cổ tay không gập 
 Lần chỉnh 4 (2026-12-02), chỉ S004: clip nguồn mở đầu và kết thúc bằng tư thế reset của Master, hai bàn tay chống hông ở độ cao 0,93 m, rồi buông hai tay chụm trước háng, chỉ cách giữa người 9 cm. Trên áo rộng của Linh, công cụ phải đẩy cổ tay ra ngang tới 25 cm nên hai tay dang rộng. Thay bằng một tư thế nghỉ riêng cho Linh, chọn qua 6 phương án đo trên lưới thật: cổ tay cách giữa người 24 cm, cao 0,78 m, ra trước 12 cm, khuỷu hơi cong về sau, cổ tay gần thẳng. Pha chạm hai tay (frame 19 đến 52) giữ nguyên tới từng milimét.
 
 Lần chỉnh 5 (2026-12-02), chỉ S004, theo nhận xét của chủ task: vai ở đầu và cuối động tác bị xoay rõ, ngón cái phải trông không thật. Vai: độ xoay quanh trục bắp tay đang mượn từ tư thế chống hông của nguồn trong khi khuỷu đã được đặt về sau, nên đường may vai áo xoắn chéo; nay độ xoay được tính từ mặt phẳng vai, khuỷu, cổ tay. Ngón cái: đốt bàn chỉ quay một nửa còn hai đốt ngoài dựng thẳng đứng, khớp gốc ưỡn ngược 36,6°; nay ngón cái theo trục cạnh bàn tay, khớp gốc 17°.
+
+Lần chỉnh 6 (2026-12-02), chỉ S004, theo yêu cầu chủ task: ngón cái ngắn lại, không được gập ra sau so với bàn tay, khuỷu phải gập ngay từ khi đưa tay lên. Đo trên Linh: khi giơ, đốt bàn ngón cái ngả về phía đốt ngón tay 28° còn hai đốt ngoài chỉ 14°, tức khớp gốc ưỡn ra sau 14°; khuỷu phải gần thẳng (7°) từ frame 0 tới 16 rồi gập lên 95° trong 4 frame, khi hạ tay duỗi thẳng nhanh tương tự. Sau khi sửa: các đốt ngón cái ngả 27° / 30° / 33°, gập nhẹ vào trong ở mọi frame đang giơ; ngón cái ngắn đi khoảng 30% phần hai đốt ngoài; khuỷu gập dần 15°, 17°, 33°, 56°, 79°, 90° khi đưa lên và 78°, 59°, 37°, 21°, 15° khi hạ xuống.
 
 Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm tay trái 6,5 cm, ở ngực trên (bản trước của Nhật: tay trái chìa 10 đến 14,7 cm, cao tới 1,27 m, cằm ở 1,32 m). Đầu ngón S006 nằm cao hơn đường miệng 0,7 đến 1 cm (bản trước 3,7 cm, ở mũi). Ngón cái S005 gập vắt qua nắm tay.
 
@@ -68,6 +70,11 @@ Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm
    - Bắp tay: xoay quanh trục của nó sao cho khớp khuỷu gập đúng trong mặt phẳng vai, khuỷu, cổ tay; trục gập lúc nghỉ lấy theo khuỷu hướng về sau (`hingeRest`, `hingeRoll`). Vị trí khuỷu và cổ tay không đổi.
    - Ngón cái giơ: hướng đích là trục cạnh bàn tay, từ gốc ngón út sang gốc ngón trỏ, thay cho phương thẳng đứng của thế giới. Đốt bàn quay 0,5 (`THUMB_UP_SHARE`); hai đốt ngoài hướng vào giữa trục cạnh bàn tay và đốt bàn (`THUMB_PHALANX_FOLLOW` 0,5). Thử (đốt bàn, đốt ngoài theo đốt bàn) = (1; 0), (0,8; 0), (0,5; 0,5), (0,7; 0,3), (0,4; 0,6): quay hết đốt bàn làm ngón cái đứng xa nắm tay và căng màng giữa ngón cái và ngón trỏ; ba tổ hợp sau gần giống nhau, chọn tổ hợp giữa.
    - Ảnh cận mới `S004-linh-vai-ngon-cai.png`: vai ở khung 0, 30, 62 và ngón cái ở khung 16, 30, 45.
+
+8. **Lần chỉnh 6**, chỉ S004 trên Linh; S001, S005, S006 và Khang trùng từng byte với trước:
+   - Ngón cái ngắn lại: khớp đầu ngón cái dời về phía khớp giữa 30% (`THUMB_SHORTEN`), khớp giữa dời về phía gốc 15%, bằng kênh dịch chuyển của hai xương này trong cả clip và cả hai tay; độ dày ngón giữ nguyên. Thử 0, 0,25, 0,4.
+   - Ngón cái không gập ra sau: đo trong mặt phẳng cạnh bàn tay và chiều dài bàn tay, mỗi đốt ngón cái khi giơ phải ngả về phía đốt ngón tay hơn đốt trước ít nhất 3° (`THUMB_MIN_FLEX`); áp dụng đủ ngay khi ngón cái bắt đầu giơ.
+   - Khuỷu phải gập tối thiểu 15° lúc nghỉ, tăng dần tới 90° từ 0,30 đến 0,60 giây và giảm về 15° từ 1,75 đến 2,10 giây (`S004_ELBOW_*`); nếu cổ tay đích quá xa vai thì kéo về theo đường vai tới cổ tay, cả sau bước đẩy tay ra ngang.
 
 ## Created and modified files
 
@@ -142,6 +149,9 @@ python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~
 | Lần chỉnh 5, S004: khớp gốc ngón cái phải ở khung 30: 36,6° → 17°; đường may vai áo không còn xoắn ở khung 0, 62, 70 | `linh_diag.py`, `S004-linh-vai-ngon-cai.png` | PASS |
 | Lần chỉnh 5, S004: cổ tay tối đa 24,6°; khoảng cách hai bàn tay frame 19 đến 52 lệch tối đa 1 mm so với lần 4; vẫn lặp liền | đo ngoài repo, `loop-check.json` | PASS |
 | Lần chỉnh 5, S004: bắp tay lọt vào thân tối đa 65 đỉnh (lần 4: 63), cẳng tay 18 (17) | đo ngoài repo | Không đổi đáng kể |
+| Lần chỉnh 6, S004: ngón cái không ưỡn ra sau ở mọi frame đang giơ (góc ngả tăng dần qua từng đốt) | log của công cụ, `S004-linh-vai-ngon-cai.png` | PASS |
+| Lần chỉnh 6, S004: khuỷu phải gập dần từ frame 10, không còn bước nhảy 7° → 95° | log của công cụ | PASS |
+| Lần chỉnh 6, S004: cổ tay tối đa 24,6°; lặp liền; khoảng cách hai bàn tay frame 20 đến 53 trùng lần 5; bắp tay lọt vào thân tối đa 53 đỉnh (lần 5: 65); cẳng tay quay tối đa giữa hai frame 25,8° | đo ngoài repo, `loop-check.json` | PASS |
 | Lần chỉnh 3, xem bằng mắt S006 từng nhóm 2 đến 4 frame, cả hai tay | `S006-linh.png`, render ngoài repo | PASS |
 | Vòng lặp: Master S004 đến S006 lặp liền; Linh trước khi sửa lệch ở mối nối, sau khi sửa lặp liền, không còn bước nhảy tư thế | `artifacts/TASK-0031/loop-check.json` | PASS |
 | Vòng lặp S004 trên Linh sau lần chỉnh 3: cẳng tay trái đổi tốc độ ở mối nối 1° → 4,9° mỗi frame; hết ở lần chỉnh 4 | `loop-check.json` | PASS |
@@ -156,7 +166,7 @@ python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~
 
 | Tệp | SHA-256 |
 |---|---|
-| `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 5 | `B59F8B1B3943049824624DAE0415765E2CB5DCE984A289F52C0EFA77BF79D5AD` |
+| `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 6 | `A95215E6FB1796AB098174DEC5A883847F3EB5405639D2BD947D3D6C58F5D06A` |
 | `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 2 | `992380A64187A376DDF3A9386AB629B44FA84309AFE1CF012F03A6079499B30E` |
 | `assets/exports/signs/S005.glb`, 0.3.1-draft | `65F84F2B40EDF3C54961DCD81469817ED61572FF130B95FC882487FE52F9CFE7` |
 | `blender/working/signs/S005/S005.blend`, 0.3.1-draft | `80C30A154C0E51E796E7DFCB7A710044CE3053F4F3D863B1CCA4DC1E4215C6A4` |
@@ -183,7 +193,9 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 9. Lần chỉnh 3: lúc hạ tay S006 (frame 35 đến 38) cẳng tay phải quay tới 35° giữa hai frame, do bàn tay nguồn rơi rất nhanh; S004 có chỗ 34°. Ở chạm miệng S006, khuỷu nâng gần ngang vai vì Linh có cổ ngắn.
 10. Bảng thân, độ dày tay áo và các ngưỡng đẩy là số đo riêng của Linh với áo cardigan hiện tại.
 11. Tư thế nghỉ, cách xoay bắp tay theo mặt phẳng khuỷu và dáng ngón cái mới chỉ áp dụng cho S004; S005, S006 vẫn như lần chỉnh 3.
-13. Ngón cái của Linh dài so với nắm tay, gốc ngón cái có phần màng dày do cách gắn xương của lưới VRoid; chỉnh xoay xương không làm mất hẳn.
+13. Gốc ngón cái của Linh có phần màng dày do cách gắn xương của lưới VRoid; rút ngắn ngón cái ở lần chỉnh 6 làm bớt nhưng không mất hẳn.
+14. Do khuỷu phải gập sớm, ở frame 14 đến 17 nắm tay phải chờ phía trên lòng bàn tay trái thay vì với xuống chạm sớm; hai tay gặp nhau từ frame 20 như trước.
+15. Rút ngắn ngón cái dùng kênh dịch chuyển xương, chỉ có trong S004; nếu S005, S006 không làm tương tự thì độ dài ngón cái của Linh khác nhau giữa các ký hiệu.
 12. `linh-drafts.glb` nặng 27 MB, phần lớn là texture của nhân vật. Hướng dẫn xuất web của bộ skill đặt ngân sách 2 đến 5 MB cho một model chính và đề xuất nén meshopt, texture WebP hoặc KTX2. Việc này thuộc tệp nhân vật của Nhật nên chưa làm.
 
 ## Git branch and commit information
@@ -201,6 +213,7 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 - [ ] Lần chỉnh 3: xác nhận cổ tay không quá 25°, bắp tay không xuyên thân, pha nâng và hạ tay của S006.
 - [ ] Lần chỉnh 4: xác nhận tư thế nghỉ mới ở đầu và cuối S004.
 - [ ] Lần chỉnh 5: xác nhận vai và ngón cái phải của S004 (`S004-linh-vai-ngon-cai.png`, video).
+- [ ] Lần chỉnh 6: xác nhận độ dài ngón cái, ngón cái không ưỡn ra sau, khuỷu phải gập từ khi đưa tay lên.
 - [ ] Mở trang xem trước của Nhật, chọn Linh, phát S004, S005, S006 ở 1× và 0,5×.
 - [ ] Quyết định có làm lại Khang không.
 
