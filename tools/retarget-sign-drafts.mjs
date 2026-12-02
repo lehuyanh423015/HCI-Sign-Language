@@ -94,6 +94,11 @@ function armFor(rig, format, side) {
 
 // The baked QIPEDC W01497B draft starts at source time 0.15 s.
 // Ease into the existing hand-contact window and release with the source motion.
+// Share of the turn toward the raised direction for the thumb metacarpal in S004 on Linh.
+const THUMB_UP_SHARE = Number(process.env.THUMB_UP_SHARE ?? 0.5);
+// How far the raised thumb's phalanges follow the metacarpal instead of the raised direction (0 to 1).
+const THUMB_PHALANX_FOLLOW = Number(process.env.THUMB_PHALANX_FOLLOW ?? 0.5);
+
 function s004ContactWeight(time) {
   const progress = Math.max(0, Math.min(1, (time - 0.30) / 0.15, (1.62 - time) / 0.15));
   return progress * progress * (3 - 2 * progress);
@@ -198,11 +203,15 @@ function retarget(file, id, base, avatar) {
     });
     // Bone-local direction of each thumb segment toward the next joint at rest (the distal one reuses the
     // proximal segment's direction, as it has no child joint), and how far each turns up for a raised thumb:
-    // the metacarpal half way, the two phalanges fully, which leaves a nearly straight thumb.
+    // THUMB_UP_SHARE for the metacarpal, the two phalanges fully. With the metacarpal only half way the
+    // thumb's base joint bent backwards by 36 degrees on Linh.
     const [thumbBase, thumbMid, thumbTip] = t.fingers[0];
-    const thumbAxis = new Map([[thumbBase, thumbMid, 0.5], [thumbMid, thumbTip, 1], [thumbTip, thumbTip, 1]].map(([bone, next, share]) => [bone, {
+    const thumbAxis = new Map([[thumbBase, thumbMid, THUMB_UP_SHARE], [thumbMid, thumbTip, 1], [thumbTip, thumbTip, 1]].map(([bone, next, share]) => [bone, {
       share, axis: position(next).sub(position(next === bone ? thumbMid : bone)).applyQuaternion(orientation(bone).invert()).normalize() }]));
-    return { s, t, roots, segments, digitsMap, thumbAxis, handOffset: targetPalm.invert().multiply(orientation(t.hand)),
+    // Elbow hinge of the upper arm at rest, with the elbow pointing back: used to roll the upper arm about
+    // its own axis from the bend plane of the posed arm.
+    const hingeRest = new Vector3().crossVectors(forward.clone().negate(), segments[0].direction).normalize();
+    return { s, t, roots, segments, digitsMap, thumbAxis, hingeRest, hingeRoll: avatar === 'linh' && id === 'S004', handOffset: targetPalm.invert().multiply(orientation(t.hand)),
       upperLength: position(t.upper).distanceTo(position(t.lower)), lowerLength: position(t.lower).distanceTo(position(t.hand)),
       ratio: position(t.upper).distanceTo(position(t.lower)) / position(s.upper).distanceTo(position(s.lower)) };
   });
@@ -236,13 +245,23 @@ function retarget(file, id, base, avatar) {
       if (record) key(bone, 'translation');
       if (t.carpals.includes(bone)) rotate(bone, hand.clone().multiply(rotation), record);
     }
+    // A raised thumb lies along the side of the fist, pointing from the little finger's knuckle past the
+    // index finger's knuckle (straight up when the fist stands upright).
+    const radial = position(t.fingers[1][0]).sub(position(t.fingers[4][0])).normalize();
     for (const { src, dst, offset } of digitsMap) {
       const absolute = orientation(src).multiply(offset);
       if (thumbUp > 0 && thumbAxis.has(dst)) {
-        // A raised thumb is nearly straight; the source bend lands too strongly on the VRoid thumb.
+        // A raised thumb is nearly straight; the source bend lands too strongly on the VRoid thumb. The
+        // metacarpal turns part way toward the raised direction; the two phalanges point between the raised
+        // direction and the metacarpal, so the base joint neither bends backwards nor leaves a wide web.
         const { axis: local, share } = thumbAxis.get(dst);
         const axis = local.clone().applyQuaternion(absolute);
-        const straight = new Quaternion().setFromUnitVectors(axis, new Vector3(0, 1, 0)).multiply(absolute);
+        let goal = radial;
+        if (dst !== t.fingers[0][0]) {
+          const metacarpal = position(t.fingers[0][1]).sub(position(t.fingers[0][0])).normalize();
+          goal = radial.clone().lerp(metacarpal, THUMB_PHALANX_FOLLOW).normalize();
+        }
+        const straight = new Quaternion().setFromUnitVectors(axis, goal).multiply(absolute);
         absolute.slerp(straight, thumbUp * share);
       }
       rotate(dst, absolute, record);
@@ -283,13 +302,24 @@ function retarget(file, id, base, avatar) {
     }
     if (swivel) bend.applyAxisAngle(ray, swivel * Math.PI / 180);
     const elbow = ray.clone().multiplyScalar(along).addScaledVector(bend, reachOut);
-    return { start, ray, length, elbow };
+    return { start, ray, length, elbow, bend };
   }
   function solveArm(mapping, wrist, hand, record, thumbUp = 0, elbowShift = null) {
     const { segments } = mapping;
-    const { ray, length, elbow } = armPose(mapping, wrist, elbowShift);
+    const { ray, length, elbow, bend } = armPose(mapping, wrist, elbowShift);
     const directions = [elbow.clone().normalize(), ray.multiplyScalar(length).sub(elbow).normalize()];
     segments.forEach(({ src, dst, direction, offset, rest }, index) => {
+      if (index === 0 && mapping.hingeRoll) {
+        // Roll the upper arm so the elbow hinges in the plane of shoulder, elbow and wrist. Taking the roll
+        // from the source instead twisted Linh's shoulders where the elbow direction differs from Master's.
+        const hinge = new Vector3().crossVectors(bend, directions[0]).normalize();
+        const frame = (axis, side) => {
+          const third = new Vector3().crossVectors(axis, side).normalize();
+          return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(axis, new Vector3().crossVectors(third, axis), third));
+        };
+        rotate(dst, frame(directions[0], hinge).multiply(frame(direction, mapping.hingeRest).invert()).multiply(rest), record);
+        return;
+      }
       const basis = orientation(src).multiply(offset);
       const candidate = direction.clone().applyQuaternion(rest.clone().invert()).applyQuaternion(basis);
       rotate(dst, new Quaternion().setFromUnitVectors(candidate, directions[index]).multiply(basis), record);
