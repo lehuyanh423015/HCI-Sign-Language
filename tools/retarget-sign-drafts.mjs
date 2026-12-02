@@ -606,6 +606,27 @@ function retarget(file, id, base, avatar) {
   if (id === 'S004') console.log(`  Maximum wrist offset from contact goal: ${(uncorrectedError * 100).toFixed(1)} → ${(contactError * 100).toFixed(1)} cm`);
   console.log(`  Maximum wrist bend ${report.maxWristBend.toFixed(1)}°` + (twoPass ? `, arm into torso proxy ${(report.maxTorsoDepth * 100).toFixed(1)} cm, largest outward push ${((report.maxPush ?? 0) * 100).toFixed(1)} cm` : '') + (Number.isFinite(report.minForearmGap)
     ? `, closest forearms ${(report.minForearmGap * 100).toFixed(1)} cm, largest outer-arm shift ${(report.maxShift * 100).toFixed(1)} cm` : ''));
+  if (avatar === 'linh') {
+    // The web viewer loops clips by default. Linh's first and last frames come from different sample
+    // times and fixes, so the seam popped (S005 fingers by up to 87 degrees). Ease every channel back to
+    // its first-frame value over the last LOOP_CLOSE frames, so the last frame equals the first.
+    const LOOP_CLOSE = 8;
+    const last = times.length - 1;
+    for (const [name, values] of tracks) {
+      const size = name.endsWith(':rotation') ? 4 : 3;
+      for (let i = Math.max(1, last - LOOP_CLOSE + 1); i <= last; i += 1) {
+        const weight = easeBetween(i, last - LOOP_CLOSE, last);
+        if (size === 4) {
+          const value = new Quaternion().fromArray(values, i * 4).slerp(new Quaternion().fromArray(values, 0), weight);
+          const previous = new Quaternion().fromArray(values, (i - 1) * 4);
+          if (value.dot(previous) < 0) value.set(-value.x, -value.y, -value.z, -value.w);
+          value.toArray(values, i * 4);
+        } else {
+          for (let k = 0; k < 3; k += 1) values[i * 3 + k] += (values[k] - values[i * 3 + k]) * weight;
+        }
+      }
+    }
+  }
   return { name: clip.name, times, tracks };
 }
 

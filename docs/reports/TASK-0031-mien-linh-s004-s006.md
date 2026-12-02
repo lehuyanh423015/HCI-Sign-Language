@@ -52,13 +52,14 @@ Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm
    - Mỗi frame lấy mẫu 40% dưới của bắp tay, cẳng tay, cổ tay và lòng bàn tay, coi mỗi mẫu là khối cầu bán kính 4 cm (độ dày tay áo đo được 3 đến 4 cm). Hai cách tránh thân: xoay khuỷu quanh trục vai tới cổ tay, tối đa 45°, ưu tiên góc nhỏ và gần frame trước để khuỷu không lật; và đẩy cổ tay ra ngang tối đa 25 cm, dò bằng chia đôi tới khi lấn vào thân không quá 1 cm (mức tay áo tựa vào áo). Khi tay đang tiến tới chỗ chạm, hướng đẩy chuyển dần sang phía trước; bàn tay trái S004 làm nền cho nắm tay phải nên giữ ít nhất 60% hướng ngang.
    - Hai lượt cho mọi ký hiệu trên Linh: lượt đầu tìm góc xoay khuỷu, khoảng đẩy và lưu đường đi cổ tay nguồn; lượt sau dùng các giá trị đã làm mượt trên 7 frame. Đường đi cổ tay nguồn được làm mượt vì bàn tay S006 rơi 45 cm trong 4 frame.
    - S006, tay phải: giữa tư thế buông (cổ tay cao khoảng 0,75 m) và miệng (khoảng 1,29 m), bàn tay giữ cách thân ít nhất 24 cm về phía trước và 10 cm về bên phải ở giữa quãng nâng, giảm dần về hai đầu. Bản gốc dựng với độ sâu tay 0,3 nên bàn tay đi sát mặt phẳng thân; trên áo rộng của Linh, khuỷu bị đẩy bật ngang vai.
+   - Khép vòng lặp: trình xem web của nhóm phát lặp mặc định (`LoopRepeat` trong `TechnicalViewer.tsx`). Kiểm tra bằng `loop_check.py` của bộ skill EL4CTEO/blender-skills (commit `e21818b`, ngưỡng 0,5° và 1 mm): ba clip Master lặp liền, ba clip Linh có frame cuối lệch frame đầu, ngón tay S005 lệch tới 87°, cẳng tay S004 14°, ngón tay S006 22°. Nguyên nhân: frame đầu lấy tư thế tại 0,2 giây, frame cuối tại thời lượng trừ 0,2 giây, thêm các khoảng đẩy khác nhau. Sửa: trong 8 frame cuối mỗi kênh chuyển mượt về giá trị frame đầu. Sau khi sửa cả ba clip lặp liền; S004 còn cẳng tay trái đổi tốc độ ở mối nối, 1° lên 4,9° mỗi frame.
    - Ảnh `S00x-linh.png` làm lại: 8 frame mỗi ký hiệu, hai hàng toàn thân (thẳng, nghiêng) và hai hàng cận hai cánh tay từ vai (thẳng, nghiêng). Video làm lại cùng định dạng lần 2. Số đo ở `linh-review-3.json`.
 
 ## Created and modified files
 
 - Sửa: `tools/retarget-sign-drafts.mjs`, `assets/exports/signs/staging/linh-drafts.glb`
 - Sửa S005: `blender/working/signs/S005/S005.blend`, `sign.json`, `evidence/{retarget,blender-validation,glb-export}.json`, `previews/*`, `assets/exports/signs/S005.glb`, `docs/reports/artifacts/TASK-0011/S005-{glb-validation,threejs-node-playback}.json`
-- Mới: báo cáo này, `docs/reports/artifacts/TASK-0031/{S004-linh,S005-linh,S006-linh}.png`, `linh-measurements.json`, `linh-review-2.json`, `linh-review-3.json`, `videos/S00x-linh.mp4`
+- Mới: báo cáo này, `docs/reports/artifacts/TASK-0031/{S004-linh,S005-linh,S006-linh}.png`, `linh-measurements.json`, `linh-review-2.json`, `linh-review-3.json`, `loop-check.json`, `videos/S00x-linh.mp4`
 - Không đổi: `assets/exports/signs/staging/khang-drafts.glb`, các tệp S001, giao diện web
 - Gộp từ TASK-0011: toàn bộ thay đổi của nhánh `feat/task-0011-mien-signs-s004-s006` tới `067252e`
 
@@ -93,6 +94,11 @@ node -e "<gltf-validator validateBytes trên linh-drafts.glb>"
 %B% -b --python <linh_torso2.py> -- <glb> <ngưỡng>               # đo lại bề ngang thân
 %B% -b --python <linh_video.py> -- <glb> S00x_MAIN J_Bip_C_Chest docs/reports/artifacts/TASK-0031/videos/S00x-linh.mp4
 cmp <thư mục tạm>/khang-drafts.glb <khang-drafts.glb trước khi đổi script>
+
+# Kiểm tra vòng lặp bằng skill blender-animation (EL4CTEO/blender-skills e21818b, cài vào ~/.claude/skills, ngoài repo)
+BLENDER_EXE=<blender 5.2.4> python ~/.claude/skills/blender-core/scripts/run_in_blender.py ~/.claude/skills/blender-core/scripts/env_report.py
+%B% -b --python <glb_to_blend.py> -- <glb> <blend>              # nhập GLB ở 30 fps rồi lưu .blend
+python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~/.claude/skills/blender-animation/scripts/loop_check.py -- --object Armature --action S00x_MAIN
 ```
 
 ## Test matrix
@@ -117,6 +123,9 @@ cmp <thư mục tạm>/khang-drafts.glb <khang-drafts.glb trước khi đổi sc
 | Lần chỉnh 3, S004 trung vị cẳng tay 19 → 0; lúc hai tay chạm nhau (frame 22 đến 29) cẳng tay trái lấn tối đa 0,8 cm, riêng frame 21 và 57 có 13 đến 15 đỉnh sâu tới 5,3 cm | `linh-review-3.json` | PASS |
 | Lần chỉnh 3, S004 pha chuyển frame 12 đến 17 và 57 đến 60: bắp tay còn 40 đến 77 đỉnh lọt vào thân, sâu 3 đến 6 cm | `linh-review-3.json` | FAIL, xem Known issues |
 | Lần chỉnh 3, xem bằng mắt S006 từng nhóm 2 đến 4 frame, cả hai tay | `S006-linh.png`, render ngoài repo | PASS |
+| Vòng lặp: Master S004 đến S006 lặp liền; Linh trước khi sửa lệch ở mối nối, sau khi sửa lặp liền, không còn bước nhảy tư thế | `artifacts/TASK-0031/loop-check.json` | PASS |
+| Vòng lặp S004 trên Linh: cẳng tay trái đổi tốc độ ở mối nối 1° → 4,9° mỗi frame | `loop-check.json` | Chấp nhận, xem Known issues |
+| Sau khi khép vòng: cổ tay tối đa 24,7°; 8 frame cuối xuyên thân không tăng (S004 bắp tay 36 → 24, cẳng tay 5 → 0) | đo ngoài repo | PASS |
 | Khang ra tệp trùng từng byte với trước khi đổi script | `cmp` | PASS |
 | Xem bằng mắt ba video trên Linh | `artifacts/TASK-0031/videos/` | PASS |
 | Khang với bản ký hiệu mới | | NOT YET TESTED |
@@ -127,7 +136,7 @@ cmp <thư mục tạm>/khang-drafts.glb <khang-drafts.glb trước khi đổi sc
 
 | Tệp | SHA-256 |
 |---|---|
-| `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 3 | `A1B080F74BE847A2EC242BE34B70C2ACEF22DE351EB1E4232B9942FA025A1992` |
+| `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 3 có khép vòng | `B4CB6141BDCB4D83212AD2EB12AC6F0633BBC76CC450F761168FC6B1EADA0365` |
 | `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 2 | `992380A64187A376DDF3A9386AB629B44FA84309AFE1CF012F03A6079499B30E` |
 | `assets/exports/signs/S005.glb`, 0.3.1-draft | `65F84F2B40EDF3C54961DCD81469817ED61572FF130B95FC882487FE52F9CFE7` |
 | `blender/working/signs/S005/S005.blend`, 0.3.1-draft | `80C30A154C0E51E796E7DFCB7A710044CE3053F4F3D863B1CCA4DC1E4215C6A4` |
@@ -153,6 +162,8 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 8. Lần chỉnh 3: S004 khi tay chuyển từ buông lên ngực (frame 12 đến 17) và hạ xuống (57 đến 60), bắp tay còn lấn vào cạnh áo 3 đến 6 cm trong vài frame, vì bàn tay trái là nền cho nắm tay phải nên không đẩy xa được mà không lệch chỗ chạm.
 9. Lần chỉnh 3: lúc hạ tay S006 (frame 35 đến 38) cẳng tay phải quay tới 35° giữa hai frame, do bàn tay nguồn rơi rất nhanh; S004 có chỗ 34°. Ở chạm miệng S006, khuỷu nâng gần ngang vai vì Linh có cổ ngắn.
 10. Bảng thân, độ dày tay áo và các ngưỡng đẩy là số đo riêng của Linh với áo cardigan hiện tại.
+11. S004 trên Linh vẫn đổi tốc độ nhẹ ở mối nối vòng lặp (cẳng tay trái 1° lên 4,9° mỗi frame); không có bước nhảy tư thế.
+12. `linh-drafts.glb` nặng 27 MB, phần lớn là texture của nhân vật. Hướng dẫn xuất web của bộ skill đặt ngân sách 2 đến 5 MB cho một model chính và đề xuất nén meshopt, texture WebP hoặc KTX2. Việc này thuộc tệp nhân vật của Nhật nên chưa làm.
 
 ## Git branch and commit information
 
@@ -174,5 +185,6 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 
 - Chạy lại Khang với các bản ký hiệu mới và chỉnh tương tự nếu cần.
 - Nhờ Nhật xem lại thay đổi trong `retarget-sign-drafts.mjs`.
+- Bàn với Nhật về nén `linh-drafts.glb` cho web (meshopt, texture WebP hoặc KTX2) theo `blender-export-pipelines`.
 
 Không tự động bắt đầu task kế tiếp.
