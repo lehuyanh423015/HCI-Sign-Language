@@ -1,6 +1,6 @@
 # TASK-0031 — Đưa S004–S006 bản mới sang nhân vật Linh
 
-- Ngày/Timezone: 2026-12-01, Asia/Ho_Chi_Minh; lần chỉnh 2 và 3 ngày 2026-12-02
+- Ngày/Timezone: 2026-12-01, Asia/Ho_Chi_Minh; lần chỉnh 2, 3 và 4 ngày 2026-12-02
 - Branch/base commit: `feat/task-0031-mien-linh-signs` từ `origin/nhatdoankhanh/task-0023-home-linh` tại `b51ce63`, gộp thêm `feat/task-0011-mien-signs-s004-s006` tại `067252e`
 - Scope: dùng nhân vật Linh (VRoid AvatarSample_A) của Nhật cho ba ký hiệu của Lê Quang Miền: S004 "giúp đỡ" 0.4.1, S005 "yêu" 0.3.1, S006 "ăn" 0.3.0; bản gốc vẫn dựng trên Master Avatar v1.0.0 rồi chuyển sang Linh bằng `tools/retarget-sign-drafts.mjs`
 - Overall status: PARTIAL. Kỹ thuật PASS; duyệt kỹ thuật của 3D Lead, kiểm chứng ngôn ngữ và kiểm tra trong trình duyệt chưa thực hiện
@@ -14,6 +14,8 @@ Chạy nguyên script của Nhật với các bản mới cho thấy hai lỗi t
 Lần chỉnh 2 (2026-12-02), theo nhận xét của chủ task sau khi xem bản đầu trên Linh: ngón cái phải S004 chưa tự nhiên, hai cánh tay S005 xuyên qua nhau, cổ tay phải S006 gập quá mạnh. Đo trên Linh: khớp gốc ngón cái gập 54°; trục hai cẳng tay S005 chỉ cách nhau 1 đến 4 cm trong khi tay áo cardigan dày tới 5,5 cm, 44 đến 68 đỉnh lưới tay áo trái lọt vào tay phải; cổ tay S006 gập 75°. Sau khi sửa: ngón cái giơ lên gần thẳng, khớp gốc 37°; cả cánh tay trái S005 đưa ra trước đè lên tay phải, còn 0 đến 2 đỉnh chạm nhau ở chỗ nắm tay tựa cổ tay áo; cổ tay S006 gập tối đa 45°, đầu ngón vẫn ở môi; mọi cổ tay trên Linh gập tối đa khoảng 50°. Có video góc thẳng, góc nghiêng và cận cho cả ba ký hiệu.
 
 Lần chỉnh 3 (2026-12-02), theo yêu cầu chủ task: cổ tay không gập quá 25°, bắp tay không xuyên vào thân, chỉnh kỹ S006 từng frame cho cả hai cánh tay từ vai xuống. Đo trên lưới thật của Linh sau khi biến dạng, đếm đỉnh lưới tay áo lọt vào trong lưới thân (bỏ 10 cm bắp tay sát vai vì vùng nách luôn chạm áo): ở bản lần 2, S006 có trung vị 86 đỉnh bắp tay và 178 đỉnh cẳng tay lọt vào thân mỗi frame, do hai tay buông sát hông trong khi áo cardigan của Linh rộng 14 đến 16 cm mỗi bên tính từ giữa người, còn khớp vai chỉ cách giữa người 8 cm. Sau khi sửa: cổ tay gập tối đa 24,6° ở cả ba ký hiệu; S006 còn trung vị 24 đỉnh bắp tay, bằng mức nền của vùng nách, cẳng tay 0 đỉnh; S005 giảm từ 55 và 71 xuống 9 và 7; S004 cẳng tay từ 19 xuống 0. Pha đưa tay lên miệng và hạ tay của S006 được vẽ lại để bàn tay đi phía trước thân, khuỷu thấp, thay cho đường trượt sát bụng với khuỷu bật ngang của bản gốc.
+
+Lần chỉnh 4 (2026-12-02), chỉ S004: clip nguồn mở đầu và kết thúc bằng tư thế reset của Master, hai bàn tay chống hông ở độ cao 0,93 m, rồi buông hai tay chụm trước háng, chỉ cách giữa người 9 cm. Trên áo rộng của Linh, công cụ phải đẩy cổ tay ra ngang tới 25 cm nên hai tay dang rộng. Thay bằng một tư thế nghỉ riêng cho Linh, chọn qua 6 phương án đo trên lưới thật: cổ tay cách giữa người 24 cm, cao 0,78 m, ra trước 12 cm, khuỷu hơi cong về sau, cổ tay gần thẳng. Pha chạm hai tay (frame 19 đến 52) giữ nguyên tới từng milimét.
 
 Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm tay trái 6,5 cm, ở ngực trên (bản trước của Nhật: tay trái chìa 10 đến 14,7 cm, cao tới 1,27 m, cằm ở 1,32 m). Đầu ngón S006 nằm cao hơn đường miệng 0,7 đến 1 cm (bản trước 3,7 cm, ở mũi). Ngón cái S005 gập vắt qua nắm tay.
 
@@ -54,6 +56,11 @@ Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm
    - S006, tay phải: giữa tư thế buông (cổ tay cao khoảng 0,75 m) và miệng (khoảng 1,29 m), bàn tay giữ cách thân ít nhất 24 cm về phía trước và 10 cm về bên phải ở giữa quãng nâng, giảm dần về hai đầu. Bản gốc dựng với độ sâu tay 0,3 nên bàn tay đi sát mặt phẳng thân; trên áo rộng của Linh, khuỷu bị đẩy bật ngang vai.
    - Khép vòng lặp: trình xem web của nhóm phát lặp mặc định (`LoopRepeat` trong `TechnicalViewer.tsx`). Kiểm tra bằng `loop_check.py` của bộ skill EL4CTEO/blender-skills (commit `e21818b`, ngưỡng 0,5° và 1 mm): ba clip Master lặp liền, ba clip Linh có frame cuối lệch frame đầu, ngón tay S005 lệch tới 87°, cẳng tay S004 14°, ngón tay S006 22°. Nguyên nhân: frame đầu lấy tư thế tại 0,2 giây, frame cuối tại thời lượng trừ 0,2 giây, thêm các khoảng đẩy khác nhau. Sửa: trong 8 frame cuối mỗi kênh chuyển mượt về giá trị frame đầu. Sau khi sửa cả ba clip lặp liền; S004 còn cẳng tay trái đổi tốc độ ở mối nối, 1° lên 4,9° mỗi frame.
    - Ảnh `S00x-linh.png` làm lại: 8 frame mỗi ký hiệu, hai hàng toàn thân (thẳng, nghiêng) và hai hàng cận hai cánh tay từ vai (thẳng, nghiêng). Video làm lại cùng định dạng lần 2. Số đo ở `linh-review-3.json`.
+
+6. **Lần chỉnh 4**, chỉ S004 trên Linh; S001, S005, S006 và Khang trùng từng byte với trước:
+   - Tư thế nghỉ `S004_REST` = cổ tay cách giữa người 0,24 m, cao 0,78 m, ra trước 0,12 m. Giữ tới 0,15 giây, nhường dần cho chuyển động nguồn tới 0,45 giây (`S004_REST_IN`); quay lại từ 1,85 tới 2,35 giây (`S004_REST_OUT`). Trong tư thế nghỉ, khuỷu hướng về sau và hơi ra ngoài, cổ tay gập tối đa 8°; lực đẩy ra ngang và góc xoay khuỷu giảm theo cùng tỷ lệ.
+   - Thử vị trí cổ tay (cách giữa người, cao, ra trước): (0,17; 0,75; 0,05), (0,20; 0,76; 0,06), (0,22; 0,77; 0,06), (0,20; 0,76; 0,10), (0,25; 0,77; 0,06), (0,24; 0,78; 0,12). Đỉnh cẳng tay lọt vào thân ở frame 0 theo thứ tự: 97, 73, 33, 65, 12, 9. Chọn phương án cuối.
+   - Thử mốc quay về nghỉ 1,75 / 1,85 / 1,95 / 1,80 / 1,85 đến 2,05 / 2,15 / 2,25 / 2,30 / 2,35 giây; chọn 1,85 đến 2,35 vì cân bằng giữa độ lấn khi hạ tay và tốc độ quay cẳng tay.
 
 ## Created and modified files
 
@@ -122,9 +129,12 @@ python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~
 | Lần chỉnh 3, S005 trung vị: bắp tay 55 → 9, cẳng tay 71 → 7; hai cẳng tay cách nhau tối thiểu 7,6 cm | `linh-review-3.json` | PASS |
 | Lần chỉnh 3, S004 trung vị cẳng tay 19 → 0; lúc hai tay chạm nhau (frame 22 đến 29) cẳng tay trái lấn tối đa 0,8 cm, riêng frame 21 và 57 có 13 đến 15 đỉnh sâu tới 5,3 cm | `linh-review-3.json` | PASS |
 | Lần chỉnh 3, S004 pha chuyển frame 12 đến 17 và 57 đến 60: bắp tay còn 40 đến 77 đỉnh lọt vào thân, sâu 3 đến 6 cm | `linh-review-3.json` | FAIL, xem Known issues |
+| Lần chỉnh 4, S004: bắp tay tối đa 77 → 63 đỉnh; pha hạ tay 57 đỉnh; cẳng tay tối đa 17 đỉnh (vòng 3: 15); cẳng tay quay tối đa giữa hai frame 34° → 27° | đo ngoài repo | FAIL một phần, xem Known issues |
+| Lần chỉnh 4, S004: cổ tay tối đa 24,6°; khoảng cách hai bàn tay frame 19 đến 52 trùng vòng 3 | đo ngoài repo | PASS |
+| Lần chỉnh 4, S004 lặp liền, không bước nhảy, không đổi tốc độ ở mối nối | `loop-check.json` mục `linh_S004_after_rest` | PASS |
 | Lần chỉnh 3, xem bằng mắt S006 từng nhóm 2 đến 4 frame, cả hai tay | `S006-linh.png`, render ngoài repo | PASS |
 | Vòng lặp: Master S004 đến S006 lặp liền; Linh trước khi sửa lệch ở mối nối, sau khi sửa lặp liền, không còn bước nhảy tư thế | `artifacts/TASK-0031/loop-check.json` | PASS |
-| Vòng lặp S004 trên Linh: cẳng tay trái đổi tốc độ ở mối nối 1° → 4,9° mỗi frame | `loop-check.json` | Chấp nhận, xem Known issues |
+| Vòng lặp S004 trên Linh sau lần chỉnh 3: cẳng tay trái đổi tốc độ ở mối nối 1° → 4,9° mỗi frame; hết ở lần chỉnh 4 | `loop-check.json` | PASS |
 | Sau khi khép vòng: cổ tay tối đa 24,7°; 8 frame cuối xuyên thân không tăng (S004 bắp tay 36 → 24, cẳng tay 5 → 0) | đo ngoài repo | PASS |
 | Khang ra tệp trùng từng byte với trước khi đổi script | `cmp` | PASS |
 | Xem bằng mắt ba video trên Linh | `artifacts/TASK-0031/videos/` | PASS |
@@ -136,7 +146,7 @@ python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~
 
 | Tệp | SHA-256 |
 |---|---|
-| `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 3 có khép vòng | `B4CB6141BDCB4D83212AD2EB12AC6F0633BBC76CC450F761168FC6B1EADA0365` |
+| `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 4 | `B3969986D9DBEDD3985D6D0A1F7A3930D0749F25EFAE2D36670797CA12CE81A4` |
 | `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 2 | `992380A64187A376DDF3A9386AB629B44FA84309AFE1CF012F03A6079499B30E` |
 | `assets/exports/signs/S005.glb`, 0.3.1-draft | `65F84F2B40EDF3C54961DCD81469817ED61572FF130B95FC882487FE52F9CFE7` |
 | `blender/working/signs/S005/S005.blend`, 0.3.1-draft | `80C30A154C0E51E796E7DFCB7A710044CE3053F4F3D863B1CCA4DC1E4215C6A4` |
@@ -158,11 +168,11 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 4. Đầu clip của S004 trên Linh bắt đầu bằng tư thế nghỉ chữ A của Master chuyển sang, hai tay hơi dang; có từ script của Nhật.
 5. Khang vẫn dùng bản ký hiệu cũ trong `khang-drafts.glb`; chưa chạy lại vì chưa kiểm tra.
 6. Biểu cảm khuôn mặt chưa có, xem TASK-0011 mục 13.
-7. Lần chỉnh 3: để tránh áo rộng, tay buông của Linh dang ra khoảng 25 đến 30° như tư thế chữ A; ở đầu và cuối S004, S005 khuỷu hơi cong ra ngoài, nhìn giống chống tay lên hông. Dáng này có từ tư thế nghỉ của Master.
-8. Lần chỉnh 3: S004 khi tay chuyển từ buông lên ngực (frame 12 đến 17) và hạ xuống (57 đến 60), bắp tay còn lấn vào cạnh áo 3 đến 6 cm trong vài frame, vì bàn tay trái là nền cho nắm tay phải nên không đẩy xa được mà không lệch chỗ chạm.
+7. Lần chỉnh 3: để tránh áo rộng, tay buông của Linh dang ra khoảng 25 đến 30° như tư thế chữ A; ở đầu và cuối S005 khuỷu hơi cong ra ngoài, nhìn giống chống tay lên hông. Dáng này có từ tư thế nghỉ của Master. S004 đã sửa ở lần chỉnh 4.
+8. S004 sau lần chỉnh 4: khi tay chuyển từ buông lên ngực (frame 12 đến 17) và hạ xuống (frame 58 đến 65), bắp tay còn lấn vào cạnh áo 3 đến 6 cm, tối đa 63 đỉnh; ở tư thế nghỉ, tay áo tựa vào thân áo với 37 đến 47 đỉnh sâu 2 đến 3 cm. Bàn tay trái là nền cho nắm tay phải nên không đẩy xa được mà không lệch chỗ chạm.
 9. Lần chỉnh 3: lúc hạ tay S006 (frame 35 đến 38) cẳng tay phải quay tới 35° giữa hai frame, do bàn tay nguồn rơi rất nhanh; S004 có chỗ 34°. Ở chạm miệng S006, khuỷu nâng gần ngang vai vì Linh có cổ ngắn.
 10. Bảng thân, độ dày tay áo và các ngưỡng đẩy là số đo riêng của Linh với áo cardigan hiện tại.
-11. S004 trên Linh vẫn đổi tốc độ nhẹ ở mối nối vòng lặp (cẳng tay trái 1° lên 4,9° mỗi frame); không có bước nhảy tư thế.
+11. Tư thế nghỉ của S004 chỉ áp dụng cho S004; S005, S006 vẫn dùng tư thế nghỉ của Master với lực đẩy ra ngang.
 12. `linh-drafts.glb` nặng 27 MB, phần lớn là texture của nhân vật. Hướng dẫn xuất web của bộ skill đặt ngân sách 2 đến 5 MB cho một model chính và đề xuất nén meshopt, texture WebP hoặc KTX2. Việc này thuộc tệp nhân vật của Nhật nên chưa làm.
 
 ## Git branch and commit information
@@ -178,6 +188,7 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 
 - [ ] Xem `artifacts/TASK-0031/S00x-linh.png` và ba video `artifacts/TASK-0031/videos/S00x-linh.mp4`, xác nhận ngón cái S004, hai cánh tay S005 và cổ tay S006 trên Linh.
 - [ ] Lần chỉnh 3: xác nhận cổ tay không quá 25°, bắp tay không xuyên thân, pha nâng và hạ tay của S006.
+- [ ] Lần chỉnh 4: xác nhận tư thế nghỉ mới ở đầu và cuối S004.
 - [ ] Mở trang xem trước của Nhật, chọn Linh, phát S004, S005, S006 ở 1× và 0,5×.
 - [ ] Quyết định có làm lại Khang không.
 
