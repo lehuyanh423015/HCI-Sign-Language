@@ -116,7 +116,7 @@ const LINH_STYLES = {
   S006: { rest: [0.24, 0.78, 0.12], restIn: [0.25, 0.55], restOut: [1.17, 1.45], alwaysRest: [0],
     elbow: { sides: [1], up: 100, in: [0.30, 0.60], out: [1.10, 1.35] },
     liftElbow: (process.env.S006_LIFT_ELBOW ?? '0.08,0.22,-0.05,0.14').split(',').map(Number),
-    liftElbowIn: (process.env.S006_LIFT_IN ?? '0.30,0.60').split(',').map(Number) },
+    liftElbowIn: (process.env.S006_LIFT_IN ?? '0.30,0.60').split(',').map(Number), bunch: [1] },
 };
 
 // Share of the turn toward the raised direction for the thumb metacarpal in S004 on Linh.
@@ -251,11 +251,20 @@ function retarget(file, id, base, avatar) {
     // Linh's own handshapes. At rest her palms face down (VRoid T-pose); each finger joint flexes about the
     // axis that turns the bone toward the palm, in the bone's own frame, starting from its rest rotation.
     const palmar = new Vector3(0, -1, 0);
-    const digitRest = new Map(t.fingers.flatMap((chain) => chain.map((bone, j) => {
+    // For the knuckle joints of the index, ring and little fingers, also the axis (about the palm normal)
+    // that turns the finger toward the middle finger, so the fingertips can gather to one point.
+    const middleRoot = position(t.fingers[2][0]);
+    const digitRest = new Map(t.fingers.flatMap((chain, c) => chain.map((bone, j) => {
       const next = chain[j + 1];
       const dir = next ? position(next).sub(position(bone)) : position(bone).sub(position(chain[j - 1]));
       const axisWorld = new Vector3().crossVectors(dir.normalize(), palmar).normalize();
-      return [bone, { local: bone.quaternion.clone(), axis: axisWorld.applyQuaternion(orientation(bone).invert()).normalize() }];
+      let gather = null;
+      if (j === 0 && c !== 0 && c !== 2) {
+        const toward = middleRoot.clone().sub(position(bone));
+        const sign = Math.sign(new Vector3().crossVectors(palmar, dir).dot(toward)) || 1;
+        gather = palmar.clone().multiplyScalar(sign).applyQuaternion(orientation(bone).invert()).normalize();
+      }
+      return [bone, { local: bone.quaternion.clone(), axis: axisWorld.applyQuaternion(orientation(bone).invert()).normalize(), gather }];
     })));
     return { s, t, roots, segments, digitsMap, thumbAxis, thumbJoints, handRestRelative, digitRest, hingeRest, hingeRoll: Boolean(style), handOffset: targetPalm.invert().multiply(orientation(t.hand)),
       upperLength: position(t.upper).distanceTo(position(t.lower)), lowerLength: position(t.lower).distanceTo(position(t.hand)),
@@ -286,32 +295,45 @@ function retarget(file, id, base, avatar) {
   // Flexion of each finger joint (proximal, middle, distal) in degrees: a relaxed hand and a fist.
   const RELAXED_CURL = [12, 22, 12];
   const FIST_CURL = [85, 100, 65];
-  function handshape(t, digitRest, bone, { relaxed, fist }) {
+  // Bunched hand (S006 "ăn"): each finger joint flexes less than in a fist and the index, ring and little
+  // fingers turn toward the middle one by BUNCH_GATHER degrees, so the fingertips gather; the thumb meets them.
+  const BUNCH_CURL = (process.env.BUNCH_CURL ?? '45,60,30').split(',').map(Number);
+  const BUNCH_GATHER = [0, ...(process.env.BUNCH_GATHER ?? '10,0,10,20').split(',').map(Number)];
+  function handshape(t, digitRest, bone, { relaxed, fist, bunch = 0 }) {
     const parent = orientation(bone.parent);
     const chainIndex = t.fingers.findIndex((chain) => chain.includes(bone));
     const joint = t.fingers[chainIndex].indexOf(bone);
-    const { local, axis } = digitRest.get(bone);
-    const total = relaxed + fist;
+    const { local, axis, gather } = digitRest.get(bone);
+    const total = relaxed + fist + bunch;
     if (chainIndex > 0) {
-      const angle = (RELAXED_CURL[joint] * relaxed + FIST_CURL[joint] * fist) / total * Math.PI / 180;
-      return parent.multiply(local).multiply(new Quaternion().setFromAxisAngle(axis, angle));
+      const angle = (RELAXED_CURL[joint] * relaxed + FIST_CURL[joint] * fist + BUNCH_CURL[joint] * bunch) / total * Math.PI / 180;
+      const own = parent.multiply(local);
+      if (gather && bunch > 0) own.multiply(new Quaternion().setFromAxisAngle(gather, BUNCH_GATHER[chainIndex] * bunch / total * Math.PI / 180));
+      return own.multiply(new Quaternion().setFromAxisAngle(axis, angle));
     }
     // Thumb: relaxed, its rest pose curled a little; in a fist it lies across the middle phalanges of the
-    // index and middle fingers, so each thumb segment aims at that spot, just outside the fingers.
+    // index and middle fingers; bunched, it meets the index and middle fingertips. Each thumb segment aims
+    // at that spot.
     const relaxedThumb = parent.clone().multiply(local).multiply(new Quaternion().setFromAxisAngle(axis, 10 * Math.PI / 180));
-    if (fist <= 0) return relaxedThumb;
+    if (fist <= 0 && bunch <= 0) return relaxedThumb;
     const [index, middle] = [t.fingers[1], t.fingers[2]];
-    const across = position(index[1]).add(position(middle[1])).add(position(index[2])).add(position(middle[2])).multiplyScalar(0.25);
-    const centre = position(t.hand).add(position(middle[0])).multiplyScalar(0.5);
-    const goal = across.addScaledVector(across.clone().sub(centre).normalize(), THUMB_FIST_OUT);
     const head = position(bone);
     const restAbs = parent.clone().multiply(local);
     const next = t.fingers[0][joint + 1];
     const restDir = (next ? position(next).sub(head) : head.clone().sub(position(t.fingers[0][joint - 1]))).normalize()
       .applyQuaternion(orientation(bone).invert()).applyQuaternion(restAbs);
-    const aim = goal.clone().sub(head).normalize();
-    const fistThumb = new Quaternion().setFromUnitVectors(restDir, aim).multiply(restAbs);
-    return relaxedThumb.slerp(fistThumb, fist / total);
+    const aimAt = (goal) => new Quaternion().setFromUnitVectors(restDir, goal.clone().sub(head).normalize()).multiply(restAbs);
+    let result = relaxedThumb;
+    if (fist > 0) {
+      const across = position(index[1]).add(position(middle[1])).add(position(index[2])).add(position(middle[2])).multiplyScalar(0.25);
+      const centre = position(t.hand).add(position(middle[0])).multiplyScalar(0.5);
+      result = result.slerp(aimAt(across.addScaledVector(across.clone().sub(centre).normalize(), THUMB_FIST_OUT)), fist / (relaxed + fist));
+    }
+    if (bunch > 0) {
+      const tip = (chain) => { const end = position(chain[2]); return end.addScaledVector(end.clone().sub(position(chain[1])), 0.65); };
+      result = result.slerp(aimAt(tip(index).add(tip(middle)).multiplyScalar(0.5)), bunch / total);
+    }
+    return result;
   }
   function placeHand({ s, t, roots, digitsMap, thumbAxis, thumbJoints, handOffset, digitRest, shape }, hand, record, thumbUp = 0) {
     // On Linh the hand is often turned away from the source hand (wrist limit, rest pose, mouth reach). The
@@ -337,13 +359,15 @@ function retarget(file, id, base, avatar) {
     // A raised thumb lies along the side of the fist, pointing from the little finger's knuckle past the
     // index finger's knuckle (straight up when the fist stands upright).
     const radial = position(t.fingers[1][0]).sub(position(t.fingers[4][0])).normalize();
-    for (const { src, dst, offset } of digitsMap) {
+    // A bunched thumb aims at the fingertips of this frame, so it is placed after the fingers.
+    const order = shape?.bunch > 0 ? [...digitsMap.slice(3), ...digitsMap.slice(0, 3)] : digitsMap;
+    for (const { src, dst, offset } of order) {
       const absolute = orientation(src).multiply(offset);
       if (follow) absolute.premultiply(follow);
-      if (shape && (shape.relaxed > 0 || shape.fist > 0)) {
-        // Linh's own relaxed hand or fist, blended over the source handshape.
+      if (shape && (shape.relaxed > 0 || shape.fist > 0 || shape.bunch > 0)) {
+        // Linh's own relaxed hand, fist or bunched hand, blended over the source handshape.
         const own = handshape(t, digitRest, dst, shape);
-        absolute.slerp(own, Math.min(1, shape.relaxed + shape.fist));
+        absolute.slerp(own, Math.min(1, shape.relaxed + shape.fist + (shape.bunch ?? 0)));
       }
       if (thumbUp > 0 && thumbAxis.has(dst)) {
         // A raised thumb is nearly straight; the source bend lands too strongly on the VRoid thumb. The
@@ -637,7 +661,8 @@ function retarget(file, id, base, avatar) {
         }
         const rest = new Vector3(side === 0 ? -style.rest[0] : style.rest[0], style.rest[1], 0).addScaledVector(forward, style.rest[2]);
         // Relaxed hand at rest; S005 signs with two fists the whole time in between.
-        mapping.shape = { relaxed: mapping.restWeight, fist: style.fist ? 1 - mapping.restWeight : 0 };
+        mapping.shape = { relaxed: mapping.restWeight, fist: style.fist ? 1 - mapping.restWeight : 0,
+          bunch: style.bunch?.includes(side) ? 1 - mapping.restWeight : 0 };
         wrist.lerp(rest, mapping.restWeight);
       }
       let hand = palm(...s.palmNodes).multiply(handOffset);
