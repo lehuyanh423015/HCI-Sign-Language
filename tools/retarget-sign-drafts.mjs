@@ -109,6 +109,14 @@ const LINH_STYLES = {
     fistDrop: Number(process.env.S005_FIST_DROP ?? 0),
     crossElbow: (process.env.S005_CROSS_ELBOW ?? '0.17,0.24,0.08').split(',').map(Number), outerAhead: Number(process.env.S005_OUTER_AHEAD ?? 0.05),
     chestGap: Number(process.env.S005_CHEST_GAP ?? 0.045), fist: true },
+  // S006: the left arm rests the whole clip; while signing the right elbow aims at liftElbow [out from the
+  // shoulder, below it, in front with the hand low, in front with the hand at the mouth] (metres), low beside
+  // the body as in the reference video W00042: behind the body line while the forearm points forward at
+  // the belly, in front of the chest once the hand reaches the mouth.
+  S006: { rest: [0.24, 0.78, 0.12], restIn: [0.25, 0.55], restOut: [1.17, 1.45], alwaysRest: [0],
+    elbow: { sides: [1], up: 100, in: [0.30, 0.60], out: [1.10, 1.35] },
+    liftElbow: (process.env.S006_LIFT_ELBOW ?? '0.08,0.22,-0.05,0.14').split(',').map(Number),
+    liftElbowIn: (process.env.S006_LIFT_IN ?? '0.30,0.60').split(',').map(Number) },
 };
 
 // Share of the turn toward the raised direction for the thumb metacarpal in S004 on Linh.
@@ -405,8 +413,16 @@ function retarget(file, id, base, avatar) {
     }
     if (mapping.elbowAim) {
       const aim = mapping.elbowTarget.clone().sub(start);
+      const reachToTarget = aim.length();
       aim.addScaledVector(ray, -aim.dot(ray));
-      if (aim.lengthSq() > 1e-8) bend.normalize().lerp(aim.normalize(), mapping.elbowAim);
+      // When the target lies almost on the shoulder-to-wrist line its sideways direction is undefined and
+      // flips between frames, so the aim fades out there.
+      const offLine = easeBetween(aim.length() / Math.max(reachToTarget, 1e-6), 0.10, 0.35);
+      // Turn toward the aim by angle: a straight blend passed near zero and flipped the elbow in one frame
+      // when the source bend pointed almost opposite the aim.
+      if (aim.lengthSq() > 1e-8) {
+        bend.normalize().applyQuaternion(new Quaternion().slerp(new Quaternion().setFromUnitVectors(bend, aim.normalize()), mapping.elbowAim * offLine));
+      }
     }
     bend.addScaledVector(ray, -bend.dot(ray)).normalize();
     const along = (upperLength ** 2 + length ** 2 - lowerLength ** 2) / (2 * length);
@@ -533,8 +549,8 @@ function retarget(file, id, base, avatar) {
   const ELBOW_REST = 15;
   // S006 on Linh: the least distance the rising hand keeps in front of her and to her right of the
   // midline, at the middle of the lift.
-  const LIFT_ARC_FORWARD = 0.24;
-  const LIFT_ARC_SIDE = 0.10;
+  const LIFT_ARC_FORWARD = Number(process.env.LIFT_ARC_FORWARD ?? 0.36);
+  const LIFT_ARC_SIDE = Number(process.env.LIFT_ARC_SIDE ?? 0.18);
   // A hanging arm may rest against the cardigan: up to 1 cm into the proxy reads as touching on her mesh.
   const TOUCH = 0.01;
   let closest = Infinity;
@@ -610,7 +626,15 @@ function retarget(file, id, base, avatar) {
         // S004 and S005 start and end on Master's reset pose (hands on the hips) and hang their hands in front
         // of the crotch, which Linh's wide cardigan only cleared with a 25 cm sideways push. Hold a natural
         // rest instead, measured on her mesh: wrists beside the thighs, elbows a little bent and back.
-        mapping.restWeight = Math.max(1 - easeBetween(time, ...style.restIn), easeBetween(time, ...style.restOut));
+        mapping.restWeight = style.alwaysRest?.includes(side) ? 1
+          : Math.max(1 - easeBetween(time, ...style.restIn), easeBetween(time, ...style.restOut));
+        if (style.liftElbow && style.elbow.sides.includes(side)) {
+          const [out, below, aheadLow, aheadHigh] = style.liftElbow;
+          mapping.elbowAim = easeBetween(time, ...(style.liftElbowIn ?? style.elbow.in)) * (1 - easeBetween(time, ...style.elbow.out));
+          const high = easeBetween(wrist.y, 0.95, 1.25);
+          mapping.elbowTarget = position(t.upper).add(new Vector3(side === 0 ? -out : out, -below, 0))
+            .addScaledVector(forward, aheadLow + (aheadHigh - aheadLow) * high);
+        }
         const rest = new Vector3(side === 0 ? -style.rest[0] : style.rest[0], style.rest[1], 0).addScaledVector(forward, style.rest[2]);
         // Relaxed hand at rest; S005 signs with two fists the whole time in between.
         mapping.shape = { relaxed: mapping.restWeight, fist: style.fist ? 1 - mapping.restWeight : 0 };
@@ -625,11 +649,13 @@ function retarget(file, id, base, avatar) {
         // about 0.75 m up) and the mouth (about 1.29 m) the hand stays at least LIFT_ARC_FORWARD in front of
         // her and LIFT_ARC_SIDE to her right, so the elbow stays low and in front as in a real
         // hand-to-mouth move. The falling hand already passes further forward and is left as it is.
-        const lift = Math.min(1, Math.max(0, (wrist.y - 0.80) / 0.45));
+        const lift = Math.min(1, Math.max(0, (wrist.y - 0.70) / 0.58));
         const bulge = 4 * lift * (1 - lift);
         const ahead = wrist.dot(forward);
         if (ahead < LIFT_ARC_FORWARD * bulge) wrist.addScaledVector(forward, LIFT_ARC_FORWARD * bulge - ahead);
-        wrist.x = Math.max(wrist.x, LIFT_ARC_SIDE * bulge);
+        // The side margin holds as soon as the hand leaves the rest pose, as in W00042 the hand rises in front
+        // of the right side rather than across the belly; the mouth reach then takes it to the lips.
+        wrist.x = Math.max(wrist.x, LIFT_ARC_SIDE * Math.max(bulge, 1 - mapping.restWeight));
       }
       const base = wrist.clone();
       if (id === 'S005' && avatar === 'linh') {
