@@ -113,10 +113,17 @@ const LINH_STYLES = {
   // shoulder, below it, in front with the hand low, in front with the hand at the mouth] (metres), low beside
   // the body as in the reference video W00042: behind the body line while the forearm points forward at
   // the belly, in front of the chest once the hand reaches the mouth.
-  S006: { rest: [0.24, 0.78, 0.12], restIn: [0.25, 0.55], restOut: [1.17, 1.45], alwaysRest: [0],
-    elbow: { sides: [1], up: 100, in: [0.30, 0.60], out: [1.10, 1.35] },
+  S006: { rest: [0.24, 0.78, 0.12], restIn: [0.25, 0.55], restOut: [1.30, 1.58], alwaysRest: [0],
+    elbow: { sides: [1], up: 100, in: [0.30, 0.60], out: [1.20, 1.50] },
+    // After the lips the fingertips slide down to the chin by chin.drop (metres) over chin.in and stay there
+    // until chin.release, as in W00042 (mouth about 2.00 to 2.10 s, chin about 2.15 to 2.35 s).
+    chin: { drop: 0.035, in: [0.92, 1.02], release: (process.env.S006_CHIN_RELEASE ?? '1.10,1.45').split(',').map(Number) },
     liftElbow: (process.env.S006_LIFT_ELBOW ?? '0.08,0.22,-0.05,0.14').split(',').map(Number),
-    liftElbowIn: (process.env.S006_LIFT_IN ?? '0.30,0.60').split(',').map(Number), bunch: [1] },
+    liftElbowIn: (process.env.S006_LIFT_IN ?? '0.30,0.60').split(',').map(Number), bunch: [1],
+    // While the hand is at the mouth the right shoulder joint drops and moves back by shoulderDrop [down,
+    // back] (metres): Linh's mouth is only about 15 cm from her shoulder joint, so the elbow otherwise
+    // folds to about 140 degrees and her sleeve collapses into a point at the elbow.
+    shoulderDrop: (process.env.S006_SHOULDER_DROP ?? '0.05,0.03').split(',').map(Number) },
 };
 
 // Share of the turn toward the raised direction for the thumb metacarpal in S004 on Linh.
@@ -248,6 +255,8 @@ function retarget(file, id, base, avatar) {
     const hingeRest = new Vector3().crossVectors(forward.clone().negate(), segments[0].direction).normalize();
     const thumbJoints = [thumbMid, thumbTip].map((bone) => ({ bone, rest: bone.position.clone() }));
     const handRestRelative = orientation(t.lower).invert().multiply(orientation(t.hand));
+    const shoulderRest = orientation(t.upper.parent);
+    const shoulderReach = position(t.upper).sub(position(t.upper.parent));
     // Linh's own handshapes. At rest her palms face down (VRoid T-pose); each finger joint flexes about the
     // axis that turns the bone toward the palm, in the bone's own frame, starting from its rest rotation.
     const palmar = new Vector3(0, -1, 0);
@@ -266,7 +275,7 @@ function retarget(file, id, base, avatar) {
       }
       return [bone, { local: bone.quaternion.clone(), axis: axisWorld.applyQuaternion(orientation(bone).invert()).normalize(), gather }];
     })));
-    return { s, t, roots, segments, digitsMap, thumbAxis, thumbJoints, handRestRelative, digitRest, hingeRest, hingeRoll: Boolean(style), handOffset: targetPalm.invert().multiply(orientation(t.hand)),
+    return { s, t, roots, segments, digitsMap, thumbAxis, thumbJoints, handRestRelative, shoulderRest, shoulderReach, digitRest, hingeRest, hingeRoll: Boolean(style), handOffset: targetPalm.invert().multiply(orientation(t.hand)),
       upperLength: position(t.upper).distanceTo(position(t.lower)), lowerLength: position(t.lower).distanceTo(position(t.hand)),
       ratio: position(t.upper).distanceTo(position(t.lower)) / position(s.upper).distanceTo(position(s.lower)) };
   });
@@ -656,6 +665,14 @@ function retarget(file, id, base, avatar) {
           const [out, below, aheadLow, aheadHigh] = style.liftElbow;
           mapping.elbowAim = easeBetween(time, ...(style.liftElbowIn ?? style.elbow.in)) * (1 - easeBetween(time, ...style.elbow.out));
           const high = easeBetween(wrist.y, 0.95, 1.25);
+          if (style.shoulderDrop) {
+            const [down, back] = style.shoulderDrop;
+            const weight = mapping.elbowAim * high;
+            const moved = mapping.shoulderReach.clone().add(new Vector3(0, -down * weight, 0)).addScaledVector(forward, -back * weight);
+            mapping.shoulderAbsolute = new Quaternion().setFromUnitVectors(mapping.shoulderReach.clone().normalize(), moved.normalize())
+              .multiply(mapping.shoulderRest);
+            rotate(t.upper.parent, mapping.shoulderAbsolute, false);
+          }
           mapping.elbowTarget = position(t.upper).add(new Vector3(side === 0 ? -out : out, -below, 0))
             .addScaledVector(forward, aheadLow + (aheadHigh - aheadLow) * high);
         }
@@ -668,6 +685,7 @@ function retarget(file, id, base, avatar) {
       let hand = palm(...s.palmNodes).multiply(handOffset);
       let reach = 0;
       let embraceWeight = 0;
+      const lips = mouth ? mouth.clone() : null;
       if (avatar === 'linh' && mouth && t === target[1]) {
         // The S006 source keeps the rising hand close to the body plane (hand depth 0.3), so on Linh's wide
         // cardigan it slid over her belly with the elbow thrown out sideways. Mid-way between hanging (wrist
@@ -709,12 +727,13 @@ function retarget(file, id, base, avatar) {
       }
       if (mouth && t === target[1]) {
         // S006 0.3 touches the lips from 2.05 to 2.25 s of the source, 0.82 to 1.02 s of the clip.
-        reach = avatar === 'linh' ? easeBetween(time, 0.67, 0.82) * (1 - easeBetween(time, 1.02, 1.17))
+        reach = avatar === 'linh' ? easeBetween(time, 0.67, 0.82) * (1 - easeBetween(time, ...(style?.chin?.release ?? [1.02, 1.17])))
           : easeBetween(time, 0.67, 0.89) * (1 - easeBetween(time, 1.07, 1.20));
+        if (style?.chin) lips.copy(mouth).y -= style.chin.drop * easeBetween(time, ...style.chin.in);
         if (reach > 0) {
           placeHand(mapping, hand, false);
           const fingerOffset = foodFingertips(t).sub(position(t.hand));
-          wrist.lerp(mouth.clone().sub(fingerOffset), reach);
+          wrist.lerp(lips.clone().sub(fingerOffset), reach);
         }
       }
       // Keep the source wrist relationship in the left palm's frame, scaled
@@ -795,7 +814,7 @@ function retarget(file, id, base, avatar) {
           hand = turn.multiply(hand);
           placeHand(mapping, hand, false);
           const fingerOffset = foodFingertips(t).sub(position(t.hand));
-          wrist.copy(base).lerp(mouth.clone().sub(fingerOffset), reach);
+          wrist.copy(base).lerp(lips.clone().sub(fingerOffset), reach);
         }
       }
       if (avatar === 'linh' && reach === 0) {
@@ -853,6 +872,7 @@ function retarget(file, id, base, avatar) {
       continue;
     }
     for (const { mapping, wrist, hand, thumbUp, contactWeight, contactGoal, elbowShift } of plan) {
+      if (mapping.shoulderAbsolute) rotate(mapping.t.upper.parent, mapping.shoulderAbsolute, true);
       solveArm(mapping, wrist, hand, true, thumbUp, elbowShift);
       if (twoPass) report.maxTorsoDepth = Math.max(report.maxTorsoDepth, torsoDepth(mapping, wrist, elbowShift));
       if (contactWeight === 1) contactError = Math.max(contactError, position(mapping.t.hand).distanceTo(contactGoal));
