@@ -11,7 +11,9 @@ export function applyAnswer(
 ): ReviewHistoryEntry {
   const correctStreak =
     result === "correct" && review ? (previous?.correctStreak ?? 0) + 1 : 0;
-  const wrongStreak = result === "wrong" ? (previous?.wrongStreak ?? 0) + 1 : 0;
+  const wrongStreak = result === "wrong"
+    ? (previous?.wrongStreak ?? 0) + 1
+    : correctStreak >= 2 ? 0 : (previous?.wrongStreak ?? 0);
   const days =
     correctStreak >= 2
       ? REVIEW_DAYS[Math.min(correctStreak - 2, REVIEW_DAYS.length - 1)]
@@ -40,7 +42,8 @@ export function dueEntries(
     .sort(
       (a, b) =>
         b.wrongStreak - a.wrongStreak ||
-        (a.nextReviewAt ?? "").localeCompare(b.nextReviewAt ?? ""),
+        (a.nextReviewAt ? Date.parse(a.nextReviewAt) : -Infinity) -
+          (b.nextReviewAt ? Date.parse(b.nextReviewAt) : -Infinity),
     );
 }
 const validDate = (v: unknown) =>
