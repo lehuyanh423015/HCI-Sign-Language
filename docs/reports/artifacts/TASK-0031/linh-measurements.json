@@ -1,0 +1,127 @@
+{
+ "coordinates": "Blender after glTF import: x across (Linh's right +x), y forward, z up, metres",
+ "S005_hold_frames_36_60": [
+  {
+   "frame": 36,
+   "R": {
+    "fist_height_m": 1.195,
+    "fist_ahead_of_chest_cm": 2.5
+   },
+   "L": {
+    "fist_height_m": 1.241,
+    "fist_ahead_of_chest_cm": 6.5
+   }
+  },
+  {
+   "frame": 40,
+   "R": {
+    "fist_height_m": 1.185,
+    "fist_ahead_of_chest_cm": 2.5
+   },
+   "L": {
+    "fist_height_m": 1.236,
+    "fist_ahead_of_chest_cm": 6.5
+   }
+  },
+  {
+   "frame": 44,
+   "R": {
+    "fist_height_m": 1.181,
+    "fist_ahead_of_chest_cm": 2.5
+   },
+   "L": {
+    "fist_height_m": 1.234,
+    "fist_ahead_of_chest_cm": 6.5
+   }
+  },
+  {
+   "frame": 48,
+   "R": {
+    "fist_height_m": 1.18,
+    "fist_ahead_of_chest_cm": 2.5
+   },
+   "L": {
+    "fist_height_m": 1.231,
+    "fist_ahead_of_chest_cm": 6.5
+   }
+  },
+  {
+   "frame": 52,
+   "R": {
+    "fist_height_m": 1.179,
+    "fist_ahead_of_chest_cm": 2.5
+   },
+   "L": {
+    "fist_height_m": 1.227,
+    "fist_ahead_of_chest_cm": 6.5
+   }
+  },
+  {
+   "frame": 56,
+   "R": {
+    "fist_height_m": 1.176,
+    "fist_ahead_of_chest_cm": 2.5
+   },
+   "L": {
+    "fist_height_m": 1.224,
+    "fist_ahead_of_chest_cm": 6.5
+   }
+  },
+  {
+   "frame": 60,
+   "R": {
+    "fist_height_m": 1.178,
+    "fist_ahead_of_chest_cm": 2.5
+   },
+   "L": {
+    "fist_height_m": 1.222,
+    "fist_ahead_of_chest_cm": 6.5
+   }
+  }
+ ],
+ "S006_mouth": {
+  "mouth_point": [
+   0.0,
+   0.087,
+   1.35
+  ],
+  "note": "lips meet at z 1.350, lip front y 0.087, measured on Linh's Face mesh",
+  "frames": [
+   {
+    "frame": 22,
+    "tips_to_mouth_cm": 8.3,
+    "tips_above_mouth_line_cm": -3.5
+   },
+   {
+    "frame": 24,
+    "tips_to_mouth_cm": 2.3,
+    "tips_above_mouth_line_cm": 1.1
+   },
+   {
+    "frame": 26,
+    "tips_to_mouth_cm": 1.9,
+    "tips_above_mouth_line_cm": 1.0
+   },
+   {
+    "frame": 28,
+    "tips_to_mouth_cm": 1.9,
+    "tips_above_mouth_line_cm": 0.9
+   },
+   {
+    "frame": 30,
+    "tips_to_mouth_cm": 1.9,
+    "tips_above_mouth_line_cm": 0.7
+   },
+   {
+    "frame": 32,
+    "tips_to_mouth_cm": 3.4,
+    "tips_above_mouth_line_cm": 1.2
+   },
+   {
+    "frame": 34,
+    "tips_to_mouth_cm": 10.6,
+    "tips_above_mouth_line_cm": 1.3
+   }
+  ]
+ }
+}

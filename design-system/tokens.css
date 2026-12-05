@@ -1,0 +1,22 @@
+.theme-anime {
+  --anime-primary: #7955c7;
+  --anime-lavender: #d9c8fa;
+  --anime-secondary: #f6c3dc;
+  --anime-success: #168052;
+  --anime-error: #bd384f;
+  --anime-reward: #f8d98b;
+  --anime-bg: #f8f5ff;
+  --anime-paper: #fff;
+  --anime-ink: #342b48;
+  --anime-muted: #625373;
+  --anime-action: #6334a8;
+  --anime-line: #ded1f2;
+  --anime-wash: #eee6ff;
+  --anime-pink-wash: #fce7f3;
+  --anime-radius: 20px;
+  --anime-shadow: 0 14px 36px rgb(71 41 118 / 10%);
+  --anime-spring: cubic-bezier(.22, 1.45, .5, 1);
+  --anime-fast: 120ms;
+  --anime-enter: 220ms;
+  --anime-progress: 420ms;
+}

@@ -21,9 +21,17 @@ const assets = [
     destination: 'tech-pose-authoring-pilot.glb',
   },
   {
-    source: 'assets/exports/signs/staging/S001-task-0011b.glb',
-    destination: 's001-xin-chao-task-0011b-refined.glb',
+    source: 'assets/exports/signs/staging/S001-snow.glb',
+    destination: 's001-snow.glb',
   },
+  {
+    source: 'assets/exports/signs/staging/S001-vroid.glb',
+    destination: 's001-vroid.glb',
+  },
+  ...['linh', 'khang'].map((avatar) => ({
+    source: `assets/exports/signs/staging/${avatar}-drafts.glb`,
+    destination: `${avatar}-drafts.glb`,
+  })),
 ];
 const checkOnly = process.argv.includes('--check');
 

@@ -227,7 +227,7 @@
         "t": 0.9,
         "weight": 1.0,
         "gap_cm": 2.43,
-        "lateral_cm": 0.17,
+        "lateral_cm": 0.18,
         "elbow_swing_deg": {
           "L": 16.4,
           "R": -30.9
@@ -603,6 +603,22 @@
       }
     ]
   },
+  "body_contact": null,
+  "nmm_keys": {
+    "targets": [
+      "NMM_BROW_RAISE_L",
+      "NMM_BROW_RAISE_R",
+      "NMM_EYE_BLINK_L",
+      "NMM_EYE_BLINK_R",
+      "NMM_LIPS_ROUND",
+      "NMM_LIPS_SPREAD"
+    ],
+    "value": 0.0,
+    "frames": [
+      1,
+      74
+    ]
+  },
   "outlier_threshold_deg": 35.0,
   "forearm_twist_split": [
     0.3,
@@ -771,6 +787,6 @@
   "neutral_frame_1": true,
   "output": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\blender\\working\\signs\\S004\\S004.blend",
-    "sha256": "0821B0A989A9FE526523A5CA1832D7002AC1C88D1DE941A25F024C6E677EC2AC"
+    "sha256": "4EC4B2532CCC944C4DEDFAC9F3ACD19D9EBA836DF2EDF32347C7B1C9F1B0F698"
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   BookOpen,
@@ -14,6 +14,7 @@ import {
 import { TechnicalViewer } from "../../components/viewer/TechnicalViewer";
 import { useLearning } from "../../app/LearningState";
 import { dueEntries } from "../adaptive/history";
+import { AnimeCompletion } from '../anime/AnimePage';
 
 export function DataMessage() {
   const s = useLearning();
@@ -83,11 +84,11 @@ export function Home() {
         <div className="hero-art">
           <div className="orbit" />
           <img
-            src="/images/avatar-preview.webp"
-            alt="Nhân vật 3D của dự án trong bản dựng kỹ thuật"
+            src="/images/linh-preview.webp"
+            alt="Nhân vật 3D Linh đang vẫy tay"
           />
           <span>
-            <Box size={14} /> Avatar 3D · Bản mẫu
+            <Box size={14} /> Linh · Avatar 3D
           </span>
         </div>
       </section>
@@ -193,10 +194,11 @@ export function Library() {
     </>
   );
 }
-export function LessonPage() {
+export function LessonPage({ anime = false }: { anime?: boolean }) {
   const { id } = useParams();
   const s = useLearning();
   const sign = s.signs.find((x) => x.id === id);
+  const [viewed, setViewed] = useState('');
   const remember = s.remember;
   useEffect(() => {
     if (sign && s.resume !== sign.id) remember(sign.id);
@@ -208,15 +210,19 @@ export function LessonPage() {
         {!s.loading && <Link to="/lessons">Về thư viện bài học</Link>}
       </>
     );
+  const position = s.signs.findIndex((item) => item.id === sign.id);
+  const previous = s.signs[position - 1];
+  const next = s.signs[position + 1];
   return (
     <>
       <h1>{sign.label}</h1>
       <div className="lesson-grid">
         <TechnicalViewer
-          key={sign.id}
+          key={sign.id + (anime ? ':anime' : ':classic')}
           learner
           modelUrl={"/" + sign.glbPath}
           clipName={sign.animationClip}
+          onViewed={anime ? () => setViewed(sign.id) : undefined}
         />
         <aside className="panel">
           <h2>Thông tin ký hiệu</h2>
@@ -232,6 +238,12 @@ export function LessonPage() {
           )}
         </aside>
       </div>
+      {anime && <AnimeCompletion key={sign.id} kind="lesson" id={sign.id} viewed={viewed === sign.id} />}
+      <nav aria-label="Chuyển bài học" className="quest-links">
+        {previous && <Link to={'/lessons/' + previous.id}>Bài trước · {previous.label}</Link>}
+        <Link to="/lessons">Về thư viện</Link>
+        {next && <Link to={'/lessons/' + next.id}>Bài tiếp · {next.label}</Link>}
+      </nav>
     </>
   );
 }

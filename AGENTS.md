@@ -1,5 +1,7 @@
 # Agent instructions
 
+Khung sản phẩm SignQuest nằm tại `docs/signquest-mvp.md`. Dùng token và quy chuẩn trong `design-system/` khi chỉnh giao diện cho người học.
+
 Mọi coding Agent làm việc trong repository này phải đọc và tuân thủ `docs/workflows/AGENT_TASK_PROTOCOL.md`.
 
 Yêu cầu bắt buộc:

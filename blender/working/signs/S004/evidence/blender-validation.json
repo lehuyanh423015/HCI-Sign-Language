@@ -7,7 +7,7 @@
   "classification": "SIGN_PRODUCTION_CANDIDATE",
   "source": {
     "path": "D:\\MyFolder\\Documents\\Human_Machine_Interaction\\Projects\\HCI-Sign-Language\\blender\\working\\signs\\S004\\S004.blend",
-    "sha256": "0821B0A989A9FE526523A5CA1832D7002AC1C88D1DE941A25F024C6E677EC2AC"
+    "sha256": "4EC4B2532CCC944C4DEDFAC9F3ACD19D9EBA836DF2EDF32347C7B1C9F1B0F698"
   },
   "inventory": {
     "armature_object": "Human.rig",
@@ -99,7 +99,8 @@
     },
     "pose_non_identity": [],
     "animation_assignments": [
-      "Human.rig"
+      "Human.rig",
+      "Key"
     ]
   },
   "checks": [
