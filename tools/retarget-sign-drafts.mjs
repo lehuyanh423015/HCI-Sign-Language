@@ -123,7 +123,9 @@ const LINH_STYLES = {
     // While the hand is at the mouth the right shoulder joint drops and moves back by shoulderDrop [down,
     // back] (metres): Linh's mouth is only about 15 cm from her shoulder joint, so the elbow otherwise
     // folds to about 140 degrees and her sleeve collapses into a point at the elbow.
-    shoulderDrop: (process.env.S006_SHOULDER_DROP ?? '0.05,0.03').split(',').map(Number) },
+    shoulderDrop: (process.env.S006_SHOULDER_DROP ?? '0.05,0.03').split(',').map(Number),
+    // Both wrists stay within 5 degrees of the forearm line, at the mouth too.
+    wristLimit: 5 },
 };
 
 // Share of the turn toward the raised direction for the thumb metacarpal in S004 on Linh.
@@ -537,7 +539,7 @@ function retarget(file, id, base, avatar) {
   // Turn the hand toward the forearm line until the wrist bends at most WRIST_BEND_GENERAL degrees.
   function limitWrist(mapping, wrist, hand, thumbUp = 0, elbowShift = null, limit = WRIST_BEND_GENERAL) {
     const { t } = mapping;
-    for (let step = 0; step < 8; step += 1) {
+    for (let step = 0; step < (style?.wristLimit ? 30 : 8); step += 1) {
       solveArm(mapping, wrist, hand, false, thumbUp, elbowShift);
       const bend = wristBend(t);
       if (bend <= limit) break;
@@ -579,6 +581,8 @@ function retarget(file, id, base, avatar) {
   // In a LINH_STYLES rest the wrist straightens to REST_WRIST degrees and the elbow points back and a little
   // out; elbows that bend early keep at least ELBOW_REST degrees at rest.
   const REST_WRIST = 8;
+  // A sign can hold the wrists straighter than the general limit (S006: style.wristLimit 5 degrees).
+  const mouthWristLimit = style?.wristLimit ?? WRIST_BEND_LIMIT;
   const ELBOW_REST = 15;
   // S006 on Linh: the least distance the rising hand keeps in front of her and to her right of the
   // midline, at the middle of the lift.
@@ -803,14 +807,14 @@ function retarget(file, id, base, avatar) {
         // Holding the source hand orientation while moving the fingertips onto Linh's lips bends the
         // wrist up to 75 degrees. Turn the hand toward the forearm until the bend is at most 45 degrees,
         // keeping the fingertips on the lips.
-        for (let step = 0; step < 10; step += 1) {
+        for (let step = 0; step < (style?.wristLimit ? 40 : 10); step += 1) {
           if (twoPass && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
           solveArm(mapping, wrist, hand, false);
           const bend = wristBend(t);
-          if (bend <= WRIST_BEND_LIMIT) break;
+          if (bend <= mouthWristLimit) break;
           const forearm = position(t.hand).sub(position(t.lower)).normalize();
           const axis = position(t.fingers[2][0]).sub(position(t.hand)).normalize();
-          const turn = new Quaternion().slerp(new Quaternion().setFromUnitVectors(axis, forearm), (bend - WRIST_BEND_LIMIT + 0.5) / bend);
+          const turn = new Quaternion().slerp(new Quaternion().setFromUnitVectors(axis, forearm), (bend - mouthWristLimit + 0.5) / bend);
           hand = turn.multiply(hand);
           placeHand(mapping, hand, false);
           const fingerOffset = foodFingertips(t).sub(position(t.hand));
@@ -818,7 +822,8 @@ function retarget(file, id, base, avatar) {
         }
       }
       if (avatar === 'linh' && reach === 0) {
-        const limit = WRIST_BEND_GENERAL + (REST_WRIST - WRIST_BEND_GENERAL) * mapping.restWeight;
+        const general = style?.wristLimit ?? WRIST_BEND_GENERAL;
+        const limit = general + (Math.min(REST_WRIST, general) - general) * mapping.restWeight;
         hand = limitWrist(mapping, wrist, hand, thumbUp, null, limit);
       }
       if (twoPass && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
