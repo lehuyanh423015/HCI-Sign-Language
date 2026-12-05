@@ -33,6 +33,8 @@ Lần chỉnh 11 (2026-12-04), S006, cổ tay và cánh tay: xem cận bốn hư
 
 Lần chỉnh 12 (2026-12-05), S006, theo yêu cầu chủ task: cổ tay không gập quá 5°. Cả hai cổ tay giữ trong 5° so với đường cẳng tay ở mọi frame, kể cả lúc chạm môi và cằm; đầu ngón vẫn đúng ở môi và cằm, cánh tay tự đổi hướng để bù.
 
+Lần chỉnh 13 (2026-12-05), S005, thử nghiệm theo yêu cầu chủ task: biểu cảm khuôn mặt và dáng người bám video gốc W03373B. Trước đó Linh chỉ có khóa cho xương tay, đầu và mặt đứng yên. Đo trên điểm mốc MediaPipe của video: người ký quay đầu sang phải lúc tay phải đưa vào, rồi nghiêng đầu về vai trái khoảng 15° và cúi tới 29°, mắt nhắm chặt và cười mím môi từ khoảng 1,6 đến 2,5 giây, mở mắt dần tới 2,8 giây và vẫn cười khi hạ tay; vai nhô lên và khuỳnh ra trước, đường vai lệch xuống bên trái khoảng 2°. Sau khi sửa: Linh có đủ các pha đầu, mắt, miệng và vai đó theo đúng nhịp video; góc cúi giảm còn 75% vì tóc mái dày của Linh che mất mắt nhắm và nụ cười khi cúi đủ 29°.
+
 Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm tay trái 6,5 cm, ở ngực trên (bản trước của Nhật: tay trái chìa 10 đến 14,7 cm, cao tới 1,27 m, cằm ở 1,32 m). Đầu ngón S006 nằm cao hơn đường miệng 0,7 đến 1 cm (bản trước 3,7 cm, ở mũi). Ngón cái S005 gập vắt qua nắm tay.
 
 ## Initial repository status
@@ -122,11 +124,19 @@ Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm
    - `LINH_STYLES.S006.wristLimit` 5°: dùng cho vòng chỉnh cổ tay lúc chạm môi và cằm, cho các frame còn lại và cho tư thế nghỉ (thay cho 25° và 8°). Vòng xoay bàn tay về phía đường cẳng tay chạy tối đa 40 lần lúc chạm miệng và 30 lần ở các frame khác để hội tụ; S004 và S005 giữ số lần cũ.
    - Ảnh `S006-linh.png`, `S006-ban-tay-chum.png`, `S006-khuyu-tay.png` và video S006 làm lại.
 
+15. **Lần chỉnh 13**, S005 trên Linh; S001, S004, S006 và Khang trùng từng byte với trước:
+   - Bảng `S005_FACE_POSTURE`: đo từ `S005.raw.json` (điểm mốc MediaPipe của W03373B), làm mượt 7 frame, lấy mỗi 0,1 giây của clip, giờ video bằng giờ clip cộng 0,7 giây. Mỗi dòng gồm góc cúi, nghiêng về vai trái và quay sang trái của đầu, tính từ hệ trục lưới mặt 3D so với tư thế trước 1,0 giây; mức nhắm mắt từ `eyeBlink` và `eyeSquint`; mức cười từ `mouthSmile`; độ nhô vai và độ khép đường vai theo phần trăm bề ngang vai; độ lệch đường vai. Bảng ghi thẳng trong công cụ nên dựng lại không cần tệp ngoài repo. Đọc giữa các mốc bằng đường cong Catmull-Rom.
+   - `LINH_STYLES.S005.posture`: mỗi frame, sau khi đã giải và ghi khóa hai tay trên thân đứng thẳng, ghi thêm khóa cho `J_Bip_C_Spine` (thân nghiêng về trái), `J_Bip_C_Chest` và `J_Bip_C_UpperChest` (gánh 20% góc cúi), `J_Bip_C_Neck` và `J_Bip_C_Head` (phần còn lại của góc cúi, góc nghiêng và góc quay chia 45/55 và 40/60), `J_Bip_L_Shoulder` và `J_Bip_R_Shoulder` (khớp vai nhô lên 0,5 lần và ra trước 0,8 lần số đo, tính theo bề ngang vai Linh). Khóa tay nằm trong hệ của xương cha nên cả hai tay đi theo thân như một khối, nắm tay vẫn nằm đúng chỗ trên ngực. Khi xoay xương vai, bắp tay được xoay bù để cánh tay chỉ tịnh tiến theo khớp vai; nếu không, hai nắm tay bắt chéo quay quanh khớp ức đòn và lệch vài cm, tay áo chạm nhau.
+   - Kênh morph `weights` cho nút `Face`: `Fcl_EYE_Joy` theo mức nhắm mắt, mắt nhắm cong như cười và ở mức 0,5 thành mắt híp; `Fcl_MTH_Fun` theo mức cười, cười mím môi. Nụ cười mờ dần từ 2,2 đến 2,75 giây để khớp vòng lặp. Morph lông mày bị tóc mái che gần hết nên không dùng.
+   - `bowScale` 0,75: thử 1,0 / 0,75 / 0,6; ở 1,0 tóc mái che mắt và miệng, ở 0,6 dáng cúi quá nhẹ. Đặt `S005_BOW_SCALE=1` để bám đủ góc video.
+   - Khép vòng lặp và ghi tệp nhận kênh `weights`: mỗi frame 57 số, accessor `SCALAR` không có `min`, `max`.
+   - Ảnh mới `S005-linh-mat-dang.png`, video mới `videos/S005-linh-mat.mp4` có khung cận mặt; video `S005-linh.mp4` làm lại với kênh mặt.
+
 ## Created and modified files
 
 - Sửa: `tools/retarget-sign-drafts.mjs`, `assets/exports/signs/staging/linh-drafts.glb`
 - Sửa S005: `blender/working/signs/S005/S005.blend`, `sign.json`, `evidence/{retarget,blender-validation,glb-export}.json`, `previews/*`, `assets/exports/signs/S005.glb`, `docs/reports/artifacts/TASK-0011/S005-{glb-validation,threejs-node-playback}.json`
-- Mới: báo cáo này, `docs/reports/artifacts/TASK-0031/{S004-linh,S005-linh,S006-linh,S004-linh-vai-ngon-cai,ban-tay-linh,S006-ban-tay-chum,S006-khuyu-tay}.png`, `linh-measurements.json`, `linh-review-2.json`, `linh-review-3.json`, `loop-check.json`, `videos/S00x-linh.mp4`
+- Mới: báo cáo này, `docs/reports/artifacts/TASK-0031/{S004-linh,S005-linh,S006-linh,S004-linh-vai-ngon-cai,ban-tay-linh,S006-ban-tay-chum,S006-khuyu-tay,S005-linh-mat-dang}.png`, `linh-measurements.json`, `linh-review-2.json`, `linh-review-3.json`, `loop-check.json`, `videos/S00x-linh.mp4`, `videos/S005-linh-mat.mp4`
 - Không đổi: `assets/exports/signs/staging/khang-drafts.glb`, các tệp S001, giao diện web
 - Gộp từ TASK-0011: toàn bộ thay đổi của nhánh `feat/task-0011-mien-signs-s004-s006` tới `067252e`
 
@@ -166,6 +176,15 @@ cmp <thư mục tạm>/khang-drafts.glb <khang-drafts.glb trước khi đổi sc
 BLENDER_EXE=<blender 5.2.4> python ~/.claude/skills/blender-core/scripts/run_in_blender.py ~/.claude/skills/blender-core/scripts/env_report.py
 %B% -b --python <glb_to_blend.py> -- <glb> <blend>              # nhập GLB ở 30 fps rồi lưu .blend
 python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~/.claude/skills/blender-animation/scripts/loop_check.py -- --object Armature --action S00x_MAIN
+
+# Lần chỉnh 13, script ngoài repo
+python <đọc S005.raw.json: hệ trục lưới mặt, eyeBlink, eyeSquint, mouthSmile, điểm vai; làm mượt 7 frame>
+%B% -b --python <morph_test.py> -- assets/exports/signs/staging/S001-vroid.glb <thư mục> <tên=morph:mức ...>
+S005_BOW_SCALE=<1 | 0.75 | 0.6> node tools/retarget-sign-drafts.mjs assets/exports/signs <thư mục tạm>
+%B% -b --python <render_face2.py> -- <glb> S005_MAIN <thư mục> 0 ... 84    # thẳng, nghiêng, cận mặt; gắn cả slot KEY của action
+%B% -b --python <chin_gap.py> -- <glb> S005_MAIN 18 72                    # khoảng cách nhỏ nhất từ lưới mặt và tóc tới tay
+node <play_linh.mjs> <repo> apps/web/public/models/technical/linh-drafts.glb # GLTFLoader và AnimationMixer phát kênh morph
+%B% -b --python <linh_video.py> -- <glb> S005_MAIN J_Bip_C_Head docs/reports/artifacts/TASK-0031/videos/S005-linh-mat.mp4
 ```
 
 ## Test matrix
@@ -197,6 +216,12 @@ python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~
 | Lần chỉnh 5, S004: bắp tay lọt vào thân tối đa 65 đỉnh (lần 4: 63), cẳng tay 18 (17) | đo ngoài repo | Không đổi đáng kể |
 | Lần chỉnh 6, S004: ngón cái không ưỡn ra sau ở mọi frame đang giơ (góc ngả tăng dần qua từng đốt) | log của công cụ, `S004-linh-vai-ngon-cai.png` | PASS |
 | Lần chỉnh 6, S004: khuỷu phải gập dần từ frame 10, không còn bước nhảy 7° → 95° | log của công cụ | PASS |
+| Lần chỉnh 13, S005: so khung với W03373B ở 1,2 đến 3,2 giây: quay đầu sang phải lúc 1,4 đến 1,5 giây, nghiêng về vai trái và cúi từ 1,6 giây, mắt nhắm và cười trong pha ôm, mắt híp lúc 2,6 giây, mở mắt và cười khi hạ tay | `S005-linh-mat-dang.png`, ảnh so sánh và video ghép ngoài repo (video gốc chưa rõ quyền sử dụng) | PASS |
+| Lần chỉnh 13, S005: three.js `GLTFLoader` tạo kênh morph cho cả 4 phần lưới mặt; khi phát, `Fcl_EYE_Joy` 1,00 ở frame 30, `Fcl_MTH_Fun` 0,99 ở frame 39, đầu cúi tối đa khoảng 21° | `play_linh.mjs` ngoài repo | PASS |
+| Lần chỉnh 13, S005: tay áo hai tay không lọt vào nhau ở frame 18 đến 72; tóc và mặt cách tay ít nhất 5,6 cm khi cúi | `linh_penetration.py`, `chin_gap.py` | PASS |
+| Lần chỉnh 13, S005: cẳng tay phải ép ngực khi bắt chéo, trung bình frame 27 đến 60 từ 51 xuống 22 đỉnh, tối đa từ 68 xuống 25 đỉnh; bắp tay và các pha chuyển gần như không đổi, sâu nhất 5,4 cm ở frame 15 (trước 5,5 cm) | `linh_pen2.py` | PASS |
+| Lần chỉnh 13, S005: lặp liền, không bước nhảy, không đổi tốc độ; đầu quay tối đa 2,5° giữa hai frame, cổ 1,7°, thân và vai dưới 1,2°; morph đổi tối đa 0,14 mỗi frame | `loop_check.py`, đo trên kênh GLB | PASS |
+| Lần chỉnh 13: Khronos 0 lỗi, 8 cảnh báo; S001, S004, S006 trên Linh và cả tệp Khang trùng từng byte với trước; đồng bộ web | `gltf-validator`, so sánh kênh, `cmp`, `sync:technical-assets:check` | PASS |
 | Lần chỉnh 12, S006: cổ tay gập tối đa phải 5,0°, trái 4,5° (đo lại trong Blender) | `linh_diag.py` | PASS |
 | Lần chỉnh 12, S006: đầu ngón cách điểm đích 0 đến 0,9 cm ở frame 24 đến 34 (môi rồi cằm); khuỷu gập tối đa 132°; lặp liền; cẳng tay quay tối đa giữa hai frame 25,6° | log của công cụ, `loop_check.py`, `linh_smooth.py` | PASS |
 | Lần chỉnh 12, S006: xem cổ tay bốn hướng ở frame 0, 14, 20, 26, 31, 38: cổ tay thẳng theo cẳng tay, không gãy, không thắt | render ngoài repo | PASS |
@@ -231,6 +256,7 @@ python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~
 
 | Tệp | SHA-256 |
 |---|---|
+| `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 13 | `C149CDD7BF2CBCDABD38F236A0B03060172E377538725328FF6CBF1E539088D7` |
 | `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 12 | `C5C1CF3AA4A5D593DDC66A8EE270CE3BAC33885F4825FDD545B5682799948A21` |
 | `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 2 | `992380A64187A376DDF3A9386AB629B44FA84309AFE1CF012F03A6079499B30E` |
 | `assets/exports/signs/S005.glb`, 0.3.1-draft | `65F84F2B40EDF3C54961DCD81469817ED61572FF130B95FC882487FE52F9CFE7` |
@@ -252,7 +278,7 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 3. Bảng ngực và mốc miệng của Linh là số đo cố định trên lưới lúc nghỉ; đổi nhân vật hoặc trang phục thì cần đo lại.
 4. Đầu clip của S004 trên Linh bắt đầu bằng tư thế nghỉ chữ A của Master chuyển sang, hai tay hơi dang; có từ script của Nhật.
 5. Khang vẫn dùng bản ký hiệu cũ trong `khang-drafts.glb`; chưa chạy lại vì chưa kiểm tra.
-6. Biểu cảm khuôn mặt chưa có, xem TASK-0011 mục 13.
+6. Biểu cảm khuôn mặt: từ lần chỉnh 13 chỉ S005 trên Linh có; S004, S006 và Khang chưa có, xem TASK-0011 mục 13.
 7. Lần chỉnh 3: để tránh áo rộng, tay buông của Linh dang ra khoảng 25 đến 30° như tư thế chữ A; ở đầu và cuối S005 khuỷu hơi cong ra ngoài, nhìn giống chống tay lên hông. Dáng này có từ tư thế nghỉ của Master. S004 đã sửa ở lần chỉnh 4.
 8. S004 sau lần chỉnh 4: khi tay chuyển từ buông lên ngực (frame 12 đến 17) và hạ xuống (frame 58 đến 65), bắp tay còn lấn vào cạnh áo 3 đến 6 cm, tối đa 63 đỉnh; ở tư thế nghỉ, tay áo tựa vào thân áo với 37 đến 47 đỉnh sâu 2 đến 3 cm. Bàn tay trái là nền cho nắm tay phải nên không đẩy xa được mà không lệch chỗ chạm.
 9. Lần chỉnh 3: lúc hạ tay S006 (frame 35 đến 38) cẳng tay phải quay tới 35° giữa hai frame, do bàn tay nguồn rơi rất nhanh; S004 có chỗ 34°. Ở chạm miệng S006, khuỷu nâng gần ngang vai vì Linh có cổ ngắn.
@@ -269,6 +295,7 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 21. S006 sau lần chỉnh 11: khi chạm miệng khuỷu vẫn gập 131 đến 133° và khuỷu chỉ thấp hơn vai khoảng 17 cm vì cổ Linh ngắn; ở mức này mặt trước khuỷu áo còn một nếp nhỏ, không còn mỏm nhọn rõ. Sau pha cằm clip hạ tay về nghỉ, trong khi video gốc đưa tay lại lên miệng cho phần "uống".
 22. S006 sau lần chỉnh 12: cẳng tay phải lấn vạt áo trước hông khi nâng tay (frame 11 đến 12, tối đa 45 đỉnh, sâu 2,4 cm) và khi hạ tay (frame 41 đến 43, tối đa 79 đỉnh, sâu 4,9 cm); bắp tay phải tựa cạnh ngực sâu khoảng 4 cm khi tay ở môi và cằm.
 23. Giới hạn cổ tay 5° chỉ áp dụng cho S006; S004 và S005 vẫn giới hạn 25°.
+24. S005 sau lần chỉnh 13: góc cúi chỉ còn 75% video, khoảng 22° thay cho 29°, để tóc mái không che mặt. Mắt dùng `Fcl_EYE_Joy` của VRoid nên là mắt nhắm cong kiểu anime, không có nếp nheo và lông mày chau như người ký. Người ký còn lắc thân sang trái khoảng 3 cm; Linh chỉ nghiêng thân 2 đến 2,5° quanh xương sống nên dịch khoảng 1,5 cm. Độ nhô vai trong số đo MediaPipe tăng cả lúc nâng và hạ tay, phần lớn do điểm vai bị cánh tay kéo theo, nên chỉ lấy một nửa. Số đo lấy từ video "thương yêu" như bản Master, chưa được người thành thạo xác nhận.
 12. `linh-drafts.glb` nặng 27 MB, phần lớn là texture của nhân vật. Hướng dẫn xuất web của bộ skill đặt ngân sách 2 đến 5 MB cho một model chính và đề xuất nén meshopt, texture WebP hoặc KTX2. Việc này thuộc tệp nhân vật của Nhật nên chưa làm.
 
 ## Git branch and commit information
@@ -293,6 +320,7 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 - [ ] Lần chỉnh 10: xác nhận dáng chụm của bàn tay phải S006 (`S006-ban-tay-chum.png`, video).
 - [ ] Lần chỉnh 11: xác nhận khuỷu, vai và pha cằm của S006 (`S006-khuyu-tay.png`, video).
 - [ ] Lần chỉnh 12: xác nhận cổ tay S006 thẳng (≤ 5°) mà dáng chạm môi và cằm vẫn tự nhiên.
+- [ ] Lần chỉnh 13: xem `videos/S005-linh-mat.mp4` và `S005-linh-mat-dang.png`, xác nhận đầu nghiêng và cúi, mắt nhắm, nụ cười của S005; quyết định giữ góc cúi 75% hay để đủ như video.
 - [ ] Mở trang xem trước của Nhật, chọn Linh, phát S004, S005, S006 ở 1× và 0,5×.
 - [ ] Quyết định có làm lại Khang không.
 

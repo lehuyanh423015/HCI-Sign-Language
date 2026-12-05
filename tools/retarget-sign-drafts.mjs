@@ -108,7 +108,14 @@ const LINH_STYLES = {
     elbow: { sides: [0, 1], up: 90, in: [0.40, 0.75], out: [2.05, 2.45] },
     fistDrop: Number(process.env.S005_FIST_DROP ?? 0),
     crossElbow: (process.env.S005_CROSS_ELBOW ?? '0.17,0.24,0.08').split(',').map(Number), outerAhead: Number(process.env.S005_OUTER_AHEAD ?? 0.05),
-    chestGap: Number(process.env.S005_CHEST_GAP ?? 0.045), fist: true },
+    chestGap: Number(process.env.S005_CHEST_GAP ?? 0.045), fist: true,
+    // Head, torso, shoulders and face follow the signer (S005_FACE_POSTURE below). headScale scales the three head
+    // angles and bowScale the bow alone: with the full 29 degrees Linh's thick fringe hid her closed eyes and
+    // her smile, at 0.75 (about 22 degrees) both stay in view. hunch is the share of the bow taken by the chest;
+    // shoulder [raise, forward] turns the measured shoulder raise and narrowing (fractions of her shoulder
+    // width) into moving the shoulder joints up and forward.
+    posture: { headScale: Number(process.env.S005_HEAD_SCALE ?? 1), bowScale: Number(process.env.S005_BOW_SCALE ?? 0.75), hunch: Number(process.env.S005_HUNCH ?? 0.2),
+      shoulder: (process.env.S005_SHOULDER ?? '0.5,0.8').split(',').map(Number) } },
   // S006: the left arm rests the whole clip; while signing the right elbow aims at liftElbow [out from the
   // shoulder, below it, in front with the hand low, in front with the hand at the mouth] (metres), low beside
   // the body as in the reference video W00042: behind the body line while the forearm points forward at
@@ -129,6 +136,36 @@ const LINH_STYLES = {
 };
 
 // Share of the turn toward the raised direction for the thumb metacarpal in S004 on Linh.
+// S005 "yêu" in W03373B: the signer bows and tilts her head, closes her eyes and smiles while hugging, from
+// her MediaPipe landmarks (face mesh, pose, face blendshapes), smoothed over 7 frames and sampled every 0.1 s
+// of the clip (video time = clip time + 0.7 s). Columns: head bow, head tilt toward her left shoulder, head
+// turn toward her left (degrees, against her pose before 1.0 s of the video); eyes closed (eyeBlink and
+// eyeSquint) and smile (mouthSmile), 0 to 1; shoulders raised and shoulder line narrowed (% of the shoulder
+// width); shoulder line tilted down to her left (degrees).
+const S005_FACE_POSTURE = [
+  [0.6, -0.2, 0.4, 0, 0, 0, -0.3, 0], [0.2, -0.3, 0.3, 0.01, 0, 0.2, -0.5, 0], [-0.1, -0.3, 0.1, 0.01, 0, 0.3, -0.6, 0],
+  [-0.2, -0.1, -0.1, 0.03, 0, 0.4, -0.6, 0], [-0.8, 0.8, -1.0, 0.05, 0, 0.7, -0.5, 0.3], [-1.8, 2.4, -3.3, 0.12, 0, 1.7, 0, 0.9],
+  [-2.0, 5.1, -6.8, 0.27, 0, 3.0, 0.6, 2.1], [-0.7, 9.2, -10.4, 0.48, 0, 4.7, 1.0, 4.1], [1.9, 14.3, -11.1, 0.71, 0.07, 6.7, 1.4, 6.6],
+  [5.6, 18.5, -5.6, 0.90, 0.41, 7.9, 1.6, 8.2], [10.1, 19.0, 5.4, 1.00, 0.79, 8.3, 1.7, 8.7], [15.7, 14.4, 14.3, 0.99, 0.94, 7.7, 1.2, 8.7],
+  [22.4, 11.4, 14.5, 0.96, 0.99, 5.9, 1.2, 8.6], [27.5, 13.5, 10.3, 0.92, 0.99, 4.0, 1.9, 8.3], [29.1, 15.2, 9.9, 0.82, 0.95, 2.9, 2.5, 8.1],
+  [28.6, 14.5, 10.9, 0.71, 0.90, 2.6, 2.2, 8.1], [27.7, 14.5, 10.4, 0.60, 0.86, 2.3, 2.1, 8.3], [26.5, 14.9, 9.3, 0.51, 0.86, 2.2, 2.1, 8.5],
+  [23.7, 14.4, 8.1, 0.44, 0.88, 2.7, 2.1, 8.4], [18.9, 13.2, 7.1, 0.35, 0.87, 4.1, 2.2, 8.4], [13.3, 11.4, 6.4, 0.21, 0.81, 5.7, 2.0, 8.6],
+  [9.0, 9.2, 6.0, 0.11, 0.70, 6.7, 1.6, 8.8], [5.8, 6.9, 5.9, 0.06, 0.58, 7.2, 1.1, 9.1], [3.5, 4.8, 5.9, 0.03, 0.50, 7.2, 0.7, 8.2],
+  [2.2, 2.8, 5.3, 0, 0.51, 6.2, 0.8, 6.1], [1.4, 1.1, 4.2, 0, 0.47, 4.2, 1.0, 4.0], [1.0, -0.2, 3.0, 0, 0.39, 2.5, 0.7, 2.6],
+  [0.8, -1.1, 2.1, 0, 0.40, 1.6, -0.1, 1.7], [1.0, -1.3, 1.5, 0, 0.38, 1.1, -0.5, 1.3],
+];
+
+// Catmull-Rom through rows sampled every `step` seconds.
+function sampleRows(rows, step, time) {
+  const x = Math.min(Math.max(time / step, 0), rows.length - 1);
+  const i = Math.min(Math.floor(x), rows.length - 2), u = x - i;
+  const row = (k) => rows[Math.min(Math.max(k, 0), rows.length - 1)];
+  return row(i).map((_, c) => {
+    const [a, b, d, e] = [row(i - 1)[c], row(i)[c], row(i + 1)[c], row(i + 2)[c]];
+    return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u * u * u);
+  });
+}
+
 const THUMB_UP_SHARE = Number(process.env.THUMB_UP_SHARE ?? 0.5);
 // How far the raised thumb's phalanges follow the metacarpal instead of the raised direction (0 to 1).
 const THUMB_PHALANX_FOLLOW = Number(process.env.THUMB_PHALANX_FOLLOW ?? 0.5);
@@ -302,6 +339,64 @@ function retarget(file, id, base, avatar) {
   function rotate(bone, absolute, record = true) {
     bone.quaternion.copy(orientation(bone.parent).invert().multiply(absolute)).normalize();
     if (record) key(bone, 'rotation');
+  }
+  // Posture and face layer (style.posture): keyed after the arms of each frame, with every bone taken from
+  // its rest pose. The arms are solved on the resting torso and keyed in their parents' frames, so they move
+  // with the leaning torso and the rolled shoulders as one piece and the fists stay where they lie on the chest.
+  const posture = style?.posture && (() => {
+    const at = (name) => {
+      const bone = to.get(name);
+      return { bone, local: bone.quaternion.clone(), world: orientation(bone), parent: orientation(bone.parent) };
+    };
+    const face = base.json.nodes.findIndex((node) => node.mesh !== undefined
+      && base.json.meshes[node.mesh].extras?.targetNames?.includes('Fcl_EYE_Joy'));
+    const names = base.json.meshes[base.json.nodes[face].mesh].extras.targetNames;
+    return { ...style.posture, face, names, eye: names.indexOf('Fcl_EYE_Joy'), smile: names.indexOf('Fcl_MTH_Fun'),
+      spine: at('J_Bip_C_Spine'), chest: at('J_Bip_C_Chest'), upperChest: at('J_Bip_C_UpperChest'),
+      neck: at('J_Bip_C_Neck'), head: at('J_Bip_C_Head'),
+      shoulders: mappings.map(({ t, shoulderReach }) => ({ ...at(t.upper.parent.name), reach: shoulderReach, upper: t.upper })) };
+  })();
+  function recordPosture(time) {
+    const [bow, tilt, turn, eye, smile, raised, torsoTilt, narrowed] = sampleRows(S005_FACE_POSTURE, 0.1, time);
+    const p = posture, deg = Math.PI / 180;
+    // Linh faces -Z with her left at -X: a bow turns about +X by minus the angle, a tilt toward her left about
+    // +Z, a turn toward her left about +Y.
+    const delta = (down, left, turnLeft) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), turnLeft * deg)
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -down * deg))
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), left * deg));
+    const set = (item, change) => {
+      item.bone.quaternion.copy(item.parent.clone().invert().multiply(change).multiply(item.world));
+      key(item.bone, 'rotation');
+    };
+    const headBow = bow * p.headScale * p.bowScale, headTilt = (tilt - torsoTilt) * p.headScale, headTurn = turn * p.headScale;
+    set(p.spine, delta(0, torsoTilt, 0));
+    set(p.chest, delta(headBow * p.hunch / 2, 0, 0));
+    set(p.upperChest, delta(headBow * p.hunch / 2, 0, 0));
+    set(p.neck, delta(headBow * (1 - p.hunch) * 0.45, headTilt * 0.4, headTurn * 0.4));
+    set(p.head, delta(headBow * (1 - p.hunch) * 0.55, headTilt * 0.6, headTurn * 0.6));
+    for (const item of p.shoulders) {
+      const moved = item.reach.clone().add(new Vector3(0, raised / 100 * targetWidth * p.shoulder[0], 0))
+        .addScaledVector(forward, narrowed / 100 * targetWidth * p.shoulder[1]);
+      const change = new Quaternion().setFromUnitVectors(item.reach.clone().normalize(), moved.normalize());
+      set(item, change);
+      // The arm keeps its solved orientation and only moves with the shoulder joint: turning it about the
+      // shoulder with the bone would swing the crossed fists by several centimetres.
+      const values = tracks.get(to.nodes.indexOf(item.upper) + ':rotation');
+      const last = values.length - 4;
+      const kept = item.world.clone().invert().multiply(change.clone().invert()).multiply(item.world)
+        .multiply(new Quaternion().fromArray(values, last));
+      if (last >= 4 && kept.dot(new Quaternion().fromArray(values, last - 4)) < 0) kept.set(-kept.x, -kept.y, -kept.z, -kept.w);
+      kept.toArray(values, last);
+    }
+    for (const item of [p.spine, p.chest, p.upperChest, p.neck, p.head, ...p.shoulders]) item.bone.quaternion.copy(item.local);
+    const weights = new Array(p.names.length).fill(0);
+    weights[p.eye] = Math.min(1, Math.max(0, eye));
+    weights[p.smile] = Math.min(1, Math.max(0, smile));
+    // The clip loops: the smile, still 0.4 at the end of the source window, fades out before the seam.
+    weights[p.smile] *= 1 - easeBetween(time, 2.2, 2.75);
+    const name = p.face + ':weights';
+    if (!tracks.has(name)) tracks.set(name, []);
+    tracks.get(name).push(...weights);
   }
   // Flexion of each finger joint (proximal, middle, distal) in degrees: a relaxed hand and a fist.
   const RELAXED_CURL = [12, 22, 12];
@@ -883,6 +978,7 @@ function retarget(file, id, base, avatar) {
       if (contactWeight === 1) contactError = Math.max(contactError, position(mapping.t.hand).distanceTo(contactGoal));
       report.maxWristBend = Math.max(report.maxWristBend, wristBend(mapping.t));
     }
+    if (posture) recordPosture(time);
     closest = Math.min(closest, position(target[0].hand).distanceTo(position(target[1].hand)));
   }
   }
@@ -897,7 +993,7 @@ function retarget(file, id, base, avatar) {
     const LOOP_CLOSE = 8;
     const last = times.length - 1;
     for (const [name, values] of tracks) {
-      const size = name.endsWith(':rotation') ? 4 : 3;
+      const size = name.endsWith(':rotation') ? 4 : name.endsWith(':weights') ? values.length / times.length : 3;
       for (let i = Math.max(1, last - LOOP_CLOSE + 1); i <= last; i += 1) {
         const weight = easeBetween(i, last - LOOP_CLOSE, last);
         if (size === 4) {
@@ -906,7 +1002,7 @@ function retarget(file, id, base, avatar) {
           if (value.dot(previous) < 0) value.set(-value.x, -value.y, -value.z, -value.w);
           value.toArray(values, i * 4);
         } else {
-          for (let k = 0; k < 3; k += 1) values[i * 3 + k] += (values[k] - values[i * 3 + k]) * weight;
+          for (let k = 0; k < size; k += 1) values[i * size + k] += (values[k] - values[i * size + k]) * weight;
         }
       }
     }
@@ -918,21 +1014,23 @@ function write(base, clips, output) {
   const { json, bin } = base;
   const chunks = [bin];
   let offset = bin.length;
-  function append(values, type, count) {
+  function append(values, type, count, bounds = type === 'SCALAR') {
     const data = Buffer.alloc(values.length * 4);
     values.forEach((v, i) => data.writeFloatLE(v, i * 4));
     const bufferView = json.bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: data.length }) - 1;
     chunks.push(data);
     offset += data.length;
     return json.accessors.push({ bufferView, type, count, componentType: 5126,
-      ...(type === 'SCALAR' ? { min: [values[0]], max: [values.at(-1)] } : {}) }) - 1;
+      ...(bounds ? { min: [values[0]], max: [values.at(-1)] } : {}) }) - 1;
   }
   for (const { name, times, tracks } of clips) {
     const input = append(times, 'SCALAR', times.length);
     const animation = { name, samplers: [], channels: [] };
     for (const [target, values] of tracks) {
       const [node, channel] = target.split(':');
-      const output = append(values, channel === 'rotation' ? 'VEC4' : 'VEC3', times.length);
+      // Morph weights: one scalar per target and frame.
+      const output = channel === 'weights' ? append(values, 'SCALAR', values.length, false)
+        : append(values, channel === 'rotation' ? 'VEC4' : 'VEC3', times.length);
       const sampler = animation.samplers.push({ input, output, interpolation: 'LINEAR' }) - 1;
       animation.channels.push({ sampler, target: { node: Number(node), path: channel } });
     }
