@@ -2,8 +2,8 @@
   "schema_version": 1,
   "identity": {
     "sign_id": "S005",
-    "display_name": "yêu",
-    "gloss": "YÊU",
+    "display_name": "thương yêu",
+    "gloss": "THƯƠNG YÊU",
     "language_variant": "Biến thể miền Bắc theo nhãn B của bộ dữ liệu; chưa được người thành thạo xác nhận",
     "status": "REFERENCE_PENDING"
   },
@@ -15,7 +15,7 @@
     "reference_media": [
       "W03373B.mp4 (QIPEDC, nhãn \"thương yêu\"; không lưu trong repo)"
     ],
-    "reference_notes": "Bộ dữ liệu không có video riêng cho \"yêu\". Tạm dùng video \"thương yêu\", đoạn 1,00 đến 3,10 giây. Quan sát: hai tay nắm, đưa từ hai bên lên, bắt chéo ôm ngực, tay trái nằm ngoài; nắm tay áp ngực trên gần vai đối diện, cẳng tay áp ngực, khuỷu khép sát sườn; vai khuỳnh ra trước; giữ từ khoảng 1,6 đến 2,8 giây rồi hạ thành hai tay bắt chéo trước bụng. Đầu cúi và nghiêng, mắt nhắm từ khoảng 1,5 đến 2,6 giây, miệng mỉm cười. Tệp tải từ địa chỉ QIPEDC trên trùng từng byte với bản sao Hugging Face Lakeserl/SignConnect dùng ban đầu. Các ứng viên khác: W04058B \"yêu mến (yêu quí)\", W03451 \"tình yêu\". Cần người thành thạo chọn biến thể đúng cho \"yêu\". Chưa xác nhận quyền sử dụng.",
+    "reference_notes": "Ký hiệu \"thương yêu\" theo video QIPEDC W03373B cùng nhãn, đoạn 1,00 đến 3,10 giây. Trước 2026-12-07 ký hiệu mang tên tạm \"yêu\"; theo phiếu nhận xét của Thảo ngày 2026-12-05, \"yêu\" là ký hiệu khác nên S005 đổi tên theo nhãn của video. Quan sát: hai tay nắm, đưa từ hai bên lên, bắt chéo ôm ngực, tay trái nằm ngoài; nắm tay áp ngực trên gần vai đối diện, cẳng tay áp ngực, khuỷu khép sát sườn; vai khuỳnh ra trước; giữ từ khoảng 1,6 đến 2,8 giây rồi hạ thành hai tay bắt chéo trước bụng. Đầu cúi và nghiêng, mắt nhắm từ khoảng 1,5 đến 2,6 giây, miệng mỉm cười. Tệp tải từ địa chỉ QIPEDC trên trùng từng byte với bản sao Hugging Face Lakeserl/SignConnect dùng ban đầu. Nhóm không làm thêm ký hiệu \"yêu\" riêng. Chưa xác nhận quyền sử dụng.",
     "source_verification_status": "NOT YET TESTED"
   },
   "production": {

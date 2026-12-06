@@ -132,7 +132,10 @@ const LINH_STYLES = {
     // folds to about 140 degrees and her sleeve collapses into a point at the elbow.
     shoulderDrop: (process.env.S006_SHOULDER_DROP ?? '0.05,0.03').split(',').map(Number),
     // Both wrists stay within 5 degrees of the forearm line, at the mouth too.
-    wristLimit: 5 },
+    wristLimit: 5,
+    // Played twice as slowly as the source (review of 2026-12-05: too fast to follow): the viewer's 1x now
+    // shows the former 0.5x and its 0.5x the former 0.25x. Only the key times stretch, the poses stay.
+    timeScale: Number(process.env.S006_TIME_SCALE ?? 2) },
 };
 
 // Share of the turn toward the raised direction for the thumb metacarpal in S004 on Linh.
@@ -1007,7 +1010,25 @@ function retarget(file, id, base, avatar) {
       }
     }
   }
-  return { name: clip.name, times, tracks };
+  const scale = style?.timeScale ?? 1;
+  if (scale !== 1) console.log(`  Key times stretched ${scale}x: ${clip.duration.toFixed(2)} s → ${(clip.duration * scale).toFixed(2)} s`);
+  return { name: clip.name, times: scale === 1 ? times : times.map((time) => time * scale), tracks };
+}
+
+// Linh's materials are all KHR_materials_unlit, so a plain glTF viewer shows her skin as one flat bright
+// tone and the fingers of a hand merge (review of 2026-12-05). Her body skin (hands, arms, neck, legs) is
+// lit instead, warmed by SKIN_TINT, with SKIN_GLOW of its own colour added back as emission so it keeps
+// the toon brightness; the face, eyes, hair and clothes stay unlit as drawn (lit, the face turned grey).
+const SKIN_TINT = [1, 0.9, 0.82];
+const SKIN_GLOW = 0.35;
+function lightLinhSkin(json) {
+  for (const material of json.materials.filter(({ name }) => name.includes('Body_00_SKIN'))) {
+    delete material.extensions?.KHR_materials_unlit;
+    if (material.extensions && !Object.keys(material.extensions).length) delete material.extensions;
+    material.pbrMetallicRoughness.baseColorFactor = [...SKIN_TINT, 1];
+    material.emissiveTexture = { ...material.pbrMetallicRoughness.baseColorTexture };
+    material.emissiveFactor = SKIN_TINT.map((value) => value * SKIN_GLOW);
+  }
 }
 
 function write(base, clips, output) {
@@ -1049,6 +1070,7 @@ function write(base, clips, output) {
 mkdirSync(outputDir, { recursive: true });
 for (const [avatar, file] of [['linh', 'S001-vroid.glb'], ['khang', 'S001-snow.glb']]) {
   const base = load(path.join(assetDir, 'staging', file));
+  if (avatar === 'linh') lightLinhSkin(base.json);
   const clips = drafts.map((id) => retarget(load(path.join(assetDir, id + '.glb')), id, base, avatar));
   write(base, clips, path.join(outputDir, avatar + '-drafts.glb'));
 }

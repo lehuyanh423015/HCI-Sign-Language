@@ -10,7 +10,7 @@ const avatars = {
 const builds = {
   S001: { label: 'Xin chào', variant: 'Hà Nội' },
   S004: { label: 'Giúp đỡ', variant: 'Miền Bắc theo nhãn nguồn, chờ xác nhận' },
-  S005: { label: 'Yêu', variant: 'Miền Bắc theo nhãn nguồn, chờ xác nhận' },
+  S005: { label: 'Thương yêu', variant: 'Miền Bắc theo nhãn nguồn, chờ xác nhận' },
   S006: { label: 'Ăn', variant: 'Chưa xác định' },
 };
 
