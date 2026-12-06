@@ -1,9 +1,9 @@
 # TASK-0031 — Đưa S004–S006 bản mới sang nhân vật Linh
 
-- Ngày/Timezone: 2026-12-01, Asia/Ho_Chi_Minh; lần chỉnh 2 đến 7 ngày 2026-12-02, lần chỉnh 8 ngày 2026-12-03, lần chỉnh 9 đến 11 ngày 2026-12-04, lần chỉnh 12 ngày 2026-12-05
+- Ngày/Timezone: 2026-12-01, Asia/Ho_Chi_Minh; lần chỉnh 2 đến 7 ngày 2026-12-02, lần chỉnh 8 ngày 2026-12-03, lần chỉnh 9 đến 11 ngày 2026-12-04, lần chỉnh 12 và 13 ngày 2026-12-05, lần chỉnh 14 và 15 ngày 2026-12-07
 - Branch/base commit: `feat/task-0031-mien-linh-signs` từ `origin/nhatdoankhanh/task-0023-home-linh` tại `b51ce63`, gộp thêm `feat/task-0011-mien-signs-s004-s006` tại `067252e`
 - Scope: dùng nhân vật Linh (VRoid AvatarSample_A) của Nhật cho ba ký hiệu của Lê Quang Miền: S004 "giúp đỡ" 0.4.1, S005 "thương yêu" 0.3.1, S006 "ăn" 0.3.0; bản gốc vẫn dựng trên Master Avatar v1.0.0 rồi chuyển sang Linh bằng `tools/retarget-sign-drafts.mjs`
-- Overall status: PARTIAL. Kỹ thuật PASS; duyệt kỹ thuật của 3D Lead, kiểm chứng ngôn ngữ và kiểm tra trong trình duyệt chưa thực hiện
+- Overall status: PARTIAL. Kỹ thuật PASS, đã xem trên trang web của nhóm ngày 2026-12-07; duyệt kỹ thuật của 3D Lead và kiểm chứng ngôn ngữ chưa thực hiện. Lần chỉnh 15 làm thêm nhân vật Khang
 
 ## Executive summary
 
@@ -40,6 +40,11 @@ Lần chỉnh 14 (2026-12-07), cả ba ký hiệu trên Linh, theo phiếu nhậ
 - S006 quá nhanh: clip trên Linh chậm lại 2 lần, 1,63 giây thành 3,27 giây; nút 1× của trình xem nay bằng 0,5× cũ, nút 0,5× bằng 0,25× cũ như Thảo đề nghị. Tư thế từng frame giữ nguyên. Nút 2× để xem lại tốc độ thật chưa có trong trình xem, cần Nhật thêm.
 - S005 đổi tên thành "thương yêu" theo nhãn video W03373B; mã S005 giữ nguyên. Nhóm không làm thêm ký hiệu "yêu".
 - Miệng S006 giữ khép theo video gốc: trong W00042 người ký khép môi suốt lúc tay chạm miệng.
+
+Lần chỉnh 15 (2026-12-07), Khang, theo cùng phiếu nhận xét. Trước đó `khang-drafts.glb` trên web là bản Nhật dựng ngày 2026-11-29 từ các bản Master cũ (S004 0.2, S005 0.2, S006 0.2) và script chỉ chuyển thẳng tay của Master sang Khang. Phiếu ghi: S005 ngón cái xuyên qua khi nắm, hai tay xuyên nhau khi bắt chéo, đầu chưa nghiêng, mặt không cảm xúc; S006 ngón tay chưa chụm, ngón cái xuyên qua, bàn tay đưa lên miệng chưa tự nhiên, miệng chưa mở, tốc độ nhanh; S004 không có đề xuất. Sau khi sửa:
+- S005: nắm tay riêng của Khang, ngón cái vắt qua mặt ngoài các ngón; nắm tay phải không còn lún 4 cm vào vai trái; hai cẳng tay cách nhau ít nhất 7 cm, tay trái vắt ngoài như video; cổ tay gập tối đa 24,5° (trước 72,5°). Đầu cúi, nghiêng về vai trái, quay theo nhịp video; mắt nhắm và miệng cười theo cùng bảng số đo đã dùng cho Linh.
+- S006: bốn ngón khép về ngón cái, đầu ngón cái gặp đầu ngón trỏ ở môi; cổ tay gập tối đa 24,4° (trước 53,4°); clip chậm gấp 2 như Linh. Miệng giữ khép như Linh.
+- S004: lấy chuyển động từ Master 0.4.1, cách chuyển giữ nguyên.
 
 Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm tay trái 6,5 cm, ở ngực trên (bản trước của Nhật: tay trái chìa 10 đến 14,7 cm, cao tới 1,27 m, cằm ở 1,32 m). Đầu ngón S006 nằm cao hơn đường miệng 0,7 đến 1 cm (bản trước 3,7 cm, ở mũi). Ngón cái S005 gập vắt qua nắm tay.
 
@@ -144,12 +149,23 @@ Sau lần chỉnh 1: nắm tay phải S005 cách mặt ngực Linh 2,5 cm, nắm
    - Đổi tên S005: `blender/working/signs/S005/sign.json` (`display_name`, `gloss`, `reference_notes`), nhãn trong `SignAnimationPreviewPage.tsx`.
    - Ảnh mới `linh-da-anh-sang.png`: trước và sau, ba ký hiệu, chụp bằng three.js trong Chrome; video `S006-linh.mp4` làm lại theo thời lượng mới.
 
+17. **Lần chỉnh 15**, Khang; Linh trùng từng byte với lần chỉnh 14, Khang S001 và S004 trùng từng kênh với script trước lần chỉnh:
+   - `KHANG_STYLES` cho S005 và S006; S004 không có kiểu riêng. `bodyProxy` giữ các phần đo riêng trên thân Linh (lấn thân, xoay khuỷu, nắm tay áp ngực theo bảng ngực Linh) chỉ cho Linh.
+   - Dáng tay của Linh dùng chung cho Khang: nắm tay S005 và bàn tay chụm S006 phủ lên ngón tay nguồn trong `shapeIn` đến `shapeOut`; ngón tay đi theo bàn tay đã chỉnh (`follow`); giới hạn gập cổ tay 25°; vòng lặp khép liền. Gốc ngón tay của Khang treo vào gốc rig chứ không vào cổ tay, nên `handshape` dùng khung cha lúc nghỉ tính theo cổ tay (`rootRel`).
+   - Xoắn cẳng tay: Khang có xương xoắn `DEF-Forearm_2`; cẳng tay nhận một nửa phần xoắn giữa cẳng tay và bàn tay, xương xoắn nhận nửa còn lại.
+   - `thumbArc`: ngón cái Khang dài hơn Linh, nhắm cả ba đốt vào một điểm thì đầu ngón cái đâm xuyên qua nắm tay và vượt quá đầu ngón khi chụm. Ba đốt nay cong đều theo một cung, phần lồi hướng ra ngoài bàn tay, để đầu ngón cái nằm đúng điểm đích: mặt ngoài đốt giữa ngón giữa cách 2 cm khi nắm, giữa đầu ngón trỏ và ngón giữa khi chụm.
+   - S006 `bunchGather` 0/25/0/25/45°: bàn tay Khang rộng, mức khép của Linh (10/0/10/20°) để ngón áp út và ngón út xếp tầng dưới ngón trỏ. Thử 18/18/35° và 25/25/45°.
+   - S005 `KHANG_CHEST`: mặt trước áo Khang lúc nghỉ, lấy đỉnh xa nhất về phía trước của lưới thân và áo quanh mỗi điểm lưới. Nắm tay hạ 3 cm (`fistDrop`) và tâm nắm tay cách mặt áo ít nhất 2 cm (`chestGap`). Thử áp cả hai nắm tay sát ngực như Linh (hạ 8 cm, khuỷu hướng xuống): tay trái bị đẩy ra trước 8,5 cm để hai cẳng tay không chạm, thành dáng thủ thế; thử `chestGap` 4,5 / 3 / 2 cm: tay trái ra trước 8,5 / 6,7 / 5,3 cm. Hướng khuỷu ra ngoài nay lấy theo phía của vai (`Math.sign(x)`), vì bên trái của Khang là +x.
+   - `recordHeadFace`: Khang không có morph mặt, cổ, đầu và mọi xương mặt treo thẳng vào gốc rig. Cổ và đầu xoay quanh khớp của chúng (45% và 55% góc cúi, 40% và 60% góc nghiêng và quay, góc cúi 75% như Linh) và mang theo mọi xương có trọng số ở vùng đầu, cùng hai lưới răng và hai lưới lợi không gắn xương. Mí trên xoay quanh tâm nhãn cầu 46° khi mắt nhắm hẳn, mí dưới lên 10° cộng 6° theo nụ cười, chia theo vị trí xương dọc mí; khóe miệng nâng 7 mm, ra ngoài 3 mm, lùi 3 mm, các xương môi cạnh khóe theo 50 đến 80%, má nâng 3 mm. Thân và vai không đổi vì cánh tay Khang không treo vào cột sống.
+   - `assets/exports/signs/staging/khang-drafts.glb` thay bản của Nhật; ảnh mới `S005-khang-truoc-sau.png`, `S006-khang-truoc-sau.png`, `khang-can-truoc-sau.png`.
+
 ## Created and modified files
 
 - Sửa: `tools/retarget-sign-drafts.mjs`, `assets/exports/signs/staging/linh-drafts.glb`; lần chỉnh 14 thêm `blender/working/signs/S005/sign.json`, `apps/web/src/features/technical/SignAnimationPreviewPage.tsx`, `docs/reports/artifacts/TASK-0031/linh-da-anh-sang.png`
 - Sửa S005: `blender/working/signs/S005/S005.blend`, `sign.json`, `evidence/{retarget,blender-validation,glb-export}.json`, `previews/*`, `assets/exports/signs/S005.glb`, `docs/reports/artifacts/TASK-0011/S005-{glb-validation,threejs-node-playback}.json`
 - Mới: báo cáo này, `docs/reports/artifacts/TASK-0031/{S004-linh,S005-linh,S006-linh,S004-linh-vai-ngon-cai,ban-tay-linh,S006-ban-tay-chum,S006-khuyu-tay,S005-linh-mat-dang}.png`, `linh-measurements.json`, `linh-review-2.json`, `linh-review-3.json`, `loop-check.json`, `videos/S00x-linh.mp4`, `videos/S005-linh-mat.mp4`
-- Không đổi: `assets/exports/signs/staging/khang-drafts.glb`, các tệp S001, giao diện web
+- Lần chỉnh 15 sửa `tools/retarget-sign-drafts.mjs`, `assets/exports/signs/staging/khang-drafts.glb`; thêm `docs/reports/artifacts/TASK-0031/{S005-khang-truoc-sau,S006-khang-truoc-sau,khang-can-truoc-sau}.png`
+- Không đổi: các tệp S001; giao diện web chỉ đổi nhãn S005 ở lần chỉnh 14
 - Gộp từ TASK-0011: toàn bộ thay đổi của nhánh `feat/task-0011-mien-signs-s004-s006` tới `067252e`
 
 ## Commands actually executed
@@ -188,6 +204,22 @@ cmp <thư mục tạm>/khang-drafts.glb <khang-drafts.glb trước khi đổi sc
 BLENDER_EXE=<blender 5.2.4> python ~/.claude/skills/blender-core/scripts/run_in_blender.py ~/.claude/skills/blender-core/scripts/env_report.py
 %B% -b --python <glb_to_blend.py> -- <glb> <blend>              # nhập GLB ở 30 fps rồi lưu .blend
 python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <blend> ~/.claude/skills/blender-animation/scripts/loop_check.py -- --object Armature --action S00x_MAIN
+
+# Lần chỉnh 15
+node tools/retarget-sign-drafts.mjs assets/exports/signs <thư mục tạm>   # Linh trùng từng byte với lần chỉnh 14
+KHANG_BUNCH_GATHER=<0,18,0,18,35 | 0,25,0,25,45> node tools/retarget-sign-drafts.mjs assets/exports/signs <thư mục tạm>
+KHANG_CHEST_GAP=<0.045 | 0.03 | 0.02> node tools/retarget-sign-drafts.mjs assets/exports/signs <thư mục tạm>
+cp <thư mục tạm>/khang-drafts.glb assets/exports/signs/staging/khang-drafts.glb
+npm run sync:technical-assets && npm run sync:technical-assets:check
+node -e "<gltf-validator validateBytes>" assets/exports/signs/staging/khang-drafts.glb
+python ~/.claude/skills/blender-core/scripts/run_in_blender.py --blend <khang.blend> ~/.claude/skills/blender-animation/scripts/loop_check.py -- --object RIG-Snow --action <S005_MAIN | S006_MAIN>
+# Script ngoài repo
+node <khchest.mjs> assets/exports/signs/staging/S001-snow.glb      # mặt trước áo Khang theo chiều cao và chiều ngang
+node <kpos.mjs> <glb> <S005 | S006> <các thời điểm> <các xương>     # vị trí xương khi phát bằng three.js
+node <cmpclips.mjs> <glb mới> <glb cũ>                              # so từng clip
+node <shoot.mjs> ... view2.html?glb=...&clip=...&t=...&f=1&cam=x,y,z,khoảng cách,góc quay,góc ngẩng
+npx vite --host 127.0.0.1 --port 5179                                # trang xem trước ký hiệu, apps/web
+node <webshot.mjs> http://127.0.0.1:5179 <thư mục> <jobs.json>      # chọn ký hiệu, nhân vật, dừng, tua, chụp khung xem
 
 # Lần chỉnh 14, script ngoài repo
 node <matpatch.mjs> <glb> <glb thử> <vật liệu cho nhận ánh sáng>     # các phương án vật liệu
@@ -237,7 +269,12 @@ node <play_linh.mjs> <repo> apps/web/public/models/technical/linh-drafts.glb # G
 | Lần chỉnh 14: da thân Linh có sáng tối trong three.js, ngón tay và kẽ ngón tách rõ ở S004 (nắm tay và lòng bàn tay), S005 (nắm tay trên ngực), S006 (ngón chụm ở miệng); mặt giữ như cũ | `linh-da-anh-sang.png`, Chrome headless với `swiftshader` | PASS |
 | Lần chỉnh 14: S006 trên Linh dài 3,27 giây, mốc thời gian đúng gấp 2 lần, giá trị mọi khóa trùng bản trước; lặp liền, không bước nhảy | so sánh kênh, `loop_check.py` (99 frame) | PASS |
 | Lần chỉnh 14: Khronos 0 lỗi, 8 cảnh báo cùng loại; S001, S004, S005 trùng từng kênh, Khang trùng từng byte; đồng bộ web; `validate:data`; 8 kiểm thử Node | `gltf-validator`, `cmp`, `sync:technical-assets:check`, `node --test` | PASS |
-| Lần chỉnh 14: xem trên trang web của nhóm | máy chưa cài `@tailwindcss/vite` nên chưa chạy được trang web | SKIPPED |
+| Lần chỉnh 14: xem trên trang web của nhóm | sau `npm install` ngày 2026-12-07, trang `/technical-sign-preview` chạy bằng Vite, Chrome headless; Linh S005 hiện "Thương yêu", thanh thời gian S006 3,3 giây (bản trước 1,6 giây) | PASS |
+| Lần chỉnh 15: Khang S005 cổ tay gập tối đa 24,5° (trước 72,5°), hai cẳng tay cách nhau ít nhất 7,0 cm, tay trái ra trước tối đa 5,3 cm; S006 cổ tay tối đa 24,4° (trước 53,4°), 3,27 giây | log của `retarget-sign-drafts.mjs` | PASS |
+| Lần chỉnh 15: nắm tay S005 gọn, ngón cái vắt qua các ngón, nắm tay phải không lún vào vai; S006 bốn ngón khép về ngón cái ở môi; S005 đầu cúi, nghiêng, mắt nhắm, cười; răng và lợi theo đầu; cằm cách nắm tay khoảng 5 cm lúc cúi sâu nhất | `khang-can-truoc-sau.png`, ảnh nhiều góc ngoài repo | PASS |
+| Lần chỉnh 15: Khronos 0 lỗi, 11 cảnh báo cùng loại với bản của Nhật; Linh trùng từng byte; Khang S001, S004 trùng từng kênh với script trước lần chỉnh; đồng bộ web; `validate:data`; 8 kiểm thử Node; 10 kiểm thử web | `gltf-validator`, `sha256sum`, `cmpclips.mjs`, `sync:technical-assets:check`, `node --test`, `npm run test --workspace @hci-sign/web` | PASS |
+| Lần chỉnh 15: Khang S005 (85 frame) và S006 (99 frame) lặp liền, không bước nhảy, không khựng | `loop_check.py` trên `RIG-Snow` | PASS |
+| Lần chỉnh 15: xem Khang trên trang web, trước và sau, ba ký hiệu | `S005-khang-truoc-sau.png`, `S006-khang-truoc-sau.png`, Chrome headless | PASS |
 | Lần chỉnh 13, S005: so khung với W03373B ở 1,2 đến 3,2 giây: quay đầu sang phải lúc 1,4 đến 1,5 giây, nghiêng về vai trái và cúi từ 1,6 giây, mắt nhắm và cười trong pha ôm, mắt híp lúc 2,6 giây, mở mắt và cười khi hạ tay | `S005-linh-mat-dang.png`, ảnh so sánh và video ghép ngoài repo (video gốc chưa rõ quyền sử dụng) | PASS |
 | Lần chỉnh 13, S005: three.js `GLTFLoader` tạo kênh morph cho cả 4 phần lưới mặt; khi phát, `Fcl_EYE_Joy` 1,00 ở frame 30, `Fcl_MTH_Fun` 0,99 ở frame 39, đầu cúi tối đa khoảng 21° | `play_linh.mjs` ngoài repo | PASS |
 | Lần chỉnh 13, S005: tay áo hai tay không lọt vào nhau ở frame 18 đến 72; tóc và mặt cách tay ít nhất 5,6 cm khi cúi | `linh_penetration.py`, `chin_gap.py` | PASS |
@@ -278,6 +315,8 @@ node <play_linh.mjs> <repo> apps/web/public/models/technical/linh-drafts.glb # G
 
 | Tệp | SHA-256 |
 |---|---|
+| `assets/exports/signs/staging/khang-drafts.glb`, lần chỉnh 15 | `687EABB2C46324416880B88790EBA0ACD1A914977F0133EB6E67CE311E676396` |
+| `assets/exports/signs/staging/khang-drafts.glb`, bản của Nhật (`b51ce63`) | `81ADE1C905F734F9F9B1DFBEDE92E7490858238F2B0842B757DD4EF1398DAECB` |
 | `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 14 | `DF39C42531C8972F585C42764EF6456C8A172845F6D6648EB4D0144B602CE284` |
 | `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 13 | `C149CDD7BF2CBCDABD38F236A0B03060172E377538725328FF6CBF1E539088D7` |
 | `assets/exports/signs/staging/linh-drafts.glb`, lần chỉnh 12 | `C5C1CF3AA4A5D593DDC66A8EE270CE3BAC33885F4825FDD545B5682799948A21` |
@@ -300,7 +339,7 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 2. Linh có tỷ lệ anime, khoảng vai tới cằm chỉ khoảng 7 cm, nên nắm tay S005 ở ngực trên vẫn gần cằm hơn người ký thật.
 3. Bảng ngực và mốc miệng của Linh là số đo cố định trên lưới lúc nghỉ; đổi nhân vật hoặc trang phục thì cần đo lại.
 4. Đầu clip của S004 trên Linh bắt đầu bằng tư thế nghỉ chữ A của Master chuyển sang, hai tay hơi dang; có từ script của Nhật.
-5. Khang vẫn dùng bản ký hiệu cũ trong `khang-drafts.glb`; chưa chạy lại vì chưa kiểm tra.
+5. Từ lần chỉnh 15, Khang dùng các bản ký hiệu mới; S004 trên Khang vẫn là chuyển thẳng, cổ tay gập tới 51,3° vì phiếu không có nhận xét và chưa chỉnh.
 6. Biểu cảm khuôn mặt: từ lần chỉnh 13 chỉ S005 trên Linh có; S004, S006 và Khang chưa có, xem TASK-0011 mục 13.
 7. Lần chỉnh 3: để tránh áo rộng, tay buông của Linh dang ra khoảng 25 đến 30° như tư thế chữ A; ở đầu và cuối S005 khuỷu hơi cong ra ngoài, nhìn giống chống tay lên hông. Dáng này có từ tư thế nghỉ của Master. S004 đã sửa ở lần chỉnh 4.
 8. S004 sau lần chỉnh 4: khi tay chuyển từ buông lên ngực (frame 12 đến 17) và hạ xuống (frame 58 đến 65), bắp tay còn lấn vào cạnh áo 3 đến 6 cm, tối đa 63 đỉnh; ở tư thế nghỉ, tay áo tựa vào thân áo với 37 đến 47 đỉnh sâu 2 đến 3 cm. Bàn tay trái là nền cho nắm tay phải nên không đẩy xa được mà không lệch chỗ chạm.
@@ -320,13 +359,15 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 23. Giới hạn cổ tay 5° chỉ áp dụng cho S006; S004 và S005 vẫn giới hạn 25°.
 24. S005 sau lần chỉnh 13: góc cúi chỉ còn 75% video, khoảng 22° thay cho 29°, để tóc mái không che mặt. Mắt dùng `Fcl_EYE_Joy` của VRoid nên là mắt nhắm cong kiểu anime, không có nếp nheo và lông mày chau như người ký. Người ký còn lắc thân sang trái khoảng 3 cm; Linh chỉ nghiêng thân 2 đến 2,5° quanh xương sống nên dịch khoảng 1,5 cm. Độ nhô vai trong số đo MediaPipe tăng cả lúc nâng và hạ tay, phần lớn do điểm vai bị cánh tay kéo theo, nên chỉ lấy một nửa. Số đo lấy từ video "thương yêu" như bản Master, chưa được người thành thạo xác nhận.
 25. Sau lần chỉnh 14, da thân của Linh trong `linh-drafts.glb` là vật liệu PBR có ánh sáng, còn mặt vẫn không nhận ánh sáng; nhìn rất gần thấy cổ hơi khác tông với mặt. Cách chuẩn hơn là trang xem trước nạp Linh dạng VRM với MToon như trang Anime, nhưng các thông số MToon trong tệp của Nhật đặt màu bóng trắng nên cũng không có sáng tối; cần Nhật xem lại cả hai. Trang Anime dùng `s001-vroid.glb` nên không bị ảnh hưởng.
-26. S006 trên Linh nay chậm gấp 2 lần video gốc; tệp Master `S006.glb` và Khang giữ tốc độ thật.
+26. S006 trên Linh và Khang nay chậm gấp 2 lần video gốc; tệp Master `S006.glb` giữ tốc độ thật.
+27. Khang sau lần chỉnh 15: mặt dựng bằng xương nên mắt nhắm hẳn vẫn còn một vệt lòng trắng nhỏ ở khóe; nụ cười chỉ là khóe miệng nâng, không có nếp má. Ở S005 tay trái chìa ra trước tối đa 5,3 cm để hai cẳng tay không chạm nhau, nên nắm tay trái hơi nổi khỏi ngực. Bảng ngực `KHANG_CHEST` đo trên lưới lúc nghỉ; đổi trang phục thì cần đo lại. Các số mặt và đầu cùng lấy từ video "thương yêu", chưa được người thành thạo xác nhận.
+28. Miệng S006 trên Khang giữ khép như Linh, khác đề xuất "miệng chưa há ra" trong phiếu; lý do như lần chỉnh 14.
 12. `linh-drafts.glb` nặng 27 MB, phần lớn là texture của nhân vật. Hướng dẫn xuất web của bộ skill đặt ngân sách 2 đến 5 MB cho một model chính và đề xuất nén meshopt, texture WebP hoặc KTX2. Việc này thuộc tệp nhân vật của Nhật nên chưa làm.
 
 ## Git branch and commit information
 
 - Branch: `feat/task-0031-mien-linh-signs`, base `origin/nhatdoankhanh/task-0023-home-linh` (`b51ce63`), merge commit gộp TASK-0011.
-- Commit task này được tạo sau khi viết báo cáo, nên không tự ghi được hash; xem `git log`. Chưa push.
+- Commit task này được tạo sau khi viết báo cáo, nên không tự ghi được hash; xem `git log`. Lần chỉnh 1 đến 14 đã push (tới `58d478a`, ngày 2026-12-07); lần chỉnh 15 chưa push.
 
 ## Outstanding blockers
 
@@ -348,11 +389,11 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 - [ ] Lần chỉnh 13: xem `videos/S005-linh-mat.mp4` và `S005-linh-mat-dang.png`, xác nhận đầu nghiêng và cúi, mắt nhắm, nụ cười của S005; quyết định giữ góc cúi 75% hay để đủ như video.
 - [ ] Lần chỉnh 14: mở trang xem trước, xác nhận da và ngón tay Linh dễ nhìn, S006 đủ chậm ở 1× và 0,5×, tên "Thương yêu"; gửi Thảo xem lại.
 - [ ] Mở trang xem trước của Nhật, chọn Linh, phát S004, S005, S006 ở 1× và 0,5×.
-- [ ] Quyết định có làm lại Khang không.
+- [ ] Lần chỉnh 15: mở trang xem trước, chọn Khang, xem nắm tay và đầu, mặt S005, bàn tay chụm S006 ở 1× và 0,5× (`khang-can-truoc-sau.png`); gửi Thảo xem lại.
 
 ## Next recommended tasks
 
-- Chạy lại Khang với các bản ký hiệu mới và chỉnh tương tự nếu cần.
+- Nếu cần, chỉnh cổ tay S004 trên Khang như S005 và S006.
 - Nhờ Nhật xem lại thay đổi trong `retarget-sign-drafts.mjs`.
 - Bàn với Nhật về nén `linh-drafts.glb` cho web (meshopt, texture WebP hoặc KTX2) theo `blender-export-pipelines`.
 

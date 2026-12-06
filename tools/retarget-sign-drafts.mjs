@@ -89,7 +89,9 @@ function armFor(rig, format, side) {
   const palmNodes = [hand, fingers[1][0], fingers[4][0]];
   const carpals = snow ? digits.slice(1).map((digit) =>
     rig.nodes.find((node) => node.name === `DEF-Finger_${digit}_Carpal.${side}`)).filter(Boolean) : [];
-  return { upper, lower, hand, fingers, palmNodes, carpals };
+  // Khang's forearm has a second, distal twist bone between the forearm and the wrist.
+  const twist = snow ? rig.nodes.find((node) => node.name === `DEF-Forearm_2.${side}`) ?? null : null;
+  return { upper, lower, hand, fingers, palmNodes, carpals, twist };
 }
 
 // The baked QIPEDC W01497B draft starts at source time 0.15 s.
@@ -135,6 +137,44 @@ const LINH_STYLES = {
     wristLimit: 5,
     // Played twice as slowly as the source (review of 2026-12-05: too fast to follow): the viewer's 1x now
     // shows the former 0.5x and its 0.5x the former 0.25x. Only the key times stretch, the poses stay.
+    timeScale: Number(process.env.S006_TIME_SCALE ?? 2) },
+};
+
+// Front of Khang's shirt at rest, from the highest forward (glTF +z) vertex of his body and shirt meshes
+// within 1.2 cm of each grid point; the collar opening above 1.36 m is left out.
+const KHANG_CHEST = {
+  xs: [-0.16, -0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.16],
+  ys: [1.36, 1.33, 1.30, 1.27, 1.24, 1.21],
+  depth: [
+    [0.069, 0.080, 0.099, 0.102, 0.105, 0.102, 0.099, 0.080, 0.069],
+    [0.081, 0.099, 0.109, 0.117, 0.119, 0.117, 0.109, 0.099, 0.081],
+    [0.080, 0.108, 0.120, 0.128, 0.129, 0.128, 0.120, 0.108, 0.080],
+    [0.084, 0.114, 0.130, 0.140, 0.141, 0.140, 0.130, 0.114, 0.084],
+    [0.066, 0.115, 0.138, 0.146, 0.148, 0.146, 0.138, 0.115, 0.066],
+    [0.038, 0.104, 0.138, 0.148, 0.150, 0.148, 0.138, 0.104, 0.038],
+  ],
+};
+
+// Per-sign fixes on Khang (review of 2026-12-05). He keeps the source arm paths; his own fist (S005) and
+// bunched hand (S006) take over the fingers between shapeIn and shapeOut (seconds of the clip). S004 had no
+// remark and keeps the plain retarget.
+const KHANG_STYLES = {
+  // S005: the crossed fists keep the source path near his collarbones, as in W03373B, lowered by fistDrop
+  // (metres) so his chin clears them when he bows. The inner (right) fist lay 4 cm inside his left shoulder:
+  // each fist centre stays at least chestGap in front of his measured shirt. Pressing both fists onto the
+  // chest as on Linh pushed the outer arm 8 cm forward to clear the inner forearm, like a boxing guard.
+  S005: { shapeIn: [0.30, 0.65], shapeOut: [2.20, 2.65], fist: true, chest: KHANG_CHEST,
+    fistDrop: Number(process.env.KHANG_FIST_DROP ?? 0.03), chestGap: Number(process.env.KHANG_CHEST_GAP ?? 0.02),
+    // Head and face (recordHeadFace): bowScale as on Linh; the upper lids turn down lidClose degrees with
+    // the eyes fully closed, the lower ones up lidRaise, plus squint with the smile; the mouth corners move
+    // corner [out, up, back] (metres) and the cheeks rise `cheek` at the full smile.
+    headFace: { headScale: Number(process.env.KHANG_HEAD_SCALE ?? 1), bowScale: Number(process.env.KHANG_BOW_SCALE ?? 0.75),
+      lidClose: Number(process.env.KHANG_LID_CLOSE ?? 46), lidRaise: Number(process.env.KHANG_LID_RAISE ?? 10), squint: 6,
+      corner: (process.env.KHANG_CORNER ?? '0.003,0.007,0.003').split(',').map(Number), cheek: 0.003 } },
+  // His palm is wider than Linh's: the index, ring and little fingers turn further toward the middle one
+  // (bunchGather, degrees per finger from the thumb) so all four fingertips meet the thumb.
+  S006: { shapeIn: [0.25, 0.55], shapeOut: [1.30, 1.58], bunch: [1],
+    bunchGather: (process.env.KHANG_BUNCH_GATHER ?? '0,25,0,25,45').split(',').map(Number),
     timeScale: Number(process.env.S006_TIME_SCALE ?? 2) },
 };
 
@@ -226,8 +266,8 @@ function linhTorsoDepth(p, radius) {
   return Math.max(0, 1 - e) * Math.min(a, b);
 }
 
-function linhChestFront(x, y) {
-  const { xs, ys, depth } = LINH_CHEST;
+function chestFront(chest, x, y) {
+  const { xs, ys, depth } = chest;
   const locate = (values, v, falling) => {
     const clamped = falling ? Math.min(values[0], Math.max(values.at(-1), v)) : Math.max(values[0], Math.min(values.at(-1), v));
     let i = 0;
@@ -264,7 +304,9 @@ function retarget(file, id, base, avatar) {
   const targetWidth = position(target[0].upper).distanceTo(position(target[1].upper));
   const palmSpan = ({ palmNodes: [, index, pinky] }) => position(index).distanceTo(position(pinky));
   const contactScale = palmSpan(target[0]) / palmSpan(source[0]);
-  const style = avatar === 'linh' ? LINH_STYLES[id] : undefined;
+  const style = (avatar === 'linh' ? LINH_STYLES : KHANG_STYLES)[id];
+  // Linh's measured torso and chest (arm clearance, elbow swing, fists on the chest) do not fit Khang.
+  const bodyProxy = avatar === 'linh';
   const mappings = source.map((s, i) => {
     const t = target[i];
     const sourcePalm = palm(...s.palmNodes);
@@ -315,9 +357,13 @@ function retarget(file, id, base, avatar) {
         const sign = Math.sign(new Vector3().crossVectors(palmar, dir).dot(toward)) || 1;
         gather = palmar.clone().multiplyScalar(sign).applyQuaternion(orientation(bone).invert()).normalize();
       }
-      return [bone, { local: bone.quaternion.clone(), axis: axisWorld.applyQuaternion(orientation(bone).invert()).normalize(), gather }];
+      // Khang's finger roots hang from the rig root, not from the hand: their parent frame at rest, taken
+      // relative to the hand at rest, stands in for a parent that moves with the hand.
+      const rootRel = j === 0 && bone.parent !== t.hand ? inverseHand.clone().multiply(orientation(bone.parent)) : null;
+      return [bone, { local: bone.quaternion.clone(), axis: axisWorld.applyQuaternion(orientation(bone).invert()).normalize(), gather, rootRel }];
     })));
-    return { s, t, roots, segments, digitsMap, thumbAxis, thumbJoints, handRestRelative, shoulderRest, shoulderReach, digitRest, hingeRest, hingeRoll: Boolean(style), handOffset: targetPalm.invert().multiply(orientation(t.hand)),
+    return { s, t, roots, segments, digitsMap, thumbAxis, thumbJoints, handRestRelative, shoulderRest, shoulderReach, digitRest, hingeRest,
+      hingeRoll: Boolean(style) && avatar === 'linh', twistRest: t.twist?.quaternion.clone(), handOffset: targetPalm.invert().multiply(orientation(t.hand)),
       upperLength: position(t.upper).distanceTo(position(t.lower)), lowerLength: position(t.lower).distanceTo(position(t.hand)),
       ratio: position(t.upper).distanceTo(position(t.lower)) / position(s.upper).distanceTo(position(s.lower)) };
   });
@@ -401,6 +447,75 @@ function retarget(file, id, base, avatar) {
     if (!tracks.has(name)) tracks.set(name, []);
     tracks.get(name).push(...weights);
   }
+  // Khang's head and face for S005 (style.headFace), from the same signer rows. He has no face morphs, and
+  // his neck, head and every face bone hang from the rig root, so the layer moves bones: the neck and the
+  // head turn about their joints and carry each bone of the head region; the upper eyelids close by
+  // turning about the eyeball centre and the lower ones rise a little; the mouth corners and cheeks lift.
+  // His arms do not hang from the neck, so the torso and shoulders of Linh's layer are left out.
+  const LID = /^DEF-Eyelid_(Top|Bot)(\d)\.(L|R)$/;
+  const headFace = avatar === 'khang' && style?.headFace && (() => {
+    const neck = to.get('DEF-Neck');
+    const rig = neck.parent;
+    const joints = new Set(base.json.skins.flatMap((skin) => skin.joints).map((index) => to.nodes[index]));
+    const rest = (bone) => ({ bone, at: position(bone), world: orientation(bone), local: bone.quaternion.clone(), offset: bone.position.clone() });
+    const neckAt = position(neck);
+    // Skinned bones on the rig root above the neck joint (his arms and hands lie lower at rest), then the
+    // eyelid bones chained below the corner ones, parents first.
+    // The teeth and gums are not skinned: their mesh nodes on the rig root follow the head as they are.
+    const items = rig.children.filter((bone) => (joints.has(bone) && bone !== neck && position(bone).y > neckAt.y + 0.03)
+      || /^GEO-snow-(teeth|gums)_/.test(bone.name)).map(rest);
+    items.push(...to.nodes.filter((bone) => LID.test(bone.name) && bone.parent !== rig)
+      .sort((a, b) => Number(a.name.match(LID)[2]) - Number(b.name.match(LID)[2])).map(rest));
+    return { ...style.headFace, neck: rest(neck), neckAt, headAt: position(to.get('DEF-Head')), items,
+      eyes: Object.fromEntries(sides.map((side) => [side, position(to.get(`DEF-Eye.${side}`))])) };
+  })();
+  // Share of the eyelid turn per bone along the lid, from the outer corner (1) inward.
+  const LID_SHARE = [0, 0.35, 0.85, 1, 0.8];
+  function recordHeadFace(time) {
+    const h = headFace, deg = Math.PI / 180, f = forward.z;
+    const [bow, tilt, turn, eyeRaw, smileRaw] = sampleRows(S005_FACE_POSTURE, 0.1, time);
+    const eye = Math.min(1, Math.max(0, eyeRaw));
+    // As on Linh, the smile fades out before the loop seam.
+    const smile = Math.min(1, Math.max(0, smileRaw)) * (1 - easeBetween(time, 2.2, 2.75));
+    // Facing +z, a bow turns about +x, a tilt toward his left about -z, a turn toward his left about +y.
+    const delta = (down, left, turnLeft) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), turnLeft * deg)
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), f * down * deg))
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -f * left * deg));
+    const down = bow * h.headScale * h.bowScale, left = tilt * h.headScale, turnLeft = turn * h.headScale;
+    const neckTurn = delta(down * 0.45, left * 0.4, turnLeft * 0.4);
+    const headTurn = neckTurn.clone().multiply(delta(down * 0.55, left * 0.6, turnLeft * 0.6));
+    const headPivot = h.headAt.clone().sub(h.neckAt).applyQuaternion(neckTurn).add(h.neckAt);
+    rotate(h.neck.bone, neckTurn.clone().multiply(h.neck.world));
+    const [out, up, back] = h.corner;
+    for (const item of h.items) {
+      const at = item.at.clone(), world = item.world.clone();
+      const name = item.bone.name, outward = Math.sign(item.at.x);
+      const lid = name.match(LID);
+      if (lid) {
+        const angle = (lid[1] === 'Top' ? eye * h.lidClose : -(eye * h.lidRaise + smile * h.squint)) * LID_SHARE[Number(lid[2])] * deg;
+        const turnLid = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), f * angle);
+        const centre = h.eyes[lid[3]];
+        at.sub(centre).applyQuaternion(turnLid).add(centre);
+        world.premultiply(turnLid);
+      } else {
+        // Mouth corners lift, move out and back; the bones beside them follow part way; the cheeks rise.
+        const share = /^DEF-OuterLip_Corner\./.test(name) ? 1 : /^DEF-Lip_(Top|Bot)1\./.test(name) ? 0.8
+          : /^DEF-OuterLip_(Top0|Top1|Bot1)\./.test(name) ? 0.5 : 0;
+        if (share) at.add(new Vector3(outward * out, up, -f * back).multiplyScalar(share * smile));
+        if (/^DEF-Cheek[23]_[12]\./.test(name)) at.y += h.cheek * smile;
+      }
+      at.sub(h.headAt).applyQuaternion(headTurn).add(headPivot);
+      world.premultiply(headTurn);
+      item.bone.parent.updateWorldMatrix(true, false);
+      item.bone.position.copy(item.bone.parent.worldToLocal(at));
+      key(item.bone, 'translation');
+      rotate(item.bone, world);
+    }
+    for (const item of [h.neck, ...h.items]) {
+      item.bone.position.copy(item.offset);
+      item.bone.quaternion.copy(item.local);
+    }
+  }
   // Flexion of each finger joint (proximal, middle, distal) in degrees: a relaxed hand and a fist.
   const RELAXED_CURL = [12, 22, 12];
   const FIST_CURL = [85, 100, 65];
@@ -409,15 +524,15 @@ function retarget(file, id, base, avatar) {
   const BUNCH_CURL = (process.env.BUNCH_CURL ?? '45,60,30').split(',').map(Number);
   const BUNCH_GATHER = [0, ...(process.env.BUNCH_GATHER ?? '10,0,10,20').split(',').map(Number)];
   function handshape(t, digitRest, bone, { relaxed, fist, bunch = 0 }) {
-    const parent = orientation(bone.parent);
+    const { local, axis, gather, rootRel } = digitRest.get(bone);
+    const parent = rootRel ? orientation(t.hand).multiply(rootRel) : orientation(bone.parent);
     const chainIndex = t.fingers.findIndex((chain) => chain.includes(bone));
     const joint = t.fingers[chainIndex].indexOf(bone);
-    const { local, axis, gather } = digitRest.get(bone);
     const total = relaxed + fist + bunch;
     if (chainIndex > 0) {
       const angle = (RELAXED_CURL[joint] * relaxed + FIST_CURL[joint] * fist + BUNCH_CURL[joint] * bunch) / total * Math.PI / 180;
       const own = parent.multiply(local);
-      if (gather && bunch > 0) own.multiply(new Quaternion().setFromAxisAngle(gather, BUNCH_GATHER[chainIndex] * bunch / total * Math.PI / 180));
+      if (gather && bunch > 0) own.multiply(new Quaternion().setFromAxisAngle(gather, (style?.bunchGather ?? BUNCH_GATHER)[chainIndex] * bunch / total * Math.PI / 180));
       return own.multiply(new Quaternion().setFromAxisAngle(axis, angle));
     }
     // Thumb: relaxed, its rest pose curled a little; in a fist it lies across the middle phalanges of the
@@ -425,6 +540,7 @@ function retarget(file, id, base, avatar) {
     // at that spot.
     const relaxedThumb = parent.clone().multiply(local).multiply(new Quaternion().setFromAxisAngle(axis, 10 * Math.PI / 180));
     if (fist <= 0 && bunch <= 0) return relaxedThumb;
+    if (avatar !== 'linh') return relaxedThumb.slerp(thumbArc(t, digitRest, bone, joint, parent.clone().multiply(local), fist, bunch), (fist + bunch) / total);
     const [index, middle] = [t.fingers[1], t.fingers[2]];
     const head = position(bone);
     const restAbs = parent.clone().multiply(local);
@@ -444,14 +560,59 @@ function retarget(file, id, base, avatar) {
     }
     return result;
   }
+  // Khang's thumb, longer than Linh's, overshot its target when every segment aimed at it: in a fist it
+  // stuck out past the index finger, bunched it passed the fingertips. Here the three segments bend evenly
+  // along an arc, bulging away from the hand, so the end of the thumb lands on the target: in a fist on the
+  // outside of the middle finger's middle phalanx, bunched on the index and middle fingertips. Rotation of
+  // thumb segment `joint` from its rest frame restAbs.
+  const KHANG_THUMB_FIST_OUT = 0.02;
+  function thumbArc(t, digitRest, bone, joint, restAbs, fist, bunch) {
+    const chain = t.fingers[0];
+    const [index, middle] = [t.fingers[1], t.fingers[2]];
+    const head = position(chain[0]);
+    const centre = position(t.hand).add(position(middle[0])).multiplyScalar(0.5);
+    const tip = (c) => { const end = position(c[2]); return end.addScaledVector(end.clone().sub(position(c[1])), 0.65); };
+    const onFist = position(middle[1]).add(position(middle[2])).multiplyScalar(0.5);
+    onFist.addScaledVector(onFist.clone().sub(centre).normalize(), KHANG_THUMB_FIST_OUT);
+    const goal = onFist.multiplyScalar(fist).addScaledVector(tip(index).add(tip(middle)).multiplyScalar(0.5), bunch).multiplyScalar(1 / (fist + bunch));
+    // Segment lengths at rest; the end phalanx, without a child joint, is taken as long as the middle one.
+    const lengths = [chain[1].position.length(), chain[2].position.length(), chain[2].position.length()];
+    const chord = goal.clone().sub(head);
+    const distance = chord.length();
+    chord.normalize();
+    const bulge = head.clone().add(goal).multiplyScalar(0.5).sub(centre);
+    bulge.addScaledVector(chord, -bulge.dot(chord));
+    if (bulge.lengthSq() < 1e-10) bulge.crossVectors(chord, new Vector3(0, 1, 0));
+    bulge.normalize();
+    // Segment k points at angle alpha - k * theta from the chord; alpha keeps the end on the chord line and
+    // theta, found by bisection, makes the reach equal the distance.
+    const shape = (theta) => {
+      const a = lengths.reduce((sum, l, k) => sum + l * Math.cos(k * theta), 0);
+      const b = lengths.reduce((sum, l, k) => sum + l * Math.sin(k * theta), 0);
+      return { alpha: Math.atan2(b, a), reach: Math.hypot(a, b) };
+    };
+    let low = 0, high = 1.5;
+    if (shape(0).reach <= distance) high = 0;
+    else for (let step = 0; step < 30; step += 1) {
+      const middleTheta = (low + high) / 2;
+      if (shape(middleTheta).reach > distance) low = middleTheta; else high = middleTheta;
+    }
+    const { alpha } = shape(high);
+    const angle = alpha - joint * high;
+    const direction = chord.clone().multiplyScalar(Math.cos(angle)).addScaledVector(bulge, Math.sin(angle));
+    // Bone-local direction toward the next joint (the end phalanx continues its own offset from the middle one).
+    const local = joint < 2 ? chain[joint + 1].position.clone().normalize()
+      : chain[2].position.clone().normalize().applyQuaternion(digitRest.get(bone).local.clone().invert());
+    return new Quaternion().setFromUnitVectors(local.applyQuaternion(restAbs), direction).multiply(restAbs);
+  }
   function placeHand({ s, t, roots, digitsMap, thumbAxis, thumbJoints, handOffset, digitRest, shape }, hand, record, thumbUp = 0) {
     // On Linh the hand is often turned away from the source hand (wrist limit, rest pose, mouth reach). The
     // fingers take their orientation from the source fingers, so they get the same extra turn; without it
     // they stayed with Master's hand and broke away from Linh's palm (clawed fingers, a thumb sticking out
     // sideways, a twisted wrist).
-    const follow = avatar === 'linh' ? hand.clone().multiply(palm(...s.palmNodes).multiply(handOffset).invert()) : null;
+    const follow = style ? hand.clone().multiply(palm(...s.palmNodes).multiply(handOffset).invert()) : null;
     rotate(t.hand, hand, record);
-    if (style) {
+    if (style && avatar === 'linh') {
       // Linh's thumb reads long beside her fist: bring the thumb's middle and end joints closer to its
       // base, the end joint by THUMB_SHORTEN and the middle one by half of that; the thumb keeps its girth.
       thumbJoints.forEach(({ bone, rest }, index) => {
@@ -469,7 +630,8 @@ function retarget(file, id, base, avatar) {
     // index finger's knuckle (straight up when the fist stands upright).
     const radial = position(t.fingers[1][0]).sub(position(t.fingers[4][0])).normalize();
     // A bunched thumb aims at the fingertips of this frame, so it is placed after the fingers.
-    const order = shape?.bunch > 0 ? [...digitsMap.slice(3), ...digitsMap.slice(0, 3)] : digitsMap;
+    // Khang's fisted thumb too, as it lies on the curled fingers.
+    const order = shape?.bunch > 0 || (shape?.fist > 0 && avatar !== 'linh') ? [...digitsMap.slice(3), ...digitsMap.slice(0, 3)] : digitsMap;
     for (const { src, dst, offset } of order) {
       const absolute = orientation(src).multiply(offset);
       if (follow) absolute.premultiply(follow);
@@ -589,17 +751,25 @@ function retarget(file, id, base, avatar) {
       const basis = orientation(src).multiply(offset);
       const candidate = direction.clone().applyQuaternion(rest.clone().invert()).applyQuaternion(basis);
       const absolute = new Quaternion().setFromUnitVectors(candidate, directions[index]).multiply(basis);
-      if (index === 1 && avatar === 'linh') {
+      let distal = null;
+      if (index === 1 && style) {
         // Linh has no forearm twist bones, so any twist between forearm and hand landed on the wrist and
         // collapsed it (70 to 150 degrees on S004 to S006). Turning the hand over happens along the forearm:
         // give the forearm FOREARM_TWIST of the hand's twist about the forearm axis, so the wrist only bends.
+        // Khang's forearm takes half of it and his distal twist bone the other half.
         const axis = direction.clone().applyQuaternion(rest.clone().invert()).normalize();
         const relative = absolute.clone().invert().multiply(hand).multiply(mapping.handRestRelative.clone().invert());
         const along = axis.dot(new Vector3(relative.x, relative.y, relative.z));
         const twist = new Quaternion(axis.x * along, axis.y * along, axis.z * along, relative.w).normalize();
-        absolute.multiply(new Quaternion().slerp(twist, FOREARM_TWIST));
+        const share = mapping.t.twist ? 0.5 : 1;
+        absolute.multiply(new Quaternion().slerp(twist, FOREARM_TWIST * share));
+        if (mapping.t.twist) distal = new Quaternion().slerp(twist, FOREARM_TWIST * (1 - share));
       }
       rotate(dst, absolute, record);
+      if (distal) {
+        mapping.t.twist.quaternion.copy(distal).multiply(mapping.twistRest);
+        if (record) key(mapping.t.twist, 'rotation');
+      }
     });
     placeHand(mapping, hand, record, thumbUp);
   }
@@ -668,7 +838,8 @@ function retarget(file, id, base, avatar) {
   // Linh's cardigan sleeves reach 3 cm from the forearm bone along most of the forearm and 5.5 cm at the
   // cuff. Keeping 8.5 cm between crossed forearm bones leaves at most two sleeve vertices inside the
   // other arm on her deformed mesh (7.5 cm: up to 4, 6.5 cm: up to 5; Nhật's draft: up to 68).
-  const SLEEVE_CLEARANCE = 0.085;
+  // Khang's bare forearms are about 3 cm in radius near the wrist: 7 cm between the bones leaves 1 cm.
+  const SLEEVE_CLEARANCE = avatar === 'linh' ? 0.085 : 0.07;
   // On Linh no wrist bends more than 25 degrees from the forearm line, at the mouth or anywhere else.
   const WRIST_BEND_LIMIT = 25;
   const WRIST_BEND_GENERAL = 25;
@@ -695,8 +866,8 @@ function retarget(file, id, base, avatar) {
   // Linh runs twice. The first pass picks, for every frame, the elbow swing that keeps each arm out of her
   // torso and (S005) the forward shift of the outer arm; both are smoothed over time before the second pass
   // records the keys, so the arms do not jump between neighbouring solutions.
-  const separate = avatar === 'linh' && id === 'S005';
-  const twoPass = avatar === 'linh';
+  const separate = Boolean(style) && id === 'S005';
+  const twoPass = Boolean(style);
   const shifts = [];
   const swivels = mappings.map(() => []);
   const pushes = mappings.map(() => []);
@@ -757,7 +928,12 @@ function retarget(file, id, base, avatar) {
       mapping.restWeight = 0;
       mapping.shape = null;
       mapping.elbowAim = 0;
-      if (style) {
+      if (style && !style.rest) {
+        // Khang: his own fist or bunched hand while signing, the source fingers before and after.
+        const signing = easeBetween(time, ...style.shapeIn) * (1 - easeBetween(time, ...style.shapeOut));
+        mapping.shape = { relaxed: 0, fist: style.fist ? signing : 0, bunch: style.bunch?.includes(side) ? signing : 0 };
+      }
+      if (style?.rest) {
         // S004 and S005 start and end on Master's reset pose (hands on the hips) and hang their hands in front
         // of the crotch, which Linh's wide cardigan only cleared with a 25 cm sideways push. Hold a natural
         // rest instead, measured on her mesh: wrists beside the thighs, elbows a little bent and back.
@@ -803,7 +979,7 @@ function retarget(file, id, base, avatar) {
         wrist.x = Math.max(wrist.x, LIFT_ARC_SIDE * Math.max(bulge, 1 - mapping.restWeight));
       }
       const base = wrist.clone();
-      if (id === 'S005' && avatar === 'linh') {
+      if (id === 'S005' && style?.crossElbow) {
         // The two fists cross on the chest in W03373B, the left arm in front. Linh's neck is short: with the
         // source height the fists sat at her collarbones and the elbows rose to shoulder height, so the fists
         // drop by style.fistDrop and the elbows turn toward the floor. Their depth follows her measured chest,
@@ -812,20 +988,30 @@ function retarget(file, id, base, avatar) {
         embraceWeight = embrace;
         mapping.elbowAim = embrace;
         const [out, below, ahead] = style.crossElbow;
-        mapping.elbowTarget = position(t.upper).add(new Vector3(side === 0 ? -out : out, -below, 0))
+        // Outward from the midline on the arm's own side (Linh's left is -x, Khang's +x).
+        mapping.elbowTarget = position(t.upper).add(new Vector3(Math.sign(position(t.upper).x) * out, -below, 0))
           .addScaledVector(forward, ahead + (side === 0 ? style.outerAhead : 0));
         if (embrace > 0) {
           placeHand(mapping, hand, false);
           const fistOffset = fistCentre(t).sub(position(t.hand));
           const fist = wrist.clone().add(fistOffset);
           fist.y -= style.fistDrop;
-          fist.z = -(linhChestFront(fist.x, fist.y) + style.chestGap + (t === target[0] ? 0.04 : 0));
+          fist.z = forward.z * (chestFront(style.chest ?? LINH_CHEST, fist.x, fist.y) + style.chestGap + (t === target[0] ? style.outerFist ?? 0.04 : 0));
           wrist.lerp(fist.sub(fistOffset), embrace);
         }
       } else if (id === 'S005') {
         // The two fists cross close to the chest in W03373B.
         const embrace = easeBetween(time, 0.68, 1.02) * (1 - easeBetween(time, 1.95, 2.33));
         wrist.addScaledVector(forward, -embrace * 0.050);
+        if (style?.chest && embrace > 0) {
+          placeHand(mapping, hand, false);
+          const fistOffset = fistCentre(t).sub(position(t.hand));
+          const fist = wrist.clone().add(fistOffset);
+          fist.y -= style.fistDrop * embrace;
+          const lack = chestFront(style.chest, fist.x, fist.y) + style.chestGap - fist.dot(forward);
+          if (lack > 0) fist.addScaledVector(forward, lack * embrace);
+          wrist.copy(fist.sub(fistOffset));
+        }
       }
       if (mouth && t === target[1]) {
         // S006 0.3 touches the lips from 2.05 to 2.25 s of the source, 0.82 to 1.02 s of the clip.
@@ -854,7 +1040,7 @@ function retarget(file, id, base, avatar) {
       // straight and bending 90 degrees within four frames; a nearly straight arm also leaves the upper
       // arm's roll undefined. Least elbow bend: ELBOW_REST at rest, style.elbow.up while signing. Held
       // again after the sideways push, which would otherwise straighten the arm.
-      const bendElbow = style && style.elbow.sides.includes(side) ? (point) => {
+      const bendElbow = style?.elbow?.sides.includes(side) ? (point) => {
         const raise = easeBetween(time, ...style.elbow.in) * (1 - easeBetween(time, ...style.elbow.out));
         const least = (ELBOW_REST + (style.elbow.up - ELBOW_REST) * raise) * Math.PI / 180;
         const { upperLength: a, lowerLength: b } = mapping;
@@ -865,7 +1051,7 @@ function retarget(file, id, base, avatar) {
         return point;
       } : (point) => point;
       bendElbow(wrist);
-      if (twoPass) {
+      if (bodyProxy) {
         // Hanging or lowered arms meet Linh's wide cardigan and hips: move the wrist out to the side, just
         // enough that the forearm and the lower 40% of the upper arm clear her torso. While the hand travels
         // to a contact (the other hand, the chest or the mouth) it moves forward instead, off her belly.
@@ -901,12 +1087,12 @@ function retarget(file, id, base, avatar) {
       // S004 raises the right thumb from 0.42 to 1.84 s of the clip (fist_thumb_up of the source).
       const thumbUp = avatar === 'linh' && id === 'S004' && t === target[1]
         ? easeBetween(time, 0.40, 0.55) * (1 - easeBetween(time, 1.80, 1.95)) : 0;
-      if (avatar === 'linh' && reach > 0) {
+      if (style && reach > 0) {
         // Holding the source hand orientation while moving the fingertips onto Linh's lips bends the
         // wrist up to 75 degrees. Turn the hand toward the forearm until the bend is at most 45 degrees,
         // keeping the fingertips on the lips.
         for (let step = 0; step < (style?.wristLimit ? 40 : 10); step += 1) {
-          if (twoPass && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
+          if (bodyProxy && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
           solveArm(mapping, wrist, hand, false);
           const bend = wristBend(t);
           if (bend <= mouthWristLimit) break;
@@ -919,16 +1105,16 @@ function retarget(file, id, base, avatar) {
           wrist.copy(base).lerp(lips.clone().sub(fingerOffset), reach);
         }
       }
-      if (avatar === 'linh' && reach === 0) {
+      if (style && reach === 0) {
         const general = style?.wristLimit ?? WRIST_BEND_GENERAL;
         const limit = general + (Math.min(REST_WRIST, general) - general) * mapping.restWeight;
         hand = limitWrist(mapping, wrist, hand, thumbUp, null, limit);
       }
-      if (twoPass && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
+      if (bodyProxy && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
       solveArm(mapping, wrist, hand, false, thumbUp);
       plan.push({ side, mapping, wrist, hand, thumbUp, contactWeight, contactGoal });
     }
-    if (avatar === 'linh' && id === 'S005') {
+    if (separate) {
       // Move the whole outer (left) arm forward, wrist and elbow alike, so its forearm lies over the right
       // one; the smallest shift that clears the sleeves is found by bisection.
       const [outer, inner] = plan;
@@ -950,7 +1136,7 @@ function retarget(file, id, base, avatar) {
         shifts.push(shift);
         outer.wrist.addScaledVector(forward, shift);
         outer.elbowShift = forward.clone().multiplyScalar(shift);
-        outer.mapping.swivel = bestSwivel(outer.mapping, outer.wrist, outer.elbowShift);
+        if (bodyProxy) outer.mapping.swivel = bestSwivel(outer.mapping, outer.wrist, outer.elbowShift);
       }
       if (pass === 1) {
       shift = smoothShifts[frameIndex];
@@ -977,19 +1163,20 @@ function retarget(file, id, base, avatar) {
     for (const { mapping, wrist, hand, thumbUp, contactWeight, contactGoal, elbowShift } of plan) {
       if (mapping.shoulderAbsolute) rotate(mapping.t.upper.parent, mapping.shoulderAbsolute, true);
       solveArm(mapping, wrist, hand, true, thumbUp, elbowShift);
-      if (twoPass) report.maxTorsoDepth = Math.max(report.maxTorsoDepth, torsoDepth(mapping, wrist, elbowShift));
+      if (bodyProxy) report.maxTorsoDepth = Math.max(report.maxTorsoDepth, torsoDepth(mapping, wrist, elbowShift));
       if (contactWeight === 1) contactError = Math.max(contactError, position(mapping.t.hand).distanceTo(contactGoal));
       report.maxWristBend = Math.max(report.maxWristBend, wristBend(mapping.t));
     }
     if (posture) recordPosture(time);
+    if (headFace) recordHeadFace(time);
     closest = Math.min(closest, position(target[0].hand).distanceTo(position(target[1].hand)));
   }
   }
   console.log(`${avatar} ${id}: ${tracks.size} channels, ${times.length} samples, minimum wrist separation ${closest.toFixed(3)} m`);
   if (id === 'S004') console.log(`  Maximum wrist offset from contact goal: ${(uncorrectedError * 100).toFixed(1)} → ${(contactError * 100).toFixed(1)} cm`);
-  console.log(`  Maximum wrist bend ${report.maxWristBend.toFixed(1)}°` + (twoPass ? `, arm into torso proxy ${(report.maxTorsoDepth * 100).toFixed(1)} cm, largest outward push ${((report.maxPush ?? 0) * 100).toFixed(1)} cm` : '') + (Number.isFinite(report.minForearmGap)
+  console.log(`  Maximum wrist bend ${report.maxWristBend.toFixed(1)}°` + (bodyProxy ? `, arm into torso proxy ${(report.maxTorsoDepth * 100).toFixed(1)} cm, largest outward push ${((report.maxPush ?? 0) * 100).toFixed(1)} cm` : '') + (Number.isFinite(report.minForearmGap)
     ? `, closest forearms ${(report.minForearmGap * 100).toFixed(1)} cm, largest outer-arm shift ${(report.maxShift * 100).toFixed(1)} cm` : ''));
-  if (avatar === 'linh') {
+  if (style) {
     // The web viewer loops clips by default. Linh's first and last frames come from different sample
     // times and fixes, so the seam popped (S005 fingers by up to 87 degrees). Ease every channel back to
     // its first-frame value over the last LOOP_CLOSE frames, so the last frame equals the first.
