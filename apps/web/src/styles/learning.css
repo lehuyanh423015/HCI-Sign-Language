@@ -80,13 +80,11 @@ summary:focus-visible {
   border-radius: 12px;
   margin-right: 6px;
 }
-.sidebar nav,
-.toolmenu {
+.sidebar nav {
   display: grid;
   gap: 6px;
 }
 .sidebar nav a,
-.toolmenu a,
 .mobile-nav a {
   display: flex;
   align-items: center;
@@ -98,8 +96,7 @@ summary:focus-visible {
   border-radius: 10px;
 }
 .sidebar nav a.active,
-.mobile-nav a.active,
-.toolmenu a.active {
+.mobile-nav a.active {
   color: #096458;
   background: #e1f2eb;
   font-weight: 700;
@@ -107,16 +104,6 @@ summary:focus-visible {
 .sidebar svg,
 .mobile-nav svg {
   width: 20px;
-}
-.toolmenu {
-  margin-top: 30px;
-  border-top: 1px solid var(--line);
-  padding-top: 21px;
-}
-.toolmenu summary {
-  font-size: 0.85rem;
-  color: var(--muted);
-  padding: 10px;
 }
 .topbar {
   display: flex;
@@ -525,9 +512,6 @@ main fieldset {
 .page-heading h2 {
   font-size: 2rem;
 }
-.mobile-tools {
-  display: none;
-}
 @media (max-width: 1000px) {
   .workspace {
     grid-template-columns: 184px minmax(0, 1fr);
@@ -603,12 +587,6 @@ main fieldset {
   }
   .panel {
     padding: 18px;
-  }
-  .mobile-tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-top: 16px;
   }
   .crumb {
     gap: 4px;

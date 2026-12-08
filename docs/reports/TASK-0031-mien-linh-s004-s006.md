@@ -369,6 +369,8 @@ So sánh với `linh-drafts.glb` trước đó của Nhật (`b51ce63`), cùng c
 - Branch: `feat/task-0031-mien-linh-signs`, base `origin/nhatdoankhanh/task-0023-home-linh` (`b51ce63`), merge commit gộp TASK-0011.
 - Commit task này được tạo sau khi viết báo cáo, nên không tự ghi được hash; xem `git log`. Lần chỉnh 1 đến 14 đã push (tới `58d478a`, ngày 2026-12-07); lần chỉnh 15 chưa push.
 
+Gộp `main` ngày 2026-12-08 trước khi merge PR #5: `main` đã có nhánh của Nhật và commit `d1c8f63` thêm S002, S003 vào `retarget-sign-drafts.mjs` (bản trước các lần chỉnh của task này) cùng `linh-drafts.glb`, `khang-drafts.glb` dựng lại. Script gộp giữ danh sách ký hiệu của Nhật và mọi chỉnh sửa của task này; `bodyProxy` chỉ bật cho ký hiệu có kiểu riêng để S002, S003 trên Linh giữ cách chuyển thẳng. Hai GLB dựng lại: S002, S003 trùng từng kênh với bản của Nhật trên `main`, S001, S004, S005, S006 trùng từng kênh với `5d616cf`; Khronos 0 lỗi (Linh 8, Khang 11 cảnh báo); đồng bộ web; `validate:data`; 8 kiểm thử Node; 10 kiểm thử web; typecheck PASS.
+
 ## Outstanding blockers
 
 - Nhánh của Nhật chưa merge vào `main`; cần thống nhất thứ tự merge giữa nhánh Nhật, TASK-0011 và nhánh này.
