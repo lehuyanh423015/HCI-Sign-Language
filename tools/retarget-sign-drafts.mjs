@@ -6,7 +6,13 @@ const [assetDir, outputDir] = process.argv.slice(2);
 if (!assetDir || !outputDir) throw new Error('Usage: node tools/retarget-sign-drafts.mjs <sign asset directory> <output directory>');
 const digits = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
 const sides = ['L', 'R'];
-const drafts = ['S004', 'S005', 'S006'];
+const drafts = {
+  S004: 'S004.glb',
+  S005: 'S005.glb',
+  S006: 'S006.glb',
+  S002: 'staging/S002-technical-draft.glb',
+  S003: 'staging/S003-technical-draft.glb',
+};
 const position = (node) => node.getWorldPosition(new Vector3());
 const orientation = (node) => node.getWorldQuaternion(new Quaternion());
 
@@ -53,7 +59,8 @@ function animation(file, id, rig) {
     const start = (view.byteOffset ?? 0) + (a.byteOffset ?? 0);
     return Float32Array.from({ length: a.count * size }, (_, i) => file.bin.readFloatLE(start + i * 4));
   }
-  const tracks = source.channels.map(({ sampler, target }) => {
+  // The arm transfer uses only skeletal channels. Facial morph targets belong to the source mesh.
+  const tracks = source.channels.filter(({ target }) => target.path !== 'weights').map(({ sampler, target }) => {
     const { input, output, interpolation = 'LINEAR' } = source.samplers[sampler];
     if (interpolation !== 'LINEAR' && interpolation !== 'STEP') throw new Error('Unsupported interpolation');
     const property = { rotation: 'quaternion', translation: 'position', scale: 'scale' }[target.path];
@@ -189,7 +196,9 @@ function retarget(file, id, base, avatar) {
   for (const time of times) {
     // Both drafts have a reset pose at the clip boundaries. Sample within
     // the relaxed lead-in/out to avoid a flick outward whenever playback loops.
-    const sampleTime = id === 'S004' ? time : Math.max(0.20, Math.min(clip.duration - 0.20, time));
+    const sampleTime = id === 'S005' || id === 'S006'
+      ? Math.max(0.20, Math.min(clip.duration - 0.20, time))
+      : time;
     mixer.setTime(sampleTime);
     const sourceCenter = center(source);
     for (const mapping of mappings) {
@@ -283,6 +292,6 @@ function write(base, clips, output) {
 mkdirSync(outputDir, { recursive: true });
 for (const [avatar, file] of [['linh', 'S001-vroid.glb'], ['khang', 'S001-snow.glb']]) {
   const base = load(path.join(assetDir, 'staging', file));
-  const clips = drafts.map((id) => retarget(load(path.join(assetDir, id + '.glb')), id, base, avatar));
+  const clips = Object.entries(drafts).map(([id, source]) => retarget(load(path.join(assetDir, source)), id, base, avatar));
   write(base, clips, path.join(outputDir, avatar + '-drafts.glb'));
 }
