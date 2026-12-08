@@ -4,10 +4,11 @@ import { AnimationMixer, Matrix4, Object3D, Quaternion, Vector3, VectorKeyframeT
 
 const [assetDir, outputDir, option] = process.argv.slice(2);
 if (!assetDir || !outputDir) throw new Error('Usage: node tools/retarget-sign-drafts.mjs <sign asset directory> <output directory>');
-if (option && option !== '--pilot-s002-s003') throw new Error('Unknown option: ' + option);
+if (option && !['--pilot-s002-s003', '--centered-s002-s003'].includes(option)) throw new Error('Unknown option: ' + option);
 const digits = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
 const sides = ['L', 'R'];
-const pilot = option === '--pilot-s002-s003';
+const pilot = option === '--pilot-s002-s003' || option === '--centered-s002-s003';
+const centeredPilot = option === '--centered-s002-s003';
 const drafts = pilot ? ['S002', 'S003'] : ['S004', 'S005', 'S006'];
 const position = (node) => node.getWorldPosition(new Vector3());
 const orientation = (node) => node.getWorldQuaternion(new Quaternion());
@@ -1029,7 +1030,9 @@ function retarget(file, id, base, avatar) {
       // Keep the source wrist relationship in the left palm's frame, scaled
       // by the avatar's palm size instead of its shoulder width or arm length.
       let contactGoal;
-      const contactWeight = id === 'S004' && t === target[1] ? s004ContactWeight(time) : 0;
+      const contactWeight = id === 'S004' && t === target[1] ? s004ContactWeight(time)
+        : centeredPilot && id === 'S003' && t === target[1]
+          ? easeBetween(time, 0.50, 0.67) * (1 - easeBetween(time, 1.82, 2.02)) : 0;
       if (contactWeight > 0) {
         const leftSource = source[0], leftTarget = target[0];
         contactGoal = position(s.hand).sub(position(leftSource.hand))
@@ -1107,7 +1110,7 @@ function retarget(file, id, base, avatar) {
           wrist.copy(base).lerp(lips.clone().sub(fingerOffset), reach);
         }
       }
-      if (style && reach === 0) {
+      if ((style || centeredPilot) && reach === 0) {
         const general = style?.wristLimit ?? WRIST_BEND_GENERAL;
         const limit = general + (Math.min(REST_WRIST, general) - general) * mapping.restWeight;
         hand = limitWrist(mapping, wrist, hand, thumbUp, null, limit);
@@ -1115,6 +1118,44 @@ function retarget(file, id, base, avatar) {
       if (bodyProxy && pass === 0) mapping.swivel = bestSwivel(mapping, wrist);
       solveArm(mapping, wrist, hand, false, thumbUp);
       plan.push({ side, mapping, wrist, hand, thumbUp, contactWeight, contactGoal });
+    }
+    if (centeredPilot) {
+      // Keep the original left/right movement relative to the torso, but translate the pair so the
+      // midpoint is centered in front of the target avatar during the main gesture.
+      const centerWeight = easeBetween(time, 0.20, 0.50) * (1 - easeBetween(time, clip.duration - 0.35, clip.duration - 0.10));
+      if (id === 'S003') {
+        // The reference has the right palm above the left. Bring the palm centers close during the
+        // contact phase while retaining a small part of their source-relative horizontal motion.
+        const contact = easeBetween(time, 0.50, 0.67) * (1 - easeBetween(time, 1.82, 2.02));
+        const [left, right] = plan;
+        for (const item of plan) solveArm(item.mapping, item.wrist, item.hand, false);
+        const palmCenter = (item) => position(item.mapping.t.hand).lerp(position(item.mapping.t.fingers[2][0]), 0.5);
+        const leftPalm = palmCenter(left), rightPalm = palmCenter(right);
+        const relative = rightPalm.clone().sub(leftPalm);
+        const goal = leftPalm.clone().add(new Vector3(
+          Math.max(-0.025, Math.min(0.025, relative.x)),
+          0.018,
+          Math.max(-0.025, Math.min(0.025, relative.z)),
+        ));
+        right.wrist.add(goal.sub(rightPalm).multiplyScalar(contact));
+      }
+      const midpointX = (plan[0].wrist.x + plan[1].wrist.x) / 2;
+      const shiftX = (targetCenter.x - midpointX) * centerWeight;
+      for (const item of plan) {
+        item.wrist.x += shiftX;
+      }
+      if (bodyProxy) {
+        // Translate both wrists together toward the camera to reduce sleeve/body intersection without
+        // pulling the two hands apart. The torso is an approximate collision proxy, not the skin mesh.
+        let bestPush = 0, bestDepth = Infinity;
+        for (let push = 0; push <= 0.16; push += 0.01) {
+          const depth = Math.max(...plan.map((item) => torsoDepth(item.mapping, item.wrist.clone().addScaledVector(forward, push))));
+          if (depth < bestDepth) { bestDepth = depth; bestPush = push; }
+          if (depth <= TOUCH) break;
+        }
+        for (const item of plan) item.wrist.addScaledVector(forward, bestPush * centerWeight);
+      }
+      for (const item of plan) item.hand = limitWrist(item.mapping, item.wrist, item.hand, item.thumbUp, null, 55);
     }
     if (separate) {
       // Move the whole outer (left) arm forward, wrist and elbow alike, so its forearm lies over the right
@@ -1261,5 +1302,5 @@ for (const [avatar, file] of [['linh', 'S001-vroid.glb'], ['khang', 'S001-snow.g
   const base = load(path.join(assetDir, 'staging', file));
   if (avatar === 'linh') lightLinhSkin(base.json);
   const clips = drafts.map((id) => retarget(load(path.join(assetDir, ...(pilot ? ['staging', id + '-technical-draft.glb'] : [id + '.glb']))), id, base, avatar));
-  write(base, clips, path.join(outputDir, avatar + (pilot ? '-s002-s003-pilot.glb' : '-drafts.glb')));
+  write(base, clips, path.join(outputDir, avatar + (centeredPilot ? '-s002-s003-centered.glb' : pilot ? '-s002-s003-pilot.glb' : '-drafts.glb')));
 }

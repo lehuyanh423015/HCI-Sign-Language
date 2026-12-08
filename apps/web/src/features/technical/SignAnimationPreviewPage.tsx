@@ -27,7 +27,7 @@ export function SignAnimationPreviewPage() {
   const masterDraft = build === 'S002' || build === 'S003';
   const isMaster = masterDraft && showMaster;
   const clip = build + '_MAIN';
-  const file = masterDraft ? (isMaster ? `${build.toLowerCase()}-technical-draft.glb` : `${selection === 'snow' ? 'khang' : 'linh'}-s002-s003-pilot.glb`) : greeting ? avatar.file : avatar.drafts;
+  const file = masterDraft ? (isMaster ? `${build.toLowerCase()}-technical-draft.glb` : `${selection === 'snow' ? 'khang' : 'linh'}-s002-s003-centered.glb`) : greeting ? avatar.file : avatar.drafts;
   return (
     <article>
       <div className="page-heading technical-heading">
