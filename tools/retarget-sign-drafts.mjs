@@ -2,11 +2,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { AnimationMixer, Matrix4, Object3D, Quaternion, Vector3, VectorKeyframeTrack, QuaternionKeyframeTrack, AnimationClip, LoopOnce, InterpolateDiscrete } from 'three';
 
-const [assetDir, outputDir] = process.argv.slice(2);
+const [assetDir, outputDir, option] = process.argv.slice(2);
 if (!assetDir || !outputDir) throw new Error('Usage: node tools/retarget-sign-drafts.mjs <sign asset directory> <output directory>');
+if (option && option !== '--pilot-s002-s003') throw new Error('Unknown option: ' + option);
 const digits = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
 const sides = ['L', 'R'];
-const drafts = ['S004', 'S005', 'S006'];
+const pilot = option === '--pilot-s002-s003';
+const drafts = pilot ? ['S002', 'S003'] : ['S004', 'S005', 'S006'];
 const position = (node) => node.getWorldPosition(new Vector3());
 const orientation = (node) => node.getWorldQuaternion(new Quaternion());
 
@@ -867,7 +869,7 @@ function retarget(file, id, base, avatar) {
   // torso and (S005) the forward shift of the outer arm; both are smoothed over time before the second pass
   // records the keys, so the arms do not jump between neighbouring solutions.
   const separate = Boolean(style) && id === 'S005';
-  const twoPass = Boolean(style);
+  const twoPass = Boolean(style) || (pilot && bodyProxy);
   const shifts = [];
   const swivels = mappings.map(() => []);
   const pushes = mappings.map(() => []);
@@ -1258,6 +1260,6 @@ mkdirSync(outputDir, { recursive: true });
 for (const [avatar, file] of [['linh', 'S001-vroid.glb'], ['khang', 'S001-snow.glb']]) {
   const base = load(path.join(assetDir, 'staging', file));
   if (avatar === 'linh') lightLinhSkin(base.json);
-  const clips = drafts.map((id) => retarget(load(path.join(assetDir, id + '.glb')), id, base, avatar));
-  write(base, clips, path.join(outputDir, avatar + '-drafts.glb'));
+  const clips = drafts.map((id) => retarget(load(path.join(assetDir, ...(pilot ? ['staging', id + '-technical-draft.glb'] : [id + '.glb']))), id, base, avatar));
+  write(base, clips, path.join(outputDir, avatar + (pilot ? '-s002-s003-pilot.glb' : '-drafts.glb')));
 }

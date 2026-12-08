@@ -20,12 +20,14 @@ export function SignAnimationPreviewPage() {
   const [selection, setSelection] = useState<keyof typeof avatars>('snow');
   const [build, setBuild] = useState<keyof typeof builds>('S001');
   const [mode, setMode] = useState<keyof typeof animations>('greeting');
+  const [showMaster, setShowMaster] = useState(false);
   const avatar = avatars[selection];
   const animation = animations[mode];
   const greeting = build === 'S001';
   const masterDraft = build === 'S002' || build === 'S003';
+  const isMaster = masterDraft && showMaster;
   const clip = build + '_MAIN';
-  const file = masterDraft ? `${build.toLowerCase()}-technical-draft.glb` : greeting ? avatar.file : avatar.drafts;
+  const file = masterDraft ? (isMaster ? `${build.toLowerCase()}-technical-draft.glb` : `${selection === 'snow' ? 'khang' : 'linh'}-s002-s003-pilot.glb`) : greeting ? avatar.file : avatar.drafts;
   return (
     <article>
       <div className="page-heading technical-heading">
@@ -38,13 +40,13 @@ export function SignAnimationPreviewPage() {
         <details><summary>Thông tin bản dựng và kiểm chứng</summary><dl className="preview-review-status" data-testid="sign-preview-review-status">
           <div><dt>ID</dt><dd>{build}</dd></div>
           <div><dt>Biến thể</dt><dd>{builds[build].variant}</dd></div>
-          <div><dt>Avatar</dt><dd>{masterDraft ? 'Master Avatar v1.0.0' : `${avatar.name} · ${avatar.model}`}</dd></div>
+          <div><dt>Avatar</dt><dd>{isMaster ? 'Master Avatar v1.0.0' : `${avatar.name} · ${avatar.model}`}</dd></div>
           <div><dt>Tệp mô hình</dt><dd>{file}</dd></div>
           <div><dt>Hoạt ảnh</dt><dd>{greeting ? animation.label : builds[build].label} · {clip}</dd></div>
-          <div><dt>Chuyển động</dt><dd>{masterDraft ? 'Bản dựng kỹ thuật trên Master Avatar' : greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
+          <div><dt>Chuyển động</dt><dd>{isMaster ? 'Bản dựng kỹ thuật trên Master Avatar' : masterDraft ? 'Bản chuyển rig thử nghiệm, cần rà soát tay và điểm chạm' : greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
           <div><dt>Ngôn ngữ</dt><dd>NOT YET TESTED</dd></div>
           <div><dt>Xuất bản</dt><dd>LOCAL STAGING ONLY — educational publication NOT APPROVED</dd></div>
-          <div><dt>Nguồn avatar</dt><dd>{masterDraft ? 'Master Avatar v1.0.0 của nhóm' : selection === 'snow'
+          <div><dt>Nguồn avatar</dt><dd>{isMaster ? 'Master Avatar v1.0.0 của nhóm' : selection === 'snow'
             ? <>Snow Rig (CC) Blender Foundation | <a href="https://studio.blender.org/characters/snow/v4/">studio.blender.org</a></>
             : 'VRoid Project'}</dd></div>
         </dl></details>
@@ -56,19 +58,24 @@ export function SignAnimationPreviewPage() {
         </select>
       </label>
       <div className="preview-picker">
-        {masterDraft ? <p>S002 và S003 hiện xem trên nhân vật Master Avatar của Huy Anh; chưa có bản Linh hoặc Khang.</p> : <fieldset className="preview-avatar-picker">
+        <fieldset className="preview-avatar-picker">
           <legend>Nhân vật</legend>
           <div className="preview-avatar-options">
             {(Object.keys(avatars) as (keyof typeof avatars)[]).map((id) => (
               <label className="preview-avatar-card" key={id}>
-                <input type="radio" name="preview-avatar" value={id} checked={selection === id}
-                  onChange={() => setSelection(id)} />
+                <input type="radio" name="preview-avatar" value={id} checked={!isMaster && selection === id}
+                  onChange={() => { setSelection(id); setShowMaster(false); }} />
                 <span className={`preview-avatar-initial preview-avatar-initial--${id}`} aria-hidden="true">{avatars[id].name[0]}</span>
                 <span><strong>{avatars[id].name}</strong><small>{avatars[id].model}</small></span>
               </label>
             ))}
+            {masterDraft && <label className="preview-avatar-card">
+              <input type="radio" name="preview-avatar" value="master" checked={isMaster} onChange={() => setShowMaster(true)} />
+              <span>Master Avatar (bản gốc)</span>
+            </label>}
           </div>
-        </fieldset>}
+        </fieldset>
+        {masterDraft && !isMaster && <p>Bản chuyển thử: cần kiểm tra kỹ cổ tay, tiếp xúc giữa hai bàn tay và tư thế trước khi sử dụng.</p>}
         {greeting && <label className="preview-animation-select">
           Hoạt ảnh
           <select value={mode} onChange={(event) => setMode(event.target.value as keyof typeof animations)}>
@@ -77,7 +84,7 @@ export function SignAnimationPreviewPage() {
         </label>}
       </div>
       <TechnicalViewer
-        key={`${build}:${selection}:${mode}`}
+        key={`${build}:${selection}:${mode}:${isMaster}`}
         modelUrl={`/models/technical/${file}`}
         clipName={clip}
         practice={greeting ? animation.practice : undefined}

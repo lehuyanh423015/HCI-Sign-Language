@@ -33,6 +33,10 @@ const assets = [
     destination: `${sign.toLowerCase()}-technical-draft.glb`,
   })),
   ...['linh', 'khang'].map((avatar) => ({
+    source: `assets/exports/signs/staging/${avatar}-s002-s003-pilot.glb`,
+    destination: `${avatar}-s002-s003-pilot.glb`,
+  })),
+  ...['linh', 'khang'].map((avatar) => ({
     source: `assets/exports/signs/staging/${avatar}-drafts.glb`,
     destination: `${avatar}-drafts.glb`,
   })),
