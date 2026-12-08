@@ -29,7 +29,7 @@
   font-family: 'Be Vietnam Pro', Inter, system-ui, sans-serif;
 }
 .theme-anime :is(.sidebar, .topbar, .mobile-nav) { background: var(--anime-paper); }
-.theme-anime :is(.brand, .sidebar a, .toolmenu a, .mobile-nav a) { color: var(--ink); }
+.theme-anime :is(.brand, .sidebar a, .mobile-nav a) { color: var(--ink); }
 .theme-anime :is(.sidebar, .mobile-nav) a.active {
   background: var(--anime-wash); color: var(--anime-action);
 }

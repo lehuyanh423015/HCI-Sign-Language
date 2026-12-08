@@ -5,9 +5,6 @@ import {
   House,
   BookOpen,
   History,
-  Box,
-  ScanFace,
-  FlaskConical,
   ChevronRight,
   UserRound,
   Sparkles,
@@ -27,15 +24,14 @@ const links = [
   { to: "/review", label: "Ôn tập", Icon: History },
   { to: "/progress", label: "Tiến độ", Icon: ChartNoAxesColumnIncreasing },
 ];
-const tools = [
-  { to: "/technical-sign-preview", label: "Bản mẫu ký hiệu", Icon: Box },
-  { to: "/technical-viewer", label: "Kiểm tra nhân vật", Icon: Hand },
+const directRouteLabels = [
+  { to: "/technical-sign-preview", label: "Bản mẫu ký hiệu" },
+  { to: "/technical-viewer", label: "Kiểm tra nhân vật" },
   {
     to: "/technical-facial-viewer",
     label: "Biểu cảm khuôn mặt",
-    Icon: ScanFace,
   },
-  { to: "/demo", label: "Mô phỏng ôn tập", Icon: FlaskConical },
+  { to: "/demo", label: "Mô phỏng ôn tập" },
 ];
 export function App() {
   const [profile, setProfile] = useState(() => {
@@ -82,7 +78,7 @@ export function App() {
   }, [path]);
   const group = path === '/phieu-luu/luyen-cung-linh' ? 'Luyện cùng Linh' :
     path === '/settings' ? 'Cài đặt' : path === '/about' ? 'Hướng dẫn' : path === '/profiles' ? 'Hồ sơ' :
-    [...navigation, ...tools].find((x) =>
+    [...navigation, ...directRouteLabels].find((x) =>
       x.to === "/" ? path === "/" : path.startsWith(x.to),
     )?.label ??
     (path.startsWith('/admin') ? 'Quản trị' : path === '/login' || path === '/register' ? 'Tài khoản' : path.startsWith("/results") ? "Kết quả" : "Kiểm tra nhận biết");
@@ -107,18 +103,6 @@ export function App() {
               </NavLink>
             ))}
           </nav>
-          <details
-            className="toolmenu"
-            open={tools.some((t) => t.to === path) || undefined}
-          >
-            <summary>Công cụ dự án</summary>
-            {tools.map(({ to, label, Icon }) => (
-              <NavLink key={to} to={to}>
-                <Icon />
-                {label}
-              </NavLink>
-            ))}
-          </details>
         </aside>
         <div className="stage">
           <header className="topbar signquest-topbar">
@@ -152,14 +136,6 @@ export function App() {
           <main id="content" tabIndex={-1}>
             {animatePage ? <div key={path} className="anime-page-enter"><AppRoutes anime /></div>
               : <AppRoutes anime={anime} />}
-            <details className="mobile-tools">
-              <summary>Công cụ dự án</summary>
-              {tools.map((t) => (
-                <Link key={t.to} to={t.to}>
-                  {t.label}
-                </Link>
-              ))}
-            </details>
           </main>
         </div>
         <nav className="mobile-nav" aria-label="Điều hướng di động">
