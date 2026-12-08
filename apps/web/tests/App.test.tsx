@@ -57,5 +57,8 @@ describe('application routes', () => {
     expect(html).toContain('LOCAL STAGING ONLY — educational publication NOT APPROVED');
     expect(html).toContain('s001-snow.glb');
     expect(html).toContain('AvatarSample_A (VRoid)');
+    for (const id of ['S001', 'S002', 'S003', 'S004', 'S005', 'S006']) {
+      expect(html).toContain(`value="${id}"`);
+    }
   });
 });

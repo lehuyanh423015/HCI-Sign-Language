@@ -9,6 +9,8 @@ const avatars = {
 
 const builds = {
   S001: { label: 'Xin chào', variant: 'Hà Nội' },
+  S002: { label: 'Cảm ơn', variant: 'Chờ xác nhận' },
+  S003: { label: 'Xin lỗi', variant: 'Chờ xác nhận' },
   S004: { label: 'Giúp đỡ', variant: 'Miền Bắc theo nhãn nguồn, chờ xác nhận' },
   S005: { label: 'Thương yêu', variant: 'Miền Bắc theo nhãn nguồn, chờ xác nhận' },
   S006: { label: 'Ăn', variant: 'Chưa xác định' },
@@ -21,8 +23,9 @@ export function SignAnimationPreviewPage() {
   const avatar = avatars[selection];
   const animation = animations[mode];
   const greeting = build === 'S001';
+  const masterDraft = build === 'S002' || build === 'S003';
   const clip = build + '_MAIN';
-  const file = greeting ? avatar.file : avatar.drafts;
+  const file = masterDraft ? `${build.toLowerCase()}-technical-draft.glb` : greeting ? avatar.file : avatar.drafts;
   return (
     <article>
       <div className="page-heading technical-heading">
@@ -35,13 +38,13 @@ export function SignAnimationPreviewPage() {
         <details><summary>Thông tin bản dựng và kiểm chứng</summary><dl className="preview-review-status" data-testid="sign-preview-review-status">
           <div><dt>ID</dt><dd>{build}</dd></div>
           <div><dt>Biến thể</dt><dd>{builds[build].variant}</dd></div>
-          <div><dt>Avatar</dt><dd>{avatar.name} · {avatar.model}</dd></div>
+          <div><dt>Avatar</dt><dd>{masterDraft ? 'Master Avatar v1.0.0' : `${avatar.name} · ${avatar.model}`}</dd></div>
           <div><dt>Tệp mô hình</dt><dd>{file}</dd></div>
           <div><dt>Hoạt ảnh</dt><dd>{greeting ? animation.label : builds[build].label} · {clip}</dd></div>
-          <div><dt>Chuyển động</dt><dd>{greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
+          <div><dt>Chuyển động</dt><dd>{masterDraft ? 'Bản dựng kỹ thuật trên Master Avatar' : greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
           <div><dt>Ngôn ngữ</dt><dd>NOT YET TESTED</dd></div>
           <div><dt>Xuất bản</dt><dd>LOCAL STAGING ONLY — educational publication NOT APPROVED</dd></div>
-          <div><dt>Nguồn avatar</dt><dd>{selection === 'snow'
+          <div><dt>Nguồn avatar</dt><dd>{masterDraft ? 'Master Avatar v1.0.0 của nhóm' : selection === 'snow'
             ? <>Snow Rig (CC) Blender Foundation | <a href="https://studio.blender.org/characters/snow/v4/">studio.blender.org</a></>
             : 'VRoid Project'}</dd></div>
         </dl></details>
@@ -53,7 +56,7 @@ export function SignAnimationPreviewPage() {
         </select>
       </label>
       <div className="preview-picker">
-        <fieldset className="preview-avatar-picker">
+        {masterDraft ? <p>S002 và S003 hiện xem trên nhân vật Master Avatar của Huy Anh; chưa có bản Linh hoặc Khang.</p> : <fieldset className="preview-avatar-picker">
           <legend>Nhân vật</legend>
           <div className="preview-avatar-options">
             {(Object.keys(avatars) as (keyof typeof avatars)[]).map((id) => (
@@ -65,7 +68,7 @@ export function SignAnimationPreviewPage() {
               </label>
             ))}
           </div>
-        </fieldset>
+        </fieldset>}
         {greeting && <label className="preview-animation-select">
           Hoạt ảnh
           <select value={mode} onChange={(event) => setMode(event.target.value as keyof typeof animations)}>

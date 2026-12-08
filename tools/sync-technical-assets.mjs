@@ -28,6 +28,10 @@ const assets = [
     source: 'assets/exports/signs/staging/S001-vroid.glb',
     destination: 's001-vroid.glb',
   },
+  ...['S002', 'S003'].map((sign) => ({
+    source: `assets/exports/signs/staging/${sign}-technical-draft.glb`,
+    destination: `${sign.toLowerCase()}-technical-draft.glb`,
+  })),
   ...['linh', 'khang'].map((avatar) => ({
     source: `assets/exports/signs/staging/${avatar}-drafts.glb`,
     destination: `${avatar}-drafts.glb`,
