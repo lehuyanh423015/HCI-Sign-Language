@@ -258,8 +258,8 @@
   ],
   "pilot": {
     "path": "assets/exports/signs/S006.glb",
-    "sha256": "9B38DDD36FE293C9F2B863CAA6A7D4409ECCB2C86550CFCABE26D8E2571237B9",
-    "size_bytes": 2321404,
+    "sha256": "1626309EB1CE7CBB36A37DB517212C638D1BEA8C3D6A6E2D5AB8463D596007C1",
+    "size_bytes": 2321856,
     "clip_names": [
       "S006_MAIN"
     ],

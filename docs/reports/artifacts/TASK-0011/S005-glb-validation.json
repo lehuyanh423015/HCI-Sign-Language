@@ -20,28 +20,28 @@
         },
         {
           "id": "source_reference",
-          "status": "NOT YET TESTED",
-          "actual": "NOT YET TESTED"
+          "status": "PASS",
+          "actual": "PASS"
         },
         {
           "id": "blender_source",
-          "status": "NOT YET TESTED",
-          "actual": null
+          "status": "PASS",
+          "actual": "blender/working/signs/S001/S001.blend"
         },
         {
           "id": "glb_export",
-          "status": "NOT YET TESTED",
-          "actual": null
+          "status": "PASS",
+          "actual": "assets/exports/signs/S001.glb"
         },
         {
           "id": "preview",
-          "status": "NOT YET TESTED",
-          "actual": null
+          "status": "PASS",
+          "actual": "docs/reports/artifacts/TASK-0011B/visual-review/S001-task-0011b-refined-1080p.mp4"
         },
         {
           "id": "no_accidental_approval",
           "status": "PASS",
-          "actual": "REFERENCE_PENDING"
+          "actual": "LINGUISTIC_REVIEW"
         }
       ]
     },
@@ -258,8 +258,8 @@
   ],
   "pilot": {
     "path": "assets/exports/signs/S005.glb",
-    "sha256": "E9ABBD8A5833E932C705EE664C0883C2787321A003F53FC60AC37EC0A1B78C13",
-    "size_bytes": 2356260,
+    "sha256": "65F84F2B40EDF3C54961DCD81469817ED61572FF130B95FC882487FE52F9CFE7",
+    "size_bytes": 2359348,
     "clip_names": [
       "S005_MAIN"
     ],
@@ -325,8 +325,11 @@
     "linguistic_status": "NOT YET TESTED"
   },
   "actual_sign_pilot": {
-    "status": "BLOCKED",
-    "reason": "No verified owner-provided VSL reference exists for S001-S006."
+    "status": "TECHNICAL_ACCEPTED",
+    "technical_review_status": "PASS",
+    "linguistic_review_status": "NOT YET TESTED",
+    "educational_publication_status": "NOT_APPROVED",
+    "classification": "TECHNICAL_DRAFT"
   },
   "checks": [
     {
@@ -341,28 +344,28 @@
     },
     {
       "id": "S001_source_reference",
-      "status": "NOT YET TESTED",
-      "actual": "NOT YET TESTED"
+      "status": "PASS",
+      "actual": "PASS"
     },
     {
       "id": "S001_blender_source",
-      "status": "NOT YET TESTED",
-      "actual": null
+      "status": "PASS",
+      "actual": "blender/working/signs/S001/S001.blend"
     },
     {
       "id": "S001_glb_export",
-      "status": "NOT YET TESTED",
-      "actual": null
+      "status": "PASS",
+      "actual": "assets/exports/signs/S001.glb"
     },
     {
       "id": "S001_preview",
-      "status": "NOT YET TESTED",
-      "actual": null
+      "status": "PASS",
+      "actual": "docs/reports/artifacts/TASK-0011B/visual-review/S001-task-0011b-refined-1080p.mp4"
     },
     {
       "id": "S001_no_accidental_approval",
       "status": "PASS",
-      "actual": "REFERENCE_PENDING"
+      "actual": "LINGUISTIC_REVIEW"
     },
     {
       "id": "S002_schema",

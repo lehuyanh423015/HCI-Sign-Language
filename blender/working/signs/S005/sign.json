@@ -2,26 +2,26 @@
   "schema_version": 1,
   "identity": {
     "sign_id": "S005",
-    "display_name": "yêu",
-    "gloss": "YÊU",
+    "display_name": "thương yêu",
+    "gloss": "THƯƠNG YÊU",
     "language_variant": "Biến thể miền Bắc theo nhãn B của bộ dữ liệu; chưa được người thành thạo xác nhận",
     "status": "REFERENCE_PENDING"
   },
   "reference": {
-    "reference_source": "QIPEDC, từ điển ngôn ngữ ký hiệu Việt Nam, qua bản sao Hugging Face Lakeserl/SignConnect",
-    "reference_url": "https://huggingface.co/datasets/Lakeserl/SignConnect",
+    "reference_source": "QIPEDC, từ điển ngôn ngữ ký hiệu Việt Nam",
+    "reference_url": "https://qipedc.moet.gov.vn/videos/W03373B.mp4",
     "reference_author": "QIPEDC",
     "reference_date": null,
     "reference_media": [
       "W03373B.mp4 (QIPEDC, nhãn \"thương yêu\"; không lưu trong repo)"
     ],
-    "reference_notes": "Bộ dữ liệu không có video riêng cho \"yêu\". Tạm dùng video \"thương yêu\", đoạn 1,00–3,10 giây: hai tay nắm bắt chéo ôm trước ngực. Các ứng viên khác: W04058B \"yêu mến (yêu quí)\", W03451 \"tình yêu\". Cần người thành thạo chọn biến thể đúng cho \"yêu\".",
+    "reference_notes": "Ký hiệu \"thương yêu\" theo video QIPEDC W03373B cùng nhãn, đoạn 1,00 đến 3,10 giây. Trước 2026-12-07 ký hiệu mang tên tạm \"yêu\"; theo phiếu nhận xét của Thảo ngày 2026-12-05, \"yêu\" là ký hiệu khác nên S005 đổi tên theo nhãn của video. Quan sát: hai tay nắm, đưa từ hai bên lên, bắt chéo ôm ngực, tay trái nằm ngoài; nắm tay áp ngực trên gần vai đối diện, cẳng tay áp ngực, khuỷu khép sát sườn; vai khuỳnh ra trước; giữ từ khoảng 1,6 đến 2,8 giây rồi hạ thành hai tay bắt chéo trước bụng. Đầu cúi và nghiêng, mắt nhắm từ khoảng 1,5 đến 2,6 giây, miệng mỉm cười. Tệp tải từ địa chỉ QIPEDC trên trùng từng byte với bản sao Hugging Face Lakeserl/SignConnect dùng ban đầu. Nhóm không làm thêm ký hiệu \"yêu\" riêng. Chưa xác nhận quyền sử dụng.",
     "source_verification_status": "NOT YET TESTED"
   },
   "production": {
     "master_avatar_version": "1.0.0",
     "master_avatar_sha256": "DCA77E3D11463C25B783310D057CFD64C38D04A6D89A0F181B27F9CA143C5FEC",
-    "animation_version": "0.2.0-draft",
+    "animation_version": "0.3.1-draft",
     "animation_file": "blender/working/signs/S005/S005.blend",
     "export_file": "assets/exports/signs/S005.glb",
     "animation_clips": [
@@ -33,14 +33,14 @@
     "technical_review_status": "NOT YET TESTED",
     "linguistic_review_status": "NOT YET TESTED",
     "reviewer": null,
-    "review_notes": "Bản nháp dựng tự động từ điểm mốc MediaPipe bằng blender/scripts/retarget_landmarks_to_sign.py; cần Huy Anh duyệt kỹ thuật, Thảo xác nhận nguồn và người thành thạo kiểm chứng.",
+    "review_notes": "Bản nháp dựng tự động từ điểm mốc MediaPipe bằng blender/scripts/retarget_landmarks_to_sign.py. Bản 0.3.0-draft: vị trí cổ tay và khuỷu trên mặt phẳng ảnh bám theo video, đo bằng thước lấy từ tư thế đứng nghỉ của người ký; độ sâu lấy từ tiếp xúc, nắm tay áp mặt áo, cẳng tay áp ngực; tay trái vắt phía trước tay phải; vai khuỳnh 20 độ trong đoạn ôm; đầu theo video với hệ số 1,0. Số đo theo từng frame ở evidence/retarget.json, mục body_contact. Cần Huy Anh duyệt kỹ thuật, Thảo xác nhận nguồn và người thành thạo kiểm chứng. Bản 0.3.1-draft (TASK-0031) thêm --thumb-pinch cho hai tay: ngón cái gập vắt qua nắm tay thay vì dựng lên; phần còn lại giữ nguyên 0.3.0-draft.",
     "approval_date": null
   },
   "non_manual_markers": {
     "nmm_targets": [],
     "eye_gaze": null,
-    "head_movement": "Xoay đầu lấy từ điểm mốc khuôn mặt, hệ số 0,7. Người ký nghiêng đầu và nhắm mắt trong video.",
+    "head_movement": "Xoay đầu lấy từ điểm mốc khuôn mặt, hệ số 1,0: đầu cúi và nghiêng trong đoạn ôm như video.",
     "jaw_movement": null,
-    "notes": "Tham chiếu có biểu cảm: nhắm mắt, nét mặt trìu mến. Chưa dựng NMM; chờ xác nhận biểu cảm có bắt buộc hay không."
+    "notes": "Tham chiếu có nhắm mắt và mỉm cười. Đã thử dựng nhắm mắt bằng NMM_EYE_BLINK_L/R, hiển thị đúng trong Blender, nhưng GLB xuất bằng export_sign_animation.py không giữ được đường cong này: track Morph Target chỉ còn 2 mốc ở đầu clip với giá trị sai, nên chưa đưa vào bản này; chờ Huy Anh xem bước export. Từ 2026-11-29, Action có thêm khóa 0 cho cả 6 Morph Target NMM_ ở frame đầu và cuối; trước đó GLB xuất ra mang trọng số mặc định 1 cho cả 6 biểu cảm."
   }
 }
