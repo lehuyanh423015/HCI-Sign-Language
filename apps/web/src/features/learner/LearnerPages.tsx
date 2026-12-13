@@ -20,7 +20,7 @@ export function PracticeHub() {
         <ClipboardList aria-hidden="true" />
         <h2>Kiểm tra nhận biết</h2>
         <p>Xem ký hiệu và chọn nghĩa phù hợp.</p>
-        {questions.length ? <Link className="primary" to="/quiz">Bắt đầu kiểm tra</Link> : <p>Đang chờ câu hỏi được duyệt.</p>}
+        <Link className="primary" to="/quiz">Bắt đầu kiểm tra</Link>
       </section>
       <section className="panel quest-panel">
         <History aria-hidden="true" />
