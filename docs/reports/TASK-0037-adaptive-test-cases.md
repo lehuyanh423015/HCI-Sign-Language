@@ -3,7 +3,7 @@
 - Ngày/múi giờ: 13/12/2026, Asia/Saigon.
 - Nhánh/base: feat/adaptive-test-cases / eab7024.
 - Phạm vi: cập nhật tài liệu ca kiểm thử cho bốn luật AD-01–AD-04 và lưu lịch sử liên quan; không sửa chức năng, không thực hiện nghiệm thu UI.
-- Tổng thể: PARTIAL — thiết kế tài liệu hoàn thành; chưa ghi kết quả chạy từng ca.
+- Tổng thể: PARTIAL — phiếu web và bộ ca kỹ thuật đã được soạn; chưa thực hiện nghiệm thu thủ công.
 
 ## Executive summary
 
@@ -19,11 +19,12 @@ Windows, Python 3.14 dùng để kiểm tra định dạng tài liệu. Không t
 
 ## Implemented changes
 
-Bảng mô tả 26 ca, tách demo khỏi tài khoản thật, làm rõ streak, priority, khoảng giãn 1/3/7 ngày, timezone, lưu trữ và dữ liệu cũ. TC-19/20 là yêu cầu theo hợp đồng, chưa khẳng định code hiện tại đáp ứng đầy đủ.
+Phiếu web có 10 ca với bước bấm cụ thể: 7 ca demo liên tiếp và 3 ca tài khoản khi học liệu đã duyệt. Giữ riêng 26 ca kỹ thuật trước đó; TC-19/20 là yêu cầu theo hợp đồng, chưa khẳng định code hiện tại đáp ứng đầy đủ. Không đánh đồng hồ sơ demo A/B với tài khoản đăng nhập.
 
 ## Created and modified files
 
 - docs/qa/ADAPTIVE_TEST_CASES.md
+- docs/qa/ADAPTIVE_TEST_CASES_TECHNICAL.md
 - docs/reports/TASK-0037-adaptive-test-cases.md
 
 ## Commands actually executed
@@ -42,13 +43,13 @@ Lần kiểm tra cấu trúc đầu gặp UnicodeEncodeError khi in thông báo 
 
 | Kiểm tra | Bằng chứng | Trạng thái |
 |---|---|---|
-| 26 mã TC liên tục, sáu bảng, hai cột trống | Python kiểm tra Markdown | PASS |
-| Chạy và ghi kết quả 26 ca | Chưa thực hiện trong task tài liệu | NOT YET TESTED |
+| 26 mã TC kỹ thuật và 10 ca web; hai cột kết quả để trống | Python kiểm tra Markdown | PASS |
+| Chạy và ghi kết quả từng ca | Chưa thực hiện trong task tài liệu | NOT YET TESTED |
 | Nghiệm thu trực tiếp trên web | Chờ học liệu, câu hỏi đã duyệt | NOT YET TESTED |
 
 ## Evidence and generated artifacts
 
-Tài liệu docs/qa/ADAPTIVE_TEST_CASES.md. Không tạo báo cáo kết quả thực thi riêng.
+Phiếu web docs/qa/ADAPTIVE_TEST_CASES.md và bộ kỹ thuật docs/qa/ADAPTIVE_TEST_CASES_TECHNICAL.md. Không tạo báo cáo kết quả thực thi riêng.
 
 ## Known issues and limitations
 
@@ -64,10 +65,14 @@ Một số ca UI yêu cầu học liệu và câu hỏi được duyệt; có th
 
 ## Owner manual acceptance checklist
 
-- [ ] Xem lại 26 ca và tiêu chí mong đợi với nhóm.
+- [ ] Xem lại các ca web và kỹ thuật với nhóm.
 - [ ] Khi chạy, điền kết quả thực tế, trạng thái và bằng chứng vào hai cột.
 - [ ] Đối chiếu các lỗi tìm được với TC tương ứng.
 
 ## Next recommended tasks
 
 Thực hiện các ca phù hợp, ghi kết quả thực tế; tiếp tục xây dựng câu hỏi khi có nội dung được kiểm chứng.
+
+## Bổ sung theo phản hồi người dùng
+
+Đã thay bảng chính bằng các bước thao tác cụ thể trên web, giữ lại bảng kỹ thuật ở tệp riêng. Các bước được đối chiếu source giao diện, chưa được chạy thủ công trong trình duyệt.

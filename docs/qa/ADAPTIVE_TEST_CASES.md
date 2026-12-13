@@ -1,76 +1,43 @@
-# Test case cho Rule-Based Adaptive Learning
+# Phiếu kiểm thử Adaptive Learning trên web
 
-- Người phụ trách: Đỗ Phương Thảo; phạm vi: bốn luật AD-01–AD-04 và lưu lịch sử liên quan.
-- Cơ sở: `docs/contracts/adaptive-contract.md`. Đây là kế hoạch kiểm thử, **không phải kết quả chạy test**. Hai cột kết quả thực tế và trạng thái được để trống theo yêu cầu để điền khi chạy từng ca. Các kiểm thử tự động đã có nhưng chưa được đối chiếu, ghi kết quả chính thức cho từng mã TC trong bảng này.
-- Mục tiêu: kiểm tra lịch sử trả lời, ưu tiên ôn, lịch ôn và tách biệt dữ liệu giữa hai người học. Quy tắc là demo, chưa chứng minh hiệu quả sư phạm.
+Người kiểm thử: ..............................  Ngày: ..............................  Trình duyệt: ..............................
 
-## Điều kiện chung
+Phiếu này hướng dẫn kiểm tra bằng thao tác trên web. Hai cột **Kết quả thực tế** và **Trạng thái** để trống để bạn điền khi thực sự kiểm tra. Các ca dùng chuyển động hình học để mô phỏng, không phải sáu ký hiệu thật và không xác nhận nội dung ngôn ngữ ký hiệu.
 
-- Các mã S001–S006 tồn tại; đây là ID kiểm thử, không khẳng định nội dung ký hiệu đã được duyệt.
-- Dùng hai hồ sơ demo `demo-a`, `demo-b` cho các ca core/demo; riêng ca tài khoản cần hai tài khoản thử A và B với `userId` do máy chủ cấp. Đây chỉ là ví dụ: tính năng hỗ trợ nhiều người học. Dữ liệu kiểm thử không chứa thông tin cá nhân.
-- Dùng thời gian cố định `T = 2026-12-10T10:00:00+07:00`. Trước T một giờ là `09:00`, sau T một giờ là `11:00`, cùng ngày và múi giờ.
-- Trừ khi ca kiểm thử nêu khác, lịch sử trống, dữ liệu hợp lệ và sign được chỉ định là S001. Kiểm tra các trường `userId`, `signId`, `correctStreak`, `wrongStreak`, `priority`, `lastResult`, `lastReviewedAt`, `nextReviewAt`.
-- Luôn truyền `now` cố định vào hàm; không dựa vào đồng hồ thực. `priority` càng lớn càng được ưu tiên. Theo policy demo hiện tại, sau 2/3/4 lần ôn đúng liên tiếp, hẹn ôn sau 1/3/7 ngày; từ lần thứ tư giữ 7 ngày. Policy cần nhóm xem xét, không khẳng định hiệu quả sư phạm.
+## Chuẩn bị
 
-## AD-01 — Đưa ký hiệu trả lời sai vào ôn tập
+1. Chạy web theo hướng dẫn của nhóm, rồi mở địa chỉ web hiện trong terminal. Nếu chạy trên cổng mặc định 5173 thì mở `http://localhost:5173/demo`; nếu terminal báo cổng khác, thay `5173` bằng cổng đó.
+2. Để bắt đầu với hồ sơ demo trống mà không ảnh hưởng dữ liệu đang dùng, mở một **cửa sổ ẩn danh mới** trên cùng trình duyệt và mở địa chỉ `/demo` ở cửa sổ đó. Giữ cửa sổ này mở trong suốt TC-W01–TC-W07: đóng tất cả cửa sổ ẩn danh có thể làm mất dữ liệu demo.
+3. Trên thanh đầu trang, tại **Hồ sơ minh họa**, chọn **Hồ sơ A**. Hồ sơ A/B trong phần này là hồ sơ demo trên thiết bị, không phải tài khoản đăng nhập. Nếu mục chọn chưa hiện, kiểm tra lại địa chỉ có `/demo` hoặc `?demo=1`.
+4. Đáp án mô phỏng: chấm đi trái–phải là **Theo chiều ngang**; chấm đi lên–xuống là **Theo chiều dọc**. Chọn đáp án còn lại để cố ý trả lời sai.
+5. Chạy các ca **TC-W01 đến TC-W07 theo thứ tự** vì ca sau dùng dữ liệu ca trước. Cột “Đến hạn hôm nay” là danh sách cần ôn; “Lịch sử trả lời” là phần bên dưới, có thể vẫn hiển thị các mục chưa đến hạn.
 
-| Mã | Dữ liệu ban đầu và thao tác | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
+Sau mỗi ca, ghi điều thực sự nhìn thấy và chọn **Đạt** nếu khớp hoàn toàn, **Không đạt** nếu khác, hoặc **Chưa kiểm tra** nếu bị chặn. Có thể ghi thêm ảnh chụp màn hình và lỗi vào cột kết quả.
+
+## Kiểm tra bằng hồ sơ mô phỏng
+
+| Mã / luật | Các bước bấm trên web | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
 |---|---|---|---|---|
-| TC-01 | `demo-a` chưa có S001; trả lời sai tại T. | Tạo một entry cho `demo-a`/S001; `wrongStreak=1`, `correctStreak=0`, `lastResult=wrong`, `lastReviewedAt=T`, `nextReviewAt=T`; S001 có thể được chọn ôn ngay. |  |  |
-| TC-02 | S001 của `demo-a` có `wrongStreak=1`, `correctStreak=0`; trả lời sai tại T. | Cập nhật entry hiện có, không tạo bản sao; `wrongStreak=2`, `correctStreak=0`, `lastResult=wrong`, `lastReviewedAt=T`, `nextReviewAt=T`. |  |  |
-| TC-03 | S001 của `demo-a` có `correctStreak=1`, `wrongStreak=0`; trả lời sai tại T. | `correctStreak=0`, `wrongStreak=1`, `lastResult=wrong`, `nextReviewAt=T`; việc sai làm ngắt chuỗi đúng. |  |  |
+| TC-W01 / AD-01 | 1. Ở Hồ sơ A, mở `/demo`, bấm **Bắt đầu mô phỏng** → **Bắt đầu**.<br>2. Với câu chấm chuyển động ngang, chọn **Theo chiều dọc** → **Xác nhận**.<br>3. Bấm **Câu tiếp theo**, trả lời đúng câu chuyển động dọc → **Xác nhận** → **Xem kết quả** → **Xem lịch ôn**. | Khi trả lời sai có thông báo chưa đúng. Trong **Đến hạn hôm nay**, có “Chuyển động ngang” kèm nút **Ôn ngay**; chuyển động dọc vừa trả lời đúng không nằm trong danh sách đến hạn. |  |  |
+| TC-W02 / AD-01 | 1. Trong lịch ôn Hồ sơ A sau TC-W01, bấm **Ôn ngay** ở “Chuyển động ngang” → **Bắt đầu**.<br>2. Chọn sai **Theo chiều dọc** → **Xác nhận** → **Xem kết quả** → **Xem lịch ôn**. | “Chuyển động ngang” vẫn có một dòng trong danh sách đến hạn và hiển thị **mức ưu tiên 2**; không có hai dòng trùng nhau trong cùng danh sách. |  |  |
+| TC-W03 / AD-02 | 1. Mở lại `/demo` ở cùng cửa sổ, giữ Hồ sơ A → **Bắt đầu mô phỏng** → **Bắt đầu**.<br>2. Trả lời đúng câu chuyển động ngang; bấm **Câu tiếp theo**.<br>3. Với chuyển động dọc, cố ý chọn **Theo chiều ngang** → **Xác nhận** → **Xem kết quả** → **Xem lịch ôn**. | Trong **Đến hạn hôm nay**, “Chuyển động ngang” đứng trước “Chuyển động dọc”: ngang có ưu tiên được giữ từ hai lần sai, dọc vừa sai một lần và hiển thị ưu tiên 1. |  |  |
+| TC-W04 / AD-03 | 1. Tại lịch ôn sau TC-W03, bấm **Ôn ngay** ở “Chuyển động ngang” → **Bắt đầu**.<br>2. Chọn đúng **Theo chiều ngang** → **Xác nhận** → **Xem kết quả** → **Xem lịch ôn**. | “Chuyển động ngang” vẫn còn trong **Đến hạn hôm nay**, vì mới ôn đúng một lần. Phần lịch sử ghi lần gần nhất là **Đúng**. |  |  |
+| TC-W05 / AD-03 | 1. Tiếp TC-W04, bấm lại **Ôn ngay** ở “Chuyển động ngang” → **Bắt đầu**.<br>2. Chọn đúng **Theo chiều ngang** → **Xác nhận** → **Xem kết quả** → **Xem lịch ôn**. | “Chuyển động ngang” không còn trong **Đến hạn hôm nay**, nhưng còn trong **Lịch sử trả lời**, với ngày hẹn ôn là ngày tiếp theo theo giờ địa phương. “Chuyển động dọc” vẫn đến hạn. |  |  |
+| TC-W06 / AD-04 | 1. Trong cùng cửa sổ, mở `/demo`, đổi sang **Hồ sơ B** trên thanh đầu trang.<br>2. Bấm **Lịch ôn minh họa**. | B không thấy lịch sử của A. Với cửa sổ ẩn danh mới và B chưa học, trang báo **Bạn chưa có lịch sử học**. |  |  |
+| TC-W07 / AD-04 | 1. Ở Hồ sơ B, mở `/demo` → **Bắt đầu mô phỏng** → **Bắt đầu**.<br>2. Trả lời đúng chuyển động ngang; trả lời sai chuyển động dọc → **Xem kết quả** → **Xem lịch ôn**.<br>3. Đổi sang Hồ sơ A và xem lịch ôn; nhấn **F5** để tải lại.<br>4. Đổi lại Hồ sơ B và xem lịch ôn. | B có chuyển động dọc cần ôn. A vẫn có dữ liệu riêng từ các ca trước; sau F5 dữ liệu A còn. Đổi lại B vẫn thấy dữ liệu riêng của B. |  |  |
 
-## AD-02 — Tăng ưu tiên khi sai liên tiếp
+## Kiểm tra bằng tài khoản thật
 
-| Mã | Dữ liệu ban đầu và thao tác | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
+Chỉ chạy phần này khi web có câu hỏi và ký hiệu **đã được duyệt**, có hai tài khoản thử A/B và cả hai kết nối cùng máy chủ. Hồ sơ demo A/B ở trên không thay thế tài khoản đăng nhập. Nên dùng tài khoản thử, không cần xóa lịch sử hiện có của bất kỳ người dùng nào.
+
+| Mã / luật | Các bước bấm trên web | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
 |---|---|---|---|---|
-| TC-04 | `demo-a`: S001 sai một lần, S002 sai hai lần; cả hai đến hạn tại T; tạo danh sách ôn tại T. | `priority(S002) > priority(S001)`; S002 đứng trước S001; cả hai priority không âm. |  |  |
-| TC-05 | `demo-a`: S001 đã sai một lần và đến hạn; ghi nhận sai lần hai rồi tính lại danh sách tại T. | `wrongStreak` tăng lên 2; ưu tiên của S001 cao hơn ưu tiên của chính nó ở trạng thái sai một lần; priority không âm. |  |  |
-| TC-06 | Tạo các candidate hợp lệ với chuỗi sai và đúng khác nhau, gồm trường hợp sau khi đã giảm ưu tiên. | Mọi giá trị priority đều lớn hơn hoặc bằng 0; không tự quy định điểm số cụ thể. |  |  |
+| TC-W08 / AD-01, AD-04 | 1. Đăng nhập tài khoản thử A.<br>2. Vào **Luyện tập** → **Kiểm tra nhận biết**, chọn một câu đã duyệt và cố ý trả lời sai → **Xác nhận**.<br>3. Hoàn tất lượt kiểm tra → **Xem lịch ôn**. | Ký hiệu vừa trả lời sai xuất hiện trong danh sách đến hạn của tài khoản A. |  |  |
+| TC-W09 / lưu lịch sử | 1. Sau TC-W08, bấm **Tài khoản** → **Đăng xuất**.<br>2. Đăng nhập lại bằng tài khoản A.<br>3. Vào **Ôn tập** và tìm ký hiệu vừa trả lời sai. | Lịch sử và mục cần ôn của A vẫn còn sau khi đăng nhập lại. |  |  |
+| TC-W10 / AD-04 | 1. Sau TC-W09, đăng xuất A.<br>2. Đăng nhập B, vào **Ôn tập**, quan sát lịch sử riêng của B.<br>3. Đăng xuất B, đăng nhập lại A, vào **Ôn tập**. | B chỉ thấy lịch sử của B, không tự xuất hiện kết quả vừa tạo riêng cho A. Khi đăng nhập lại A, kết quả của A vẫn còn. Nếu B đã có lịch sử từ trước, so sánh với lịch sử trước khi thử thay vì mặc định B trống. |  |  |
 
-## AD-03 — Giãn lịch khi đúng liên tiếp trong phiên ôn
+## Giới hạn và kiểm tra kỹ thuật
 
-| Mã | Dữ liệu ban đầu và thao tác | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
-|---|---|---|---|---|
-| TC-07 | `demo-a` ôn S001 đang có `wrongStreak=2`, `correctStreak=0`, đến hạn tại T; trả lời đúng một lần. | `correctStreak=1`, `wrongStreak=0`, `lastResult=correct`; giữ nguyên priority trước đó và `nextReviewAt=T` vì chưa đủ hai lần ôn đúng. |  |  |
-| TC-08 | Tiếp TC-07: trả lời đúng lần thứ hai liên tiếp trong phiên ôn tại thời gian T2. | `correctStreak=2`, `wrongStreak=0`, `priority=0`; `nextReviewAt=T2+1 ngày` theo policy demo. |  |  |
-| TC-09 | Trong phiên ôn, chuỗi trả lời là đúng → sai → đúng. | Khi sai, `correctStreak` về 0 theo AD-01; sau câu đúng cuối chuỗi đúng mới là 1, không áp dụng điều kiện hai câu đúng liên tiếp. |  |  |
-| TC-10 | Dùng core rule ghi nhận lần lượt các lần ôn đúng liên tiếp thứ 2, 3 và 4 tại T; so sánh thời điểm hẹn sau mỗi lần. | `nextReviewAt` lần lượt là T+1, T+3 và T+7 ngày; từ lần đúng thứ 4 trở đi giữ T+7 ngày. So sánh thời điểm thực với ISO có múi giờ. |  |  |
-
-## AD-04 — Lập danh sách ôn theo người và thời điểm
-
-| Mã | Dữ liệu ban đầu và thao tác | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
-|---|---|---|---|---|
-| TC-11 | `demo-a`: S001 đến hạn 09:00, S002 đến hạn đúng T, S003 đến hạn 11:00; lập danh sách tại T. | Có S001 và S002, kể cả biên `nextReviewAt == T`; không có S003. |  |  |
-| TC-12 | S001 của `demo-a` có `nextReviewAt=null`, `priority=1`; S002 có `priority=1` và đến hạn tại T. Lập danh sách tại T. | Có S001 trong danh sách vì priority lớn hơn 0; mục chưa có ngày đứng trước mục có ngày khi cùng priority. |  |  |
-| TC-13 | `demo-a`: S001 priority cao hơn S002; cả hai đến hạn, S001 đến hạn muộn hơn S002. | S001 đứng trước S002 vì priority là tiêu chí sắp xếp đầu tiên. |  |  |
-| TC-14 | `demo-a`: S001 và S002 cùng priority; S001 đến hạn 09:00, S002 đến hạn T. | S001 đứng trước S002 vì đến hạn sớm hơn khi cùng priority. |  |  |
-| TC-15 | S001 của `demo-a` đã đến hạn; S002 của `demo-b` cũng đến hạn. Lần lượt tạo danh sách cho từng người tại T. | Danh sách `demo-a` chỉ chứa S001 của A; danh sách `demo-b` chỉ chứa S002 của B; không lẫn dữ liệu. |  |  |
-| TC-16 | Cùng S001: `demo-a` sai hai lần; `demo-b` chỉ sai một lần. Lưu và tải lại từng người, sau đó lập hai danh sách. | Mỗi người giữ streak và priority tính từ lịch sử riêng; việc cập nhật A không đổi dữ liệu B, kể cả sau tải lại. |  |  |
-| TC-17 | `demo-a`: entry đến hạn `2026-12-10T03:00:00Z`; gọi với T `2026-12-10T10:00:00+07:00`. | Entry được chọn vì hai timestamp là cùng thời điểm; so sánh theo thời điểm thực, không so chuỗi văn bản đơn thuần. |  |  |
-
-## Dữ liệu và lưu trữ liên quan
-
-| Mã | Dữ liệu ban đầu và thao tác | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
-|---|---|---|---|---|
-| TC-18 | Lưu entry của A; tải lại adapter với cùng userId. | Dữ liệu được khôi phục đúng từ namespace `hci-vsl:adaptive:v1:demo-a`, envelope có `version`, `updatedAt` và `entries`. |  |  |
-| TC-19 | Storage chứa JSON hỏng, thiếu trường hoặc sai version. | Không crash; khởi tạo lịch sử rỗng, giữ raw value trong memory/log development và báo UI lịch sử đã reset; không âm thầm coi dữ liệu hỏng là hợp lệ. |  |  |
-| TC-20 | Gửi kết quả không hợp lệ, timestamp sai, streak âm hoặc signId không tồn tại. | Báo validation error; không ghi storage và không làm thay đổi dữ liệu hợp lệ trước đó. |  |  |
-| TC-21 | Truyền entry hợp lệ vào core rule; lưu lại bản sao đầu vào trước khi gọi. | Đầu vào không bị mutate; kết quả là object mới. |  |  |
-| TC-22 | Qua UI, A trả lời sai, đóng/mở lại, mở danh sách ôn; lặp với B. | UI → adapter → core rule → LocalStorage hoạt động; mỗi người thấy lịch sử và danh sách của mình. Chỉ dùng fixture kỹ thuật hoặc nội dung được duyệt theo chính sách của dự án. |  |  |
-
-## Các ca bổ sung cho phiên bản có tài khoản
-
-| Mã | Dữ liệu ban đầu và thao tác | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
-|---|---|---|---|---|
-| TC-23 | Hai tài khoản thử A và B có cùng S001; A sai hai lần, B sai một lần. Đăng xuất và đăng nhập lại từng tài khoản. | Mỗi tài khoản chỉ thấy tiến độ của mình; A có `wrongStreak=2`, B có `wrongStreak=1`. Lịch sử đã lưu thành công được máy chủ trả về sau đăng nhập. |  |  |
-| TC-24 | Mục đang có `wrongStreak=2`, `priority=2`; trả lời đúng một lần trong phiên ôn. | `wrongStreak=0`, `correctStreak=1`, priority vẫn là 2; chưa lùi lịch một ngày. |  |  |
-| TC-25 | Lịch sử cũ chưa có trường `priority`, có `wrongStreak=2`; tạo danh sách và ôn đúng một lần. | Danh sách dùng giá trị ưu tiên ban đầu là 2; sau khi ôn đúng một lần `wrongStreak=0` và priority vẫn là 2. |  |  |
-| TC-26 | S001 đúng khi học thường, chưa từng sai, `nextReviewAt=null`, `priority=0`; tạo danh sách ôn. | Không đưa S001 vào danh sách ôn chỉ vì ngày ôn đang để trống. |  |  |
-
-## Cách ghi kết quả và các điểm cần theo dõi
-
-1. Mỗi lần chạy ghi mã case, ngày, môi trường, kết quả thực tế, PASS/FAIL và bằng chứng; chỉ điền PASS khi đã thực sự chạy và kết quả khớp.
-2. TC-19 và TC-20 mô tả yêu cầu kiểm tra lỗi theo hợp đồng, không giả định bản hiện tại đã đáp ứng đầy đủ. Cần ghi rõ lớp kiểm tra (UI, API, core hoặc storage) khi chạy và báo lỗi nếu kết quả khác kỳ vọng.
-3. TC-18 và TC-22 dùng hồ sơ demo; TC-23 kiểm tra tài khoản thật qua máy chủ SQLite, có bản sao LocalStorage theo tài khoản. Không coi hai luồng lưu là một.
-4. Khoảng ngày và công thức priority ở đây phản ánh policy demo đã triển khai; nhóm cần xác nhận trước khi dùng làm tiêu chí chính thức. Migration version cũ chưa có policy cụ thể.
+- Lịch ôn trên giao diện chỉ hiển thị **ngày**, không hiển thị giờ/phút hẹn ôn. Mức ưu tiên cũng không được hiển thị sau mọi trạng thái; không kết luận các giá trị ẩn chỉ từ giao diện.
+- Kiểm tra chính xác thời điểm đến hạn, múi giờ, dữ liệu hỏng, version, giá trị âm, dữ liệu cũ hay khoảng 3/7 ngày cần kiểm thử kỹ thuật hoặc chờ đến ngày tương ứng. Các ca đó được giữ trong [bộ kiểm thử kỹ thuật](ADAPTIVE_TEST_CASES_TECHNICAL.md).
+- Khoảng 1/3/7 ngày là chính sách demo của bản hiện tại, chưa chứng minh hiệu quả sư phạm. Việc thử giao diện ở đây không thay thế kiểm chứng nội dung ký hiệu.
