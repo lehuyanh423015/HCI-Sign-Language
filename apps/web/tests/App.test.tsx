@@ -3,6 +3,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { LearningProvider } from '../src/app/LearningState';
 import { AppRoutes } from '../src/app/AppRoutes';
+import { TechnicalViewerPage } from '../src/features/technical/TechnicalViewerPage';
+import { TechnicalFacialViewerPage } from '../src/features/technical/TechnicalFacialViewerPage';
+import { SignAnimationPreviewPage } from '../src/features/technical/SignAnimationPreviewPage';
 
 function renderRoute(path: string) {
   return renderToStaticMarkup(
@@ -10,6 +13,10 @@ function renderRoute(path: string) {
       <LearningProvider profile="demo-a"><AppRoutes /></LearningProvider>
     </MemoryRouter>,
   );
+}
+
+function renderViewer(view: React.ReactNode) {
+  return renderToStaticMarkup(<MemoryRouter><LearningProvider profile="demo-a">{view}</LearningProvider></MemoryRouter>);
 }
 
 describe('application routes', () => {
@@ -22,23 +29,25 @@ describe('application routes', () => {
     expect(html).not.toContain('<h2>S001</h2>');
   });
 
-  it('renders account entry points and public demo routes', () => {
+  it('keeps account entry points public and protects demo routes', () => {
     expect(renderRoute('/login')).toContain('Đăng nhập');
     expect(renderRoute('/register')).toContain('Tạo tài khoản');
-    expect(renderRoute('/quiz?demo=1')).toContain('Kiểm tra minh họa');
-    expect(renderRoute('/review?demo=1')).toContain('Lịch ôn minh họa');
+    expect(renderRoute('/quiz?demo=1')).not.toContain('Kiểm tra minh họa');
+    expect(renderRoute('/review?demo=1')).not.toContain('Lịch ôn minh họa');
+    expect(renderRoute('/lessons')).not.toContain('Thư viện bài học');
+    expect(renderRoute('/technical-sign-preview')).not.toContain('S001 — Xin chào');
     expect(renderRoute('/admin')).not.toContain('Quản trị học liệu');
   });
 
   it('renders the isolated technical viewer warning and controls', () => {
-    const html = renderRoute('/technical-viewer');
+    const html = renderViewer(<TechnicalViewerPage />);
     expect(html).toContain('TECHNICAL TEST - NOT VERIFIED SIGN LANGUAGE');
     expect(html).toContain('Neutral educational avatar prototype');
     expect(html).toContain('Cận cảnh tay phải');
   });
 
   it('renders the isolated facial viewer warning and actual control surface', () => {
-    const html = renderRoute('/technical-facial-viewer');
+    const html = renderViewer(<TechnicalFacialViewerPage />);
     expect(html).toContain('TECHNICAL FACIAL TEST — NOT VERIFIED SIGN LANGUAGE');
     expect(html).toContain('Facial &amp; non-manual marker foundation');
     expect(html).toContain('Morph Targets');
@@ -47,7 +56,7 @@ describe('application routes', () => {
   });
 
   it('renders the isolated S001 technical draft without publishing approved lesson content', () => {
-    const html = renderRoute('/technical-sign-preview');
+    const html = renderViewer(<SignAnimationPreviewPage />);
     expect(html).toContain('S001 — Xin chào');
     expect(html).toContain('Chờ xác minh ngôn ngữ');
     expect(html).toContain('Snow v4.2');

@@ -41,8 +41,10 @@ export function AccountPage({ registering }: { registering: boolean }) {
   const navigate = useNavigate();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const requested = state?.returnTo;
+  const safeReturn = typeof requested === 'string' && /^\/(?![\\/])/.test(requested) && !requested.includes('\\') ? requested : null;
   if (loading) return <p role="status">Đang kiểm tra phiên đăng nhập…</p>;
-  if (user) return <Navigate to={user.role === 'admin' ? '/admin' : '/'} replace />;
+  if (user) return <Navigate to={safeReturn ?? (user.role === 'admin' ? '/admin' : '/')} replace />;
   const title = registering ? 'Tạo tài khoản' : 'Đăng nhập';
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,9 +55,7 @@ export function AccountPage({ registering }: { registering: boolean }) {
       const { user } = await writeApi<Session>(registering ? 'register' :  'login', 'POST', { email: fields.get('email'), password: fields.get('password') });
       if (!user) throw new Error('Không tạo được phiên đăng nhập.');
       setUser(user);
-      const requested = state?.returnTo;
-      const safe = typeof requested === 'string' && /^\/(?![\\/])/.test(requested) && !requested.includes('\\');
-      navigate(safe ? requested : user.role === 'admin' ? '/admin' : '/', { replace: true });
+      navigate(safeReturn ?? (user.role === 'admin' ? '/admin' : '/'), { replace: true });
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Có lỗi xảy ra. Hãy thử lại.');
     } finally { setBusy(false); }
