@@ -705,3 +705,6 @@ main fieldset {
 .admin-table thead { background: #eef6f2; }
 .admin-table tbody th { font-weight: 600; overflow-wrap: anywhere; min-width: 170px; }
 .admin-table time { white-space: nowrap; }
+
+.recognition-viewers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; margin: 1rem 0; }
+.recognition-viewer { min-width: 0; }

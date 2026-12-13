@@ -23,6 +23,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { VRM } from '@pixiv/three-vrm';
 import { usePreferences } from '../../app/Preferences';
+import { matchLinhSkin } from './linhSkin';
 
 export const TECHNICAL_MODEL_URL = '/models/technical/technical-hand-test-neutral.glb';
 export const TECHNICAL_CLIP_NAME = 'TECH_HAND_CONTROL_TEST';
@@ -237,7 +238,7 @@ export function TechnicalViewer({
       if (disposed) return;
       loader.load(
       modelUrl,
-      (gltf) => {
+      async (gltf) => {
         if (disposed) {
           disposeModel(gltf.scene);
           return;
@@ -254,6 +255,17 @@ export function TechnicalViewer({
           return;
         }
         const clip = practice ? practiceClip(sourceClip, practice) : sourceClip;
+        try {
+          await matchLinhSkin(gltf, modelUrl);
+        } catch {
+          if (!disposed) {
+            setStatus('error');
+            setStatusMessage('Không thể hiển thị màu da nhân vật.');
+          }
+          disposeModel(gltf.scene);
+          return;
+        }
+        if (disposed) { disposeModel(gltf.scene); return; }
         modelRef.current = gltf.scene;
         scene.add(gltf.scene);
         setDuration(clip.duration);

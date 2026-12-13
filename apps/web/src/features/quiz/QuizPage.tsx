@@ -11,6 +11,7 @@ import { demoQuestions, demoTitle, type Question } from "../lessons/catalog";
 import { DataMessage } from "../lessons/LessonPage";
 import { TechnicalViewer } from "../../components/viewer/TechnicalViewer";
 import { dueEntries } from "../adaptive/history";
+import { RecognitionQuestions } from "./RecognitionQuestions";
 
 type Result = { question: string; sign: string; correct: boolean };
 export function DemoPage() {
@@ -76,6 +77,7 @@ export function QuizPage() {
     ? reviewOrder.findIndex((e) => e.signId === a.signId) - reviewOrder.findIndex((e) => e.signId === b.signId)
     : 0);
   const [queue, setQueue] = useState<Question[] | null>(null);
+  if (!demo && !review && !s.loading && !s.error && !s.questions.length) return <RecognitionQuestions />;
   return (
     <>
       <h1>{demo ? "Kiểm tra minh họa" : "Kiểm tra nhận biết"}</h1>
