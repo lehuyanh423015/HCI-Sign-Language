@@ -316,10 +316,6 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Cả hai hoạt ảnh"
-      },
-      {
-        "id": "D",
         "label": "Không hoạt ảnh nào"
       }
     ],
@@ -345,10 +341,6 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Cả hai hoạt ảnh"
-      },
-      {
-        "id": "D",
         "label": "Không hoạt ảnh nào"
       }
     ],
@@ -374,16 +366,12 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Cả hai hoạt ảnh"
-      },
-      {
-        "id": "D",
         "label": "Không hoạt ảnh nào"
       }
     ],
-    "correctChoiceId": "A",
+    "correctChoiceId": "C",
     "clips": [
-      "S003",
+      "S001",
       "S002"
     ]
   },
@@ -403,10 +391,6 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Cả hai hoạt ảnh"
-      },
-      {
-        "id": "D",
         "label": "Không hoạt ảnh nào"
       }
     ],
@@ -432,10 +416,6 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Cả hai hoạt ảnh"
-      },
-      {
-        "id": "D",
         "label": "Không hoạt ảnh nào"
       }
     ],
@@ -461,17 +441,13 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Cả hai hoạt ảnh"
-      },
-      {
-        "id": "D",
         "label": "Không hoạt ảnh nào"
       }
     ],
-    "correctChoiceId": "B",
+    "correctChoiceId": "C",
     "clips": [
       "S005",
-      "S006"
+      "S004"
     ]
   }
 ] as const;

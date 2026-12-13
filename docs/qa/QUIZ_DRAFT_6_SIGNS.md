@@ -2,7 +2,7 @@
 
 - Người soạn: Đỗ Phương Thảo. Trạng thái: **DỰ THẢO – CHỜ KIỂM CHỨNG**.
 - Phạm vi: 18 câu, mỗi ký hiệu 3 câu: nhận biết hoạt ảnh, tình huống và so sánh. Mục đích: hỏi người học nhận biết nghĩa của hoạt ảnh tương ứng. Mỗi câu chỉ dùng hoạt ảnh sau khi được người kiểm chứng duyệt.
-- Mỗi câu có 4 lựa chọn và 1 đáp án dự kiến. Nhãn đáp án là giả định theo danh sách ký hiệu của nhóm, **chưa phải xác nhận chuyên môn**.
+- Mỗi câu có 1 đáp án dự kiến; câu nhận biết và tình huống có 4 lựa chọn, câu so sánh có 3 lựa chọn. Nhãn đáp án là giả định theo danh sách ký hiệu của nhóm, **chưa phải xác nhận chuyên môn**.
 - Những gợi ý dưới đây chỉ là lời nhắc quan sát để lấy ý kiến, chưa phải mô tả hướng dẫn đã duyệt. Cần người am hiểu ngôn ngữ ký hiệu xác nhận từng động tác, đáp án, khả năng gây nhầm và biến thể trước khi xuất bản.
 - Nguồn liên kết được nhóm chọn để đối chiếu, không khẳng định từng video/hoạt ảnh đã khớp. Với video YouTube, chưa xác định mốc thời gian chính xác. Không dùng video thay thế kiểm chứng bởi người phù hợp.
 
@@ -196,8 +196,7 @@ D. Xin chào
 
 A. Chỉ hoạt ảnh 1<br>
 B. Chỉ hoạt ảnh 2<br>
-C. Cả hai hoạt ảnh<br>
-D. Không hoạt ảnh nào
+C. Không hoạt ảnh nào
 
 **Đáp án dự kiến:** A. Chỉ hoạt ảnh 1.
 
@@ -211,8 +210,7 @@ D. Không hoạt ảnh nào
 
 A. Chỉ hoạt ảnh 1<br>
 B. Chỉ hoạt ảnh 2<br>
-C. Cả hai hoạt ảnh<br>
-D. Không hoạt ảnh nào
+C. Không hoạt ảnh nào
 
 **Đáp án dự kiến:** B. Chỉ hoạt ảnh 2.
 
@@ -226,14 +224,13 @@ D. Không hoạt ảnh nào
 
 A. Chỉ hoạt ảnh 1<br>
 B. Chỉ hoạt ảnh 2<br>
-C. Cả hai hoạt ảnh<br>
-D. Không hoạt ảnh nào
+C. Không hoạt ảnh nào
 
-**Đáp án dự kiến:** A. Chỉ hoạt ảnh 1.
+**Đáp án dự kiến:** C. Không hoạt ảnh nào.
 
-**Gợi ý quan sát dự thảo:** Quan sát vị trí, hình dạng bàn tay và hướng chuyển động; so sánh hai hoạt ảnh, sau đó nhờ người kiểm chứng xác nhận đặc điểm phân biệt giữa “Xin lỗi” và “Cảm ơn”.
+**Gợi ý quan sát dự thảo:** Quan sát vị trí, hình dạng bàn tay và hướng chuyển động; so sánh hai hoạt ảnh, sau đó nhờ người kiểm chứng xác nhận đặc điểm phân biệt giữa “Xin lỗi”, “Xin chào” và “Cảm ơn”.
 
-**Ghi chú cho người soạn:** Hoạt ảnh 1 = S003; hoạt ảnh 2 = S002. Chỉ ghép cặp sau khi cả hai hoạt ảnh được duyệt và xác nhận khác nghĩa. Thông tin gán mã và đáp án chỉ dành cho người soạn.
+**Ghi chú cho người soạn:** Hoạt ảnh 1 = S001; hoạt ảnh 2 = S002; không có hoạt ảnh S003. Chỉ ghép cặp sau khi cả hai hoạt ảnh được duyệt và xác nhận khác nghĩa. Thông tin gán mã và đáp án chỉ dành cho người soạn.
 
 ## Q016 — Giúp đỡ (S004) — So sánh hoạt ảnh
 
@@ -241,8 +238,7 @@ D. Không hoạt ảnh nào
 
 A. Chỉ hoạt ảnh 1<br>
 B. Chỉ hoạt ảnh 2<br>
-C. Cả hai hoạt ảnh<br>
-D. Không hoạt ảnh nào
+C. Không hoạt ảnh nào
 
 **Đáp án dự kiến:** B. Chỉ hoạt ảnh 2.
 
@@ -256,8 +252,7 @@ D. Không hoạt ảnh nào
 
 A. Chỉ hoạt ảnh 1<br>
 B. Chỉ hoạt ảnh 2<br>
-C. Cả hai hoạt ảnh<br>
-D. Không hoạt ảnh nào
+C. Không hoạt ảnh nào
 
 **Đáp án dự kiến:** A. Chỉ hoạt ảnh 1.
 
@@ -271,14 +266,13 @@ D. Không hoạt ảnh nào
 
 A. Chỉ hoạt ảnh 1<br>
 B. Chỉ hoạt ảnh 2<br>
-C. Cả hai hoạt ảnh<br>
-D. Không hoạt ảnh nào
+C. Không hoạt ảnh nào
 
-**Đáp án dự kiến:** B. Chỉ hoạt ảnh 2.
+**Đáp án dự kiến:** C. Không hoạt ảnh nào.
 
-**Gợi ý quan sát dự thảo:** Quan sát vị trí, hình dạng bàn tay và hướng chuyển động; so sánh hai hoạt ảnh, sau đó nhờ người kiểm chứng xác nhận đặc điểm phân biệt giữa “Ăn” và “Yêu”.
+**Gợi ý quan sát dự thảo:** Quan sát vị trí, hình dạng bàn tay và hướng chuyển động; so sánh hai hoạt ảnh, sau đó nhờ người kiểm chứng xác nhận đặc điểm phân biệt giữa “Ăn”, “Yêu” và “Giúp đỡ”.
 
-**Ghi chú cho người soạn:** Hoạt ảnh 1 = S005; hoạt ảnh 2 = S006. Chỉ ghép cặp sau khi cả hai hoạt ảnh được duyệt và xác nhận khác nghĩa. Thông tin gán mã và đáp án chỉ dành cho người soạn.
+**Ghi chú cho người soạn:** Hoạt ảnh 1 = S005; hoạt ảnh 2 = S004; không có hoạt ảnh S006. Chỉ ghép cặp sau khi cả hai hoạt ảnh được duyệt và xác nhận khác nghĩa. Thông tin gán mã và đáp án chỉ dành cho người soạn.
 
 ## Phiếu kiểm chứng cho từng câu
 
