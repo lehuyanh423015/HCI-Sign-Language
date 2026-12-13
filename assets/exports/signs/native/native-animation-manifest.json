@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task": "TASK-0015J",
+  "status": "OWNER_VISUAL_ACCEPTED",
+  "linguistic_review": "NOT_YET_TESTED",
+  "production_catalog": false,
+  "assets": [
+    {
+      "sign_id": "S002",
+      "character": "linh",
+      "accepted_version": "R5",
+      "native_rig": true,
+      "action": "S002_MAIN",
+      "fps": 30,
+      "expected_frames": 60,
+      "expected_duration_seconds": 2.0,
+      "expected_rubbing_cycles": null,
+      "blend_path": "blender/working/signs/S002/native/linh/Linh-S002-R5.blend",
+      "blend_sha256": "0270119BD9009DD12F98C871C0315ED034C5F4C25CEA648A2B4DAF6EDFAB240A",
+      "glb_path": "assets/exports/signs/native/S002/linh.glb",
+      "glb_sha256": "785F116E57F7DF0433A710D323866213251836F261D15548432DB4FE2196D014"
+    },
+    {
+      "sign_id": "S002",
+      "character": "khang",
+      "accepted_version": "R5",
+      "native_rig": true,
+      "action": "S002_MAIN",
+      "fps": 30,
+      "expected_frames": 60,
+      "expected_duration_seconds": 2.0,
+      "expected_rubbing_cycles": null,
+      "blend_path": "blender/working/signs/S002/native/khang/Khang-S002-R5.blend",
+      "blend_sha256": "AF730367E77D9FFE615D0E30AC0F5011B3A74F3226BB8E3F1CFAF88466201F22",
+      "glb_path": "assets/exports/signs/native/S002/khang.glb",
+      "glb_sha256": "1B9356FB41E3509078BEF907B83094D75C5557216D061EAC60B6F9B01B672BE6"
+    },
+    {
+      "sign_id": "S003",
+      "character": "linh",
+      "accepted_version": "R7-3C",
+      "native_rig": true,
+      "action": "S003_MAIN",
+      "fps": 30,
+      "expected_frames": 75,
+      "expected_duration_seconds": 2.5,
+      "expected_rubbing_cycles": 3,
+      "blend_path": "blender/working/signs/S003/native/linh/Linh-S003-R7-3C.blend",
+      "blend_sha256": "341FBC697927A439B704190C3468BB85E208A0EB21F7AA24FB93314424D93EA3",
+      "glb_path": "assets/exports/signs/native/S003/linh.glb",
+      "glb_sha256": "DCCE12A230BE5A3913367992D3ECB9A1ECA0399F72B7CE6B56C4FC9780C4E815"
+    },
+    {
+      "sign_id": "S003",
+      "character": "khang",
+      "accepted_version": "R6-3C",
+      "native_rig": true,
+      "action": "S003_MAIN",
+      "fps": 30,
+      "expected_frames": 75,
+      "expected_duration_seconds": 2.5,
+      "expected_rubbing_cycles": 3,
+      "blend_path": "blender/working/signs/S003/native/khang/Khang-S003-R6-3C.blend",
+      "blend_sha256": "F3A2758B257F2849E0F1B572B662DF78AEB2894D42AF21B64C0633C27B87CD6D",
+      "glb_path": "assets/exports/signs/native/S003/khang.glb",
+      "glb_sha256": "40A4882030BA1490AEC63CB73786A1CC16ADECD0FBE46429B1D00F3A6673136C"
+    }
+  ]
+}
