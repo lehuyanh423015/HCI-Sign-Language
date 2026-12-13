@@ -107,7 +107,16 @@ test('sessions, roles, publication and progress isolation', async t => {
   const firstAgain = await request('login', { method: 'POST', data: { email: 'one@example.test', password } });
   assert.equal(firstAgain.status, 200);
   assert.deepEqual((await request('progress', firstAgain)).body, progress.body);
-  assert.deepEqual((await request('progress', second)).body, { resume: '', entries: [] });
+  const sendAnswer = (cookie, attempt, choice, review) => request('progress/answer', { method: 'POST', cookie, data: { question: 'Q001', choice, review, attempt } });
+  const otherWrong = await sendAnswer(second.cookie, '22345678-1234-1234-1234-123456789012', 'B', false);
+  assert.equal(otherWrong.body.entry.wrongStreak, 1);
+  const correctOnce = await sendAnswer(firstAgain.cookie, '32345678-1234-1234-1234-123456789012', 'A', true);
+  assert.equal(correctOnce.body.entry.wrongStreak, 0);
+  assert.equal(correctOnce.body.entry.priority, 1);
+  const correctTwice = await sendAnswer(firstAgain.cookie, '42345678-1234-1234-1234-123456789012', 'A', true);
+  assert.equal(correctTwice.body.entry.wrongStreak, 0);
+  assert.equal(Date.parse(correctTwice.body.entry.nextReviewAt) - now, 86400000);
+  assert.equal((await request('progress', second)).body.entries[0].wrongStreak, 1);
   now += 8 * 86400 * 1000;
   assert.equal((await request('session', second)).body.user, null);
 });

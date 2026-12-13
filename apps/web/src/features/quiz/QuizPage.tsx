@@ -66,14 +66,15 @@ export function QuizPage() {
   const demo = params.get("demo") === "1";
   const review = params.get("review") === "1";
   const id = params.get("sign");
+  const reviewOrder = dueEntries(s.entries, s.profile, new Date());
   const qs = (demo ? demoQuestions : s.questions).filter(
     (q) =>
       (!id || q.signId === id) &&
       (!review ||
-        dueEntries(s.entries, s.profile, new Date()).some(
-          (e) => e.signId === q.signId,
-        )),
-  );
+        reviewOrder.some((e) => e.signId === q.signId)),
+  ).sort((a, b) => review
+    ? reviewOrder.findIndex((e) => e.signId === a.signId) - reviewOrder.findIndex((e) => e.signId === b.signId)
+    : 0);
   const [queue, setQueue] = useState<Question[] | null>(null);
   return (
     <>

@@ -43,7 +43,7 @@ export function ReviewPage() {
               <b>{name(e.signId)}</b>
               <p>
                 {e.wrongStreak
-                  ? "Bạn đã trả lời sai " + e.wrongStreak + " lần liên tiếp."
+                  ? "Bạn cần củng cố ký hiệu này (mức ưu tiên " + e.priority + ")."
                   : "Ôn lại để củng cố lần trả lời đúng."}
               </p>
             </div>
@@ -77,12 +77,12 @@ export function ReviewPage() {
                   <p>
                     Lần gần nhất:{" "}
                     {e.lastResult === "correct" ? "Đúng" : "Chưa đúng"} ·{" "}
-                    {new Date(e.lastReviewedAt!).toLocaleString("vi-VN")}
+                    {e.lastReviewedAt ? new Date(e.lastReviewedAt).toLocaleString("vi-VN") : "Chưa có"}
                   </p>
                 </div>
                 <span>
                   Hẹn ôn:{" "}
-                  {new Date(e.nextReviewAt!).toLocaleDateString("vi-VN")}
+                  {e.nextReviewAt ? new Date(e.nextReviewAt).toLocaleDateString("vi-VN") : "Ngay khi có thể"}
                 </span>
               </div>
             ))}
