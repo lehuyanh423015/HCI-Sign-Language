@@ -9,6 +9,7 @@ import {
 import { api, writeApi } from "../services/api";
 import { approved, type Question } from "../features/lessons/catalog";
 import { readEntries, applyAnswer } from "../features/adaptive/history";
+import { loadAccountHistory, saveAccountHistory } from "../features/adaptive/accountHistoryStorage";
 import type { SignMetadata } from "../types/sign";
 import type {
   ReviewHistoryEntry,
@@ -25,6 +26,24 @@ function useLearningState(profile: string, account: boolean) {
   const storageKey = "hci-vsl:adaptive:v1:" + profile;
   const [entries, setEntries] = useState<ReviewHistoryEntry[]>([]);
   const [resume, setResume] = useState("");
+  const entriesRef = useRef<ReviewHistoryEntry[]>([]);
+  function updateAccountHistory(next: ReviewHistoryEntry[]) {
+    entriesRef.current = next;
+    setEntries(next);
+    try {
+      if (!saveAccountHistory(localStorage, profile, next)) throw new Error();
+    } catch {
+      setNotice("Tiến độ đã lưu trên máy chủ, nhưng chưa lưu được bản trên thiết bị.");
+    }
+  }
+  useEffect(() => {
+    if (!account) return;
+    try {
+      const cached = loadAccountHistory(localStorage, profile);
+      entriesRef.current = cached;
+      setEntries(cached);
+    } catch { /* Browser storage is unavailable; the server is authoritative. */ }
+  }, [account, profile]);
   const damagedHistory = useRef<string | null>(null);
   useEffect(() => {
     if (account) return;
@@ -57,7 +76,7 @@ function useLearningState(profile: string, account: boolean) {
     ])
       .then(([data, progress]) => {
         if (controller.signal.aborted) return;
-        if (progress) { setEntries(progress.entries); setResume(progress.resume); }
+        if (progress) { updateAccountHistory(progress.entries); setResume(progress.resume); }
         const usable = data.signs.filter(approved);
         setSigns(usable);
         setQuestions(
@@ -92,7 +111,7 @@ function useLearningState(profile: string, account: boolean) {
   async function answer(question: Question, choice: string, review: boolean, attempt: string) {
     if (account) {
       const { correct, entry } = await writeApi<{correct: boolean; entry: ReviewHistoryEntry}>("progress/answer", "POST", {question: question.id, choice, review, attempt});
-      setEntries(previous => [...previous.filter(e => e.signId !== entry.signId), entry]);
+      updateAccountHistory([...entriesRef.current.filter(e => e.signId !== entry.signId), entry]);
       return correct;
     }
     const id = question.signId;
@@ -125,6 +144,7 @@ function useLearningState(profile: string, account: boolean) {
   }
   return {
     profile,
+    account,
     signs,
     questions,
     entries,

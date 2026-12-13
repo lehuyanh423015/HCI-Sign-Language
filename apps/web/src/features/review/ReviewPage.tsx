@@ -21,8 +21,11 @@ export function ReviewPage() {
     <>
       <h1>{demo ? "Lịch ôn minh họa" : "Ôn tập cá nhân"}</h1>
       <p>
-        Lịch ôn được lưu riêng trên thiết bị cho hồ sơ{" "}
-        {s.profile === "demo-b" ? "B" : "A"}.
+        {demo
+          ? `Lịch ôn được lưu riêng trên thiết bị cho hồ sơ ${s.profile === "demo-b" ? "B" : "A"}.`
+          : s.account
+            ? "Lịch ôn được lưu theo tài khoản của bạn."
+            : "Đăng nhập để lưu lịch ôn theo tài khoản của bạn."}
       </p>
       <DataMessage />
       <section className="panel">

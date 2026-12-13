@@ -104,6 +104,10 @@ test('sessions, roles, publication and progress isolation', async t => {
   assert.deepEqual((await request('progress', second)).body, { resume: '', entries: [] });
   assert.equal((await request('logout', { method: 'POST', cookie: first.cookie })).status, 200);
   assert.equal((await request('progress', first)).status, 401);
+  const firstAgain = await request('login', { method: 'POST', data: { email: 'one@example.test', password } });
+  assert.equal(firstAgain.status, 200);
+  assert.deepEqual((await request('progress', firstAgain)).body, progress.body);
+  assert.deepEqual((await request('progress', second)).body, { resume: '', entries: [] });
   now += 8 * 86400 * 1000;
   assert.equal((await request('session', second)).body.user, null);
 });
