@@ -23,8 +23,11 @@ export function SignAnimationPreviewPage() {
   const avatar = avatars[selection];
   const animation = animations[mode];
   const greeting = build === 'S001';
+  const nativePreview = build === 'S002' || build === 'S003';
   const clip = build + '_MAIN';
-  const file = greeting ? avatar.file : avatar.drafts;
+  const file = nativePreview
+    ? `${build.toLowerCase()}-${selection === 'vroid' ? 'linh' : 'khang'}-native.glb`
+    : greeting ? avatar.file : avatar.drafts;
   return (
     <article>
       <div className="page-heading technical-heading">
@@ -40,7 +43,7 @@ export function SignAnimationPreviewPage() {
           <div><dt>Avatar</dt><dd>{avatar.name} · {avatar.model}</dd></div>
           <div><dt>Tệp mô hình</dt><dd>{file}</dd></div>
           <div><dt>Hoạt ảnh</dt><dd>{greeting ? animation.label : builds[build].label} · {clip}</dd></div>
-          <div><dt>Chuyển động</dt><dd>{greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
+          <div><dt>Chuyển động</dt><dd>{nativePreview ? 'Bản dựng trực tiếp trên nhân vật' : greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
           <div><dt>Ngôn ngữ</dt><dd>NOT YET TESTED</dd></div>
           <div><dt>Xuất bản</dt><dd>LOCAL STAGING ONLY — educational publication NOT APPROVED</dd></div>
           <div><dt>Nguồn avatar</dt><dd>{selection === 'snow'

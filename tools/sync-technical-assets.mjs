@@ -32,6 +32,10 @@ const assets = [
     source: `assets/exports/signs/staging/${avatar}-drafts.glb`,
     destination: `${avatar}-drafts.glb`,
   })),
+  ...['S002', 'S003'].flatMap((sign) => ['linh', 'khang'].map((avatar) => ({
+    source: `assets/exports/signs/native/${sign}/${avatar}.glb`,
+    destination: `${sign.toLowerCase()}-${avatar}-native.glb`,
+  }))),
 ];
 const checkOnly = process.argv.includes('--check');
 
