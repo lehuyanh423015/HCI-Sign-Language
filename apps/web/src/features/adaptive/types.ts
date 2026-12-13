@@ -5,6 +5,7 @@ export interface ReviewHistoryEntry {
   signId: string;
   correctStreak: number;
   wrongStreak: number;
+  priority?: number; // optional for histories saved before adaptive priority was added
   lastResult: AnswerResult | null;
   lastReviewedAt: string | null;
   nextReviewAt: string | null;
