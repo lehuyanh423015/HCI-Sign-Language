@@ -60,6 +60,30 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
     const live = signs.filter(available);
     return { signs: live, quizzes: quizzes.filter(q => q.reviewStatus === 'approved' && live.some(s => s.id === q.signId)) };
   }
+  function recognitionBank() {
+    const row = db.prepare('SELECT questions FROM recognition_bank WHERE id=1').get();
+    const questions = row ? JSON.parse(row.questions) : draftQuestions;
+    return { questions, version: digest(JSON.stringify(questions)) };
+  }
+  function validateRecognitionBank(questions) {
+    if (!Array.isArray(questions) || questions.length < 1 || questions.length > 100) fail(400, 'Bộ câu hỏi phải có từ 1 đến 100 câu.');
+    const ids = new Set();
+    const validSign = s => typeof s === 'string' && /^S00[1-6]$/.test(s);
+    for (const q of questions) {
+      if (!q || typeof q !== 'object' || !questionId.test(q.id) || ids.has(q.id) || !validSign(q.signId) ||
+          !['recognition', 'context', 'comparison'].includes(q.kind) || typeof q.prompt !== 'string' || !q.prompt.trim() ||
+          !Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > 8 ||
+          q.choices.some(c => !c || typeof c.id !== 'string' || !c.id.trim() || typeof c.label !== 'string' || !c.label.trim()) ||
+          new Set(q.choices.map(c => c.id)).size !== q.choices.length || !q.choices.some(c => c.id === q.correctChoiceId) ||
+          (q.kind === 'comparison' && (!Array.isArray(q.clips) || q.clips.length !== 2 || !q.clips.every(validSign)))) {
+        fail(400, 'Câu hỏi không hợp lệ: kiểm tra mã, ký hiệu, loại, phương án, đáp án và hoạt ảnh.');
+      }
+      ids.add(q.id);
+    }
+    for (const s of ['S001', 'S002', 'S003', 'S004', 'S005', 'S006']) {
+      if (questions.filter(q => q.signId === s && q.kind === 'recognition').length !== 1) fail(400, `Ký hiệu ${s} cần đúng một câu nhận biết để ôn tập.`);
+    }
+  }
   function dashboard(query) {
     const data = catalog();
     const live = published(data);
@@ -148,10 +172,26 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
         return send(res, 200, { signs: data.signs, quizzes: data.quizzes.map(({ correctChoiceId: _, ...q }) => q) });
       }
       if (!account) fail(401, 'Hãy đăng nhập để tiếp tục.');
+      if (method === 'GET' && pathname === '/api/recognition-bank') {
+        const { questions, version } = recognitionBank();
+        return send(res, 200, { questions: questions.map(({ correctChoiceId: _, ...q }) => q), version });
+      }
       if (pathname.startsWith('/api/admin/')) {
         if (account.role !== 'admin') fail(403, 'Khu vực này dành cho quản trị viên.');
         if (method === 'GET' && pathname === '/api/admin/dashboard') {
           return send(res, 200, dashboard(new URLSearchParams(req.url.split('?')[1])));
+        }
+        if (method === 'GET' && pathname === '/api/admin/recognition-bank') return send(res, 200, recognitionBank());
+        if (method === 'PUT' && pathname === '/api/admin/recognition-bank') {
+          const { questions, expectedVersion } = await body(req);
+          validateRecognitionBank(questions);
+          db.exec('BEGIN IMMEDIATE');
+          try {
+            if (recognitionBank().version !== expectedVersion) fail(409, 'Bộ câu hỏi đã thay đổi. Hãy tải lại trước khi lưu.');
+            db.prepare('INSERT INTO recognition_bank(id,questions) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET questions=excluded.questions').run(JSON.stringify(questions));
+            db.exec('COMMIT');
+          } catch (error) { db.exec('ROLLBACK'); throw error; }
+          return send(res, 200, recognitionBank());
         }
         if (method === 'GET' && pathname === '/api/admin/catalog') return send(res, 200, catalog());
         if (method === 'PUT' && ['/api/admin/sign', '/api/admin/quiz'].includes(pathname)) {
@@ -179,11 +219,13 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
         return send(res, 200, { resume: id });
       }
       if (method === 'POST' && ['/api/progress/answer', '/api/progress/recognition-answer'].includes(pathname)) {
-        const { attempt, question, choice, review } = await body(req);
+        const { attempt, question, choice, review, bankVersion } = await body(req);
         if (typeof attempt !== 'string' || !/^[a-f0-9-]{36}$/.test(attempt) ||
           typeof question !== 'string' || !questionId.test(question) || typeof review !== 'boolean') fail(400, 'Lượt trả lời không hợp lệ.');
+        const bank = recognitionBank();
+        if (pathname.endsWith('/recognition-answer') && bankVersion !== bank.version) fail(409, 'Bộ câu hỏi đã thay đổi. Hãy tải lại trang để bắt đầu lượt mới.');
         const q = pathname.endsWith('/recognition-answer')
-          ? draftQuestions.find(q => q.id === question)
+          ? bank.questions.find(q => q.id === question)
           : published().quizzes.find(q => q.id === question);
         if (!q || !q.choices.some(c => c.id === choice) || !signId.test(q.signId)) fail(400, 'Câu hỏi hoặc đáp án chưa khả dụng.');
         db.exec('BEGIN IMMEDIATE');

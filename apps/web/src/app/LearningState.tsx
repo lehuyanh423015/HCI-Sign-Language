@@ -108,9 +108,9 @@ function useLearningState(profile: string, account: boolean) {
       setNotice("Thiết bị chỉ lưu tiến độ trong phiên này.");
     }
   }
-  async function answerRecognition(questionId: string, choice: string, review: boolean, attempt: string) {
+  async function answerRecognition(questionId: string, choice: string, review: boolean, attempt: string, bankVersion: string) {
     const { correct, entry } = await writeApi<{correct: boolean; entry: ReviewHistoryEntry}>(
-      "progress/recognition-answer", "POST", { question: questionId, choice, review, attempt },
+      "progress/recognition-answer", "POST", { question: questionId, choice, review, attempt, bankVersion },
     );
     updateAccountHistory([...entriesRef.current.filter(e => e.signId !== entry.signId), entry]);
     return correct;

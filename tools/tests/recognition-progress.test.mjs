@@ -32,8 +32,9 @@ test('recognition answers persist per account, retry safely, and drive review', 
   const a = await register('a@example.test'); const b = await register('b@example.test');
   assert.equal(a.status, 201); assert.equal(b.status, 201);
   const catalogBefore = (await request('catalog')).body;
+  const bankVersion = (await request('recognition-bank', { cookie: a.cookie })).body.version;
   const answer = (cookie, question, choice, review = false, attempt = randomUUID()) =>
-    request('progress/recognition-answer', { method: 'POST', cookie, data: { question, choice, review, attempt } });
+    request('progress/recognition-answer', { method: 'POST', cookie, data: { question, choice, review, attempt, bankVersion } });
   assert.equal((await answer(undefined, 'Q001', 'A')).status, 401);
   assert.equal((await answer(a.cookie, 'Q999', 'A')).status, 400);
   assert.equal((await answer(a.cookie, 'Q001', 'Z')).status, 400);

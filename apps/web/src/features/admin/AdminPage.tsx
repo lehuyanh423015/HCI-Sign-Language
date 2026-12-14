@@ -53,6 +53,44 @@ function QuizFields({ quiz, signs }: { quiz: Question; signs: SignMetadata[] }) 
   </>;
 }
 
+function RecognitionBankEditor() {
+  const [text, setText] = useState('');
+  const [version, setVersion] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  async function reload() {
+    setError('');
+    try {
+      const data = await api<{questions: unknown[]; version: string}>('admin/recognition-bank');
+      setText(JSON.stringify(data.questions, null, 2));
+      setVersion(data.version);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Không tải được bộ câu hỏi.'); }
+  }
+  useEffect(() => { void reload(); }, []);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true); setError(''); setMessage('');
+    try {
+      const questions: unknown = JSON.parse(text);
+      const data = await writeApi<{questions: unknown[]; version: string}>('admin/recognition-bank', 'PUT', { questions, expectedVersion: version });
+      setVersion(data.version); setText(JSON.stringify(data.questions, null, 2));
+      setMessage('Đã thay toàn bộ bộ câu hỏi. Người học bắt đầu lượt mới sẽ dùng bộ này.');
+    } catch (e) { setError(e instanceof SyntaxError ? 'JSON không hợp lệ. Hãy kiểm tra dấu ngoặc và dấu phẩy.' : e instanceof Error ? e.message : 'Chưa lưu được bộ câu hỏi.'); }
+    finally { setSaving(false); }
+  }
+  return <section className="panel">
+    <h2>Bộ câu hỏi nhận biết đang dùng</h2>
+    <p>Thay toàn bộ bằng cách chỉnh hoặc dán danh sách JSON vào ô bên dưới rồi lưu. Giữ đúng cấu trúc các câu mẫu, mã ký hiệu S001–S006 và mã câu hỏi khác nhau. Mỗi ký hiệu S001–S006 cần đúng một câu loại recognition để ôn tập.</p>
+    <form className="account-form" onSubmit={save}>
+      <label>Danh sách câu hỏi JSON<textarea rows={20} spellCheck={false} value={text} onChange={event => setText(event.target.value)} /></label>
+      {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
+      <div className="actions"><button className="primary" disabled={saving || !version}>Thay cả bộ câu hỏi</button>
+      <button type="button" disabled={saving} onClick={() => void reload()}>Tải lại bộ hiện tại</button></div>
+    </form>
+  </section>;
+}
+
 export function AdminPage() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [kind, setKind] = useState<'sign' | 'quiz'>('sign');
@@ -100,7 +138,9 @@ export function AdminPage() {
   return <><h1>Quản trị học liệu</h1><p>Quản lý danh mục ký hiệu và bài kiểm tra nhận biết.</p><Link className="textlink" to="/admin">Về dashboard</Link>
     <div className="actions">{(['sign','quiz'] as const).map(value => <button key={value} disabled={saving} aria-pressed={kind === value} onClick={() => { setKind(value); setEditing(null); setError(''); setMessage(''); }}>{value === 'sign' ? 'Ký hiệu' : 'Câu hỏi'}</button>)}</div>
     {message && <p role="status">{message}</p>}
+    {kind === 'quiz' && <RecognitionBankEditor />}
     <section className="panel">
+      {kind === 'quiz' && <p>Danh mục câu hỏi cũ bên dưới được quản lý riêng; người học dùng bộ câu hỏi nhận biết phía trên.</p>}
       <button className="primary" disabled={saving} onClick={() => { setEditing(''); setError(''); }}>Thêm {kind === 'sign' ? 'ký hiệu' : 'câu hỏi'}</button>
       {records.map(record => <div className="listrow" key={record.id}><strong>{record.id} · {('label' in record ? record.label : record.prompt) ?? 'Chưa đặt tên'}</strong><span>{labels[record.reviewStatus]}</span><button disabled={saving} onClick={() => { setEditing(record.id); setError(''); }}>Chỉnh sửa</button></div>)}
       {!records.length && <p>Danh mục hiện chưa có mục nào.</p>}

@@ -77,8 +77,7 @@ export function QuizPage() {
     ? reviewOrder.findIndex((e) => e.signId === a.signId) - reviewOrder.findIndex((e) => e.signId === b.signId)
     : 0);
   const [queue, setQueue] = useState<Question[] | null>(null);
-  const hasOfficialQuestions = id ? s.questions.some(q => q.signId === id) : s.questions.length > 0;
-  if (!demo && !s.loading && !s.error && !hasOfficialQuestions)
+  if (!demo && !s.loading && !s.error)
     return <RecognitionQuestions key={params.toString()} review={review} signId={id} />;
   return (
     <>

@@ -33,6 +33,9 @@ export function openStore(path = databasePath()) {
       account_id TEXT NOT NULL REFERENCES accounts(id), attempt_id TEXT NOT NULL, result TEXT NOT NULL,
       PRIMARY KEY (account_id, attempt_id)
     );
+    CREATE TABLE IF NOT EXISTS recognition_bank (
+      id INTEGER PRIMARY KEY CHECK (id = 1), questions TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS catalog (
       kind TEXT NOT NULL, id TEXT NOT NULL, record TEXT NOT NULL, PRIMARY KEY (kind,id)
     );
