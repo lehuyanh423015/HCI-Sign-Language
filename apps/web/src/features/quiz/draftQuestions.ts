@@ -451,3 +451,8 @@ export const draftQuestions = [
     ]
   }
 ] as const;
+
+export const recognitionLabels: Readonly<Record<string, string>> = {
+  S001: 'Xin chào', S002: 'Cảm ơn', S003: 'Xin lỗi',
+  S004: 'Giúp đỡ', S005: 'Yêu', S006: 'Ăn',
+};

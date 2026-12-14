@@ -108,6 +108,13 @@ function useLearningState(profile: string, account: boolean) {
       setNotice("Thiết bị chỉ lưu tiến độ trong phiên này.");
     }
   }
+  async function answerRecognition(questionId: string, choice: string, review: boolean, attempt: string) {
+    const { correct, entry } = await writeApi<{correct: boolean; entry: ReviewHistoryEntry}>(
+      "progress/recognition-answer", "POST", { question: questionId, choice, review, attempt },
+    );
+    updateAccountHistory([...entriesRef.current.filter(e => e.signId !== entry.signId), entry]);
+    return correct;
+  }
   async function answer(question: Question, choice: string, review: boolean, attempt: string) {
     if (account) {
       const { correct, entry } = await writeApi<{correct: boolean; entry: ReviewHistoryEntry}>("progress/answer", "POST", {question: question.id, choice, review, attempt});
@@ -149,6 +156,7 @@ function useLearningState(profile: string, account: boolean) {
     questions,
     entries,
     answer,
+    answerRecognition,
     loading,
     error,
     notice,

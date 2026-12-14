@@ -14,6 +14,7 @@ import {
 import { TechnicalViewer } from "../../components/viewer/TechnicalViewer";
 import { useLearning } from "../../app/LearningState";
 import { dueEntries } from "../adaptive/history";
+import { recognitionLabels } from "../quiz/draftQuestions";
 import { AnimeCompletion } from '../anime/AnimePage';
 
 export function DataMessage() {
@@ -33,7 +34,7 @@ export function DataMessage() {
 export function Home() {
   const s = useLearning();
   const due = dueEntries(s.entries, s.profile, new Date()).filter((e) =>
-    s.signs.some((x) => x.id === e.signId),
+    s.signs.some((x) => x.id === e.signId) || Boolean(recognitionLabels[e.signId]),
   );
   const resume = s.signs.find((x) => x.id === s.resume);
   const target = due.length

@@ -3,6 +3,7 @@ import { History } from "lucide-react";
 import { useLearning } from "../../app/LearningState";
 import { dueEntries } from "../adaptive/history";
 import { demoQuestions, demoTitle } from "../lessons/catalog";
+import { recognitionLabels } from "../quiz/draftQuestions";
 import { DataMessage } from "../lessons/LessonPage";
 export function ReviewPage() {
   const s = useLearning();
@@ -12,11 +13,11 @@ export function ReviewPage() {
   const history = s.entries.filter((e) =>
     demo
       ? demoQuestions.some((q) => q.signId === e.signId)
-      : s.signs.some((x) => x.id === e.signId),
+      : s.signs.some((x) => x.id === e.signId) || Boolean(recognitionLabels[e.signId]),
   );
   const due = dueEntries(history, s.profile, new Date());
   const name = (id: string) =>
-    demo ? demoTitle(id) : s.signs.find((x) => x.id === id)?.label;
+    demo ? demoTitle(id) : s.signs.find((x) => x.id === id)?.label ?? recognitionLabels[id];
   return (
     <>
       <h1>{demo ? "Lịch ôn minh họa" : "Ôn tập cá nhân"}</h1>
@@ -82,7 +83,9 @@ export function ReviewPage() {
                 </div>
                 <span>
                   Hẹn ôn:{" "}
-                  {e.nextReviewAt ? new Date(e.nextReviewAt).toLocaleDateString("vi-VN") : "Ngay khi có thể"}
+                  {e.nextReviewAt ? new Date(e.nextReviewAt).toLocaleDateString("vi-VN")
+                    : (e.priority ?? e.wrongStreak) > 0 || e.lastResult === "wrong"
+                      ? "Ngay khi có thể" : "Chưa có lịch ôn"}
                 </span>
               </div>
             ))}
