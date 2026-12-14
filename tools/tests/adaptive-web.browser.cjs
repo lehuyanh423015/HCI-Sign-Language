@@ -1,5 +1,8 @@
 const { chromium } = require(process.env.TASK_PLAYWRIGHT_PATH);
 const assert = require('node:assert/strict');
+const email = process.env.TASK_TEST_EMAIL;
+const password = process.env.TASK_TEST_PASSWORD;
+if (!email || !password) throw new Error('Cần TASK_TEST_EMAIL và TASK_TEST_PASSWORD cho tài khoản thử.');
 (async () => {
  const browser = await chromium.launch({executablePath:process.env.TASK_BROWSER_PATH,headless:true});
  const context = await browser.newContext({locale:'vi-VN'});
@@ -17,6 +20,12 @@ const assert = require('node:assert/strict');
  const review=async()=>{await page.getByRole('link',{name:'Xem lịch ôn',exact:true}).click(); await page.getByRole('heading',{name:'Lịch ôn minh họa'}).waitFor();};
  const row=(name)=>due().locator('.listrow').filter({has:page.getByText(name,{exact:true})});
  try {
+ current='login';
+ await go('/login');
+ await page.getByLabel('Email', {exact:true}).fill(email);
+ await page.getByLabel('Mật khẩu', {exact:true}).fill(password);
+ await click('Đăng nhập');
+ await page.locator('.account-menu summary').waitFor();
  await step('TC-W01',async()=>{await go('/demo'); await page.getByLabel('Hồ sơ minh họa').selectOption('demo-a'); await page.getByRole('link',{name:'Bắt đầu mô phỏng',exact:true}).click(); await start(); await choose('Theo chiều dọc'); await click('Xác nhận'); assert.match(await page.getByRole('status').innerText(),/Chưa đúng/); await click('Câu tiếp theo'); await answer('Theo chiều dọc','Xem kết quả'); await review(); assert.equal(await row('Chuyển động ngang').count(),1); assert.equal(await row('Chuyển động dọc').count(),0); assert.equal(await row('Chuyển động ngang').getByRole('link',{name:'Ôn ngay'}).count(),1); });
  await step('TC-W02',async()=>{await row('Chuyển động ngang').getByRole('link',{name:'Ôn ngay'}).click(); await start(); await answer('Theo chiều dọc','Xem kết quả'); await review(); assert.equal(await row('Chuyển động ngang').count(),1); assert.match(await row('Chuyển động ngang').innerText(),/mức ưu tiên 2/);});
  await step('TC-W03',async()=>{await go('/demo'); await page.getByRole('link',{name:'Bắt đầu mô phỏng',exact:true}).click(); await start(); await answer('Theo chiều ngang','Câu tiếp theo'); await answer('Theo chiều ngang','Xem kết quả'); await review(); const rows=await due().locator('.listrow').allInnerTexts(); assert.equal(rows.length,2); assert.match(rows[0],/Chuyển động ngang/); assert.match(rows[1],/Chuyển động dọc/); assert.match(rows[1],/mức ưu tiên 1/);});

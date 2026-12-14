@@ -6,11 +6,13 @@ Phiếu này hướng dẫn kiểm tra bằng thao tác trên web. Cập nhật 
 
 ## Chuẩn bị
 
-1. Chạy web theo hướng dẫn của nhóm, rồi mở địa chỉ web hiện trong terminal. Nếu chạy trên cổng mặc định 5173 thì mở `http://localhost:5173/demo`; nếu terminal báo cổng khác, thay `5173` bằng cổng đó.
-2. Để bắt đầu với hồ sơ demo trống mà không ảnh hưởng dữ liệu đang dùng, mở một **cửa sổ ẩn danh mới** trên cùng trình duyệt và mở địa chỉ `/demo` ở cửa sổ đó. Giữ cửa sổ này mở trong suốt TC-W01–TC-W07: đóng tất cả cửa sổ ẩn danh có thể làm mất dữ liệu demo.
+1. Chạy web theo hướng dẫn của nhóm, mở địa chỉ web hiện trong terminal trong một **cửa sổ ẩn danh mới**, rồi đăng nhập bằng tài khoản thử.
+2. Trong cùng cửa sổ đã đăng nhập, mở đường dẫn `/demo` (ví dụ `http://localhost:5173/demo` nếu web chạy ở cổng 5173). Giữ cửa sổ này mở trong suốt TC-W01–TC-W07: đóng tất cả cửa sổ ẩn danh có thể làm mất dữ liệu demo.
 3. Trên thanh đầu trang, tại **Hồ sơ minh họa**, chọn **Hồ sơ A**. Hồ sơ A/B trong phần này là hồ sơ demo trên thiết bị, không phải tài khoản đăng nhập. Nếu mục chọn chưa hiện, kiểm tra lại địa chỉ có `/demo` hoặc `?demo=1`.
 4. Đáp án mô phỏng: chấm đi trái–phải là **Theo chiều ngang**; chấm đi lên–xuống là **Theo chiều dọc**. Chọn đáp án còn lại để cố ý trả lời sai.
 5. Chạy các ca **TC-W01 đến TC-W07 theo thứ tự** vì ca sau dùng dữ liệu ca trước. Cột “Đến hạn hôm nay” là danh sách cần ôn; “Lịch sử trả lời” là phần bên dưới, có thể vẫn hiển thị các mục chưa đến hạn.
+
+Khi chạy tự động `tools/tests/adaptive-web.browser.cjs`, cung cấp `TASK_TEST_EMAIL`, `TASK_TEST_PASSWORD`, `TASK_WEB_BASE`, `TASK_PLAYWRIGHT_PATH` và `TASK_BROWSER_PATH` qua biến môi trường. Dùng tài khoản thử trên máy chủ với cơ sở dữ liệu thử riêng; không lưu thông tin đăng nhập vào mã nguồn.
 
 Sau mỗi ca, ghi điều thực sự nhìn thấy và chọn **Đạt** nếu khớp hoàn toàn, **Không đạt** nếu khác, hoặc **Chưa kiểm tra** nếu bị chặn. Có thể ghi thêm ảnh chụp màn hình và lỗi vào cột kết quả.
 
