@@ -4,13 +4,14 @@ import { useAccount } from '../../app/Account';
 import { useLearning } from '../../app/LearningState';
 import { usePreferences } from '../../app/Preferences';
 import { dueEntries } from '../adaptive/history';
+import { recognitionLabels } from '../quiz/draftQuestions';
 import { useAnimeProgress } from '../anime/progress';
 import { DataMessage } from '../lessons/LessonPage';
 
 export function PracticeHub() {
   const { profile, entries, questions } = useLearning();
   const ready = dueEntries(entries, profile, new Date()).filter((entry) =>
-    questions.some((question) => question.signId === entry.signId)).length;
+    questions.some((question) => question.signId === entry.signId) || Boolean(recognitionLabels[entry.signId])).length;
   return <>
     <h1>Luyện tập</h1>
     <p>Chọn cách luyện theo mục tiêu của bạn.</p>
@@ -43,22 +44,27 @@ export function ProgressPage() {
   const { rows, stats } = useAnimeProgress(profile);
   const due = new Set(dueEntries(entries, profile, new Date()).map((row) => row.signId));
   const completed = new Set(rows.filter((row) => row.kind === 'lesson').map((row) => row.key));
-  const studied = signs.filter((sign) => completed.has(sign.id) || entries.some((entry) => entry.signId === sign.id));
+  const visibleSigns = [
+    ...signs.map(sign => ({ id: sign.id, label: sign.label, published: true })),
+    ...Object.entries(recognitionLabels).filter(([id]) => !signs.some(sign => sign.id === id))
+      .map(([id, label]) => ({ id, label, published: false })),
+  ];
+  const studied = visibleSigns.filter((sign) => completed.has(sign.id) || entries.some((entry) => entry.signId === sign.id));
   return <>
     <h1>Tiến độ của bạn</h1>
     <DataMessage />
     <dl className="quest-grid quest-summary">
-      <div className="panel quest-panel"><dt>Ký hiệu đã học</dt><dd>{studied.length}/{signs.length}</dd></div>
-      <div className="panel quest-panel"><dt>Cần ôn hôm nay</dt><dd>{signs.filter((sign) => due.has(sign.id)).length}</dd></div>
+      <div className="panel quest-panel"><dt>Ký hiệu đã học</dt><dd>{studied.length}/{visibleSigns.length}</dd></div>
+      <div className="panel quest-panel"><dt>Cần ôn hôm nay</dt><dd>{visibleSigns.filter((sign) => due.has(sign.id)).length}</dd></div>
       <div className="panel quest-panel"><dt>Phần thưởng</dt><dd>{stats.xp} XP</dd><p>Cấp {stats.level} · {stats.streak} ngày liên tiếp</p></div>
     </dl>
     <section className="panel">
       <h2>Theo dõi từng ký hiệu</h2>
-      {signs.length ? <ul className="quest-progress-list">{signs.map((sign) => {
+      {visibleSigns.length ? <ul className="quest-progress-list">{visibleSigns.map((sign) => {
         const entry = entries.find((row) => row.signId === sign.id);
         const status = due.has(sign.id) ? 'Cần ôn' : (entry?.correctStreak ?? 0) >= 2 ? 'Ghi nhớ tốt'
           : entry || completed.has(sign.id) ? 'Đã học' : 'Chưa học';
-        return <li key={sign.id} className="listrow"><Link to={'/lessons/' + sign.id}>{sign.label}</Link><span>{status}</span></li>;
+        return <li key={sign.id} className="listrow"><Link to={sign.published ? '/lessons/' + sign.id : '/quiz?sign=' + sign.id}>{sign.label}</Link><span>{status}</span></li>;
       })}</ul> : <p>Tiến độ sẽ xuất hiện khi có bài học được duyệt.</p>}
     </section>
     <section className="panel quest-badges">

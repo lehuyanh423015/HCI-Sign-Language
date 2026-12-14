@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
+import { useLearning } from '../../app/LearningState';
+import { dueEntries } from '../adaptive/history';
 import { draftQuestions } from './draftQuestions';
 
 type Avatar = 'linh' | 'khang';
@@ -21,46 +23,77 @@ function modelUrl(sign: string, avatar: Avatar) {
   return `/models/technical/${file}`;
 }
 
-export function RecognitionQuestions() {
-  const [started, setStarted] = useState(false);
+export function RecognitionQuestions({ review = false, signId }: { review?: boolean; signId?: string | null }) {
+  const learning = useLearning();
+  const [queue, setQueue] = useState<readonly DraftQuestion[] | null>(null);
   const [index, setIndex] = useState(0);
   const [avatar, setAvatar] = useState<Avatar>('linh');
   const [choice, setChoice] = useState('');
   const [checked, setChecked] = useState(false);
+  const [correct, setCorrect] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState('');
   const [answers, setAnswers] = useState<boolean[]>([]);
-  const question: DraftQuestion | undefined = draftQuestions[index];
-  const complete = index === draftQuestions.length;
+  const order = dueEntries(learning.entries, learning.profile, new Date());
+  const available: readonly DraftQuestion[] = review
+    ? order.filter(entry => !signId || entry.signId === signId)
+      .flatMap(entry => draftQuestions.filter(q => q.kind === 'recognition' && q.signId === entry.signId))
+    : draftQuestions.filter(q => !signId || q.signId === signId);
+  const question = queue?.[index];
+  const complete = !!queue && index === queue.length;
   function reset() {
-    setStarted(false);
+    setQueue(null);
     setIndex(0);
     setChoice('');
     setChecked(false);
+    setCorrect(false);
+    setError('');
+    setAttempt('');
     setAnswers([]);
   }
+  async function confirm() {
+    if (!choice || !question || checked || saving) return;
+    const attemptId = attempt || crypto.randomUUID();
+    setAttempt(attemptId);
+    setError('');
+    setSaving(true);
+    try {
+      setCorrect(await learning.answerRecognition(question.id, choice, review, attemptId));
+      setChecked(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Chưa lưu được đáp án.');
+    } finally { setSaving(false); }
+  }
   function next() {
-    setAnswers(previous => [...previous, choice === question?.correctChoiceId]);
+    setAnswers(previous => [...previous, correct]);
     setIndex(previous => previous + 1);
     setChoice('');
     setChecked(false);
+    setCorrect(false);
+    setAttempt('');
   }
-  if (!started) return <section className="panel">
-    <h1>Kiểm tra nhận biết</h1>
-    <p>18 câu hỏi nhận biết, tình huống và so sánh hoạt ảnh.</p>
-    <p>Kết quả được tính trong lượt này và chưa lưu vào lịch sử ôn tập.</p>
-    <button className="primary" onClick={() => setStarted(true)}>Bắt đầu</button>
+  if (!queue) return <section className="panel">
+    <h1>{review ? 'Ôn tập' : 'Kiểm tra nhận biết'}</h1>
+    {available.length ? <>
+      <p>{review ? `${available.length} ký hiệu đến hạn ôn.` : `${available.length} câu hỏi nhận biết, tình huống và so sánh hoạt ảnh.`}</p>
+      <p>Kết quả được lưu vào lịch sử học tập của bạn.</p>
+      <button className="primary" onClick={() => setQueue(available)}>Bắt đầu</button>
+    </> : <><p>Chưa có câu hỏi phù hợp để ôn lúc này.</p><Link to="/review">Về lịch ôn</Link></>}
   </section>;
   if (complete) return <section className="panel">
     <h1>Kết quả kiểm tra</h1>
-    <p>Đúng {answers.filter(Boolean).length} / {draftQuestions.length} câu.</p>
+    <p>Đúng {answers.filter(Boolean).length} / {queue.length} câu.</p>
     <button className="primary" onClick={reset}>Làm lại</button>{' '}
+    <Link className="textlink" to="/review">Xem lịch ôn</Link>{' '}
     <Link className="textlink" to="/practice">Về luyện tập</Link>
   </section>;
   if (!question) return null;
   const clips = question.kind === 'comparison' ? question.clips ?? []
     : question.kind === 'recognition' ? [question.signId] : [];
   return <section className="panel recognition-quiz">
-    <h1>Kiểm tra nhận biết</h1>
-    <p>Câu {index + 1} / {draftQuestions.length}</p>
+    <h1>{review ? 'Ôn tập' : 'Kiểm tra nhận biết'}</h1>
+    <p>Câu {index + 1} / {queue.length}</p>
     <h2>{question.prompt}</h2>
     {clips.length > 0 && <>
       <label>Nhân vật{' '}<select value={avatar} onChange={event => setAvatar(event.target.value as Avatar)}>
@@ -73,16 +106,19 @@ export function RecognitionQuestions() {
         </div>)}
       </div>
     </>}
-    <fieldset disabled={checked}>
+    <fieldset disabled={checked || saving || !!attempt}>
       <legend>Chọn một đáp án</legend>
       {question.choices.map(option => <label className="answer" key={option.id}>
         <input type="radio" name="recognition-answer" value={option.id} checked={choice === option.id}
           onChange={() => setChoice(option.id)} /> {option.label}
       </label>)}
     </fieldset>
+    {error && <p role="alert">{error}</p>}
     {checked ? <>
-      <p role="status">{choice === question.correctChoiceId ? 'Đúng rồi.' : 'Chưa đúng.'}</p>
-      <button className="primary" onClick={next}>{index + 1 === draftQuestions.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>
-    </> : <button className="primary" disabled={!choice} onClick={() => setChecked(true)}>Xác nhận</button>}
+      <p role="status">{correct ? 'Đúng rồi.' : 'Chưa đúng.'}</p>
+      <button className="primary" onClick={next}>{index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>
+    </> : <button className="primary" disabled={!choice || saving} onClick={confirm}>
+      {saving ? 'Đang lưu…' : error ? 'Thử lưu lại' : 'Xác nhận'}
+    </button>}
   </section>;
 }

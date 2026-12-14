@@ -5,6 +5,7 @@ import { useLearning } from '../../app/LearningState';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
 import { useAnimeProgress } from './progress';
 import { dueEntries } from '../adaptive/history';
+import { recognitionLabels } from '../quiz/draftQuestions';
 import { s001Animations } from '../technical/s001Animations';
 
 const drills = [
@@ -16,7 +17,7 @@ export function AnimeHome() {
   const { profile, signs, entries, resume, loading, error } = useLearning();
   const { rows, stats } = useAnimeProgress(profile);
   const approvedIds = new Set(signs.map((sign) => sign.id));
-  const due = dueEntries(entries, profile, new Date()).filter((entry) => approvedIds.has(entry.signId));
+  const due = dueEntries(entries, profile, new Date()).filter((entry) => approvedIds.has(entry.signId) || Boolean(recognitionLabels[entry.signId]));
   const next = signs.find((sign) => sign.id === resume) ?? signs.find((sign) =>
     !rows.some((row) => row.kind === 'lesson' && row.key === sign.id)) ?? signs[0];
   const action = due.length ? { to: '/review', label: 'Ôn ký hiệu đến hạn' }

@@ -77,7 +77,9 @@ export function QuizPage() {
     ? reviewOrder.findIndex((e) => e.signId === a.signId) - reviewOrder.findIndex((e) => e.signId === b.signId)
     : 0);
   const [queue, setQueue] = useState<Question[] | null>(null);
-  if (!demo && !review && !s.loading && !s.error && !s.questions.length) return <RecognitionQuestions />;
+  const hasOfficialQuestions = id ? s.questions.some(q => q.signId === id) : s.questions.length > 0;
+  if (!demo && !s.loading && !s.error && !hasOfficialQuestions)
+    return <RecognitionQuestions key={params.toString()} review={review} signId={id} />;
   return (
     <>
       <h1>{demo ? "Kiểm tra minh họa" : "Kiểm tra nhận biết"}</h1>

@@ -3,7 +3,8 @@ import { inspectGlb } from '../../tools/inspect-glb.mjs';
 import { resolve } from 'node:path';
 import { authenticate, createAccount, openStore, root, validCredentials } from './store.mjs';
 import { validateCanonicalData, validateSignsData, validateQuizData } from '../../tools/validate-data.mjs';
-import { applyAnswer } from '../web/src/features/adaptive/history.ts';
+import { applyAnswer, dueEntries } from '../web/src/features/adaptive/history.ts';
+import { draftQuestions } from '../web/src/features/quiz/draftQuestions.ts';
 
 const TTL = 7 * 86400;
 const signId = /^S\d{3}$/;
@@ -177,11 +178,13 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
         db.prepare('UPDATE accounts SET resume=? WHERE id=?').run(id, account.id);
         return send(res, 200, { resume: id });
       }
-      if (method === 'POST' && pathname === '/api/progress/answer') {
+      if (method === 'POST' && ['/api/progress/answer', '/api/progress/recognition-answer'].includes(pathname)) {
         const { attempt, question, choice, review } = await body(req);
         if (typeof attempt !== 'string' || !/^[a-f0-9-]{36}$/.test(attempt) ||
           typeof question !== 'string' || !questionId.test(question) || typeof review !== 'boolean') fail(400, 'Lượt trả lời không hợp lệ.');
-        const q = published().quizzes.find(q => q.id === question);
+        const q = pathname.endsWith('/recognition-answer')
+          ? draftQuestions.find(q => q.id === question)
+          : published().quizzes.find(q => q.id === question);
         if (!q || !q.choices.some(c => c.id === choice) || !signId.test(q.signId)) fail(400, 'Câu hỏi hoặc đáp án chưa khả dụng.');
         db.exec('BEGIN IMMEDIATE');
         try {
@@ -191,8 +194,13 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
             return send(res, 200, JSON.parse(existing.result));
           }
           const row = db.prepare('SELECT entry FROM progress WHERE account_id=? AND sign_id=?').get(account.id, q.signId);
+          const previous = row ? JSON.parse(row.entry) : undefined;
+          if (review && pathname.endsWith('/recognition-answer') &&
+            (!previous || !dueEntries([previous], account.id, new Date(now())).length)) {
+            fail(400, 'Ký hiệu chưa đến hạn ôn tập.');
+          }
           const correct = q.correctChoiceId === choice;
-          const entry = applyAnswer(row ? JSON.parse(row.entry) : undefined, account.id, q.signId, correct ? 'correct' : 'wrong', review, new Date(now()));
+          const entry = applyAnswer(previous, account.id, q.signId, correct ? 'correct' : 'wrong', review, new Date(now()));
           const result = { correct, entry };
           db.prepare('INSERT INTO answers VALUES (?,?,?)').run(account.id, attempt, JSON.stringify(result));
           db.prepare('INSERT INTO progress VALUES (?,?,?) ON CONFLICT(account_id,sign_id) DO UPDATE SET entry=excluded.entry').run(account.id,q.signId,JSON.stringify(entry));
