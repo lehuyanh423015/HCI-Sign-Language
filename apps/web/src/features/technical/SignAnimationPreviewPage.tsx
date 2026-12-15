@@ -3,8 +3,8 @@ import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
 import { s001Animations as animations } from './s001Animations';
 
 const avatars = {
-  snow: { name: 'Khang', model: 'Snow v4.2', file: 's001-snow.glb', drafts: 'khang-drafts.glb' },
-  vroid: { name: 'Linh', model: 'AvatarSample_A (VRoid)', file: 's001-vroid.glb', drafts: 'linh-drafts.glb' },
+  snow: { name: 'Khang', subtitle: 'Phong cách hoạt hình', model: 'Snow v4.2', file: 's001-snow.glb', drafts: 'khang-drafts.glb' },
+  vroid: { name: 'Linh', subtitle: 'Phong cách anime', model: 'AvatarSample_A (VRoid)', file: 's001-vroid.glb', drafts: 'linh-drafts.glb' },
 };
 
 const builds = {
@@ -66,7 +66,7 @@ export function SignAnimationPreviewPage() {
                 <input type="radio" name="preview-avatar" value={id} checked={selection === id}
                   onChange={() => setSelection(id)} />
                 <span className={`preview-avatar-initial preview-avatar-initial--${id}`} aria-hidden="true">{avatars[id].name[0]}</span>
-                <span><strong>{avatars[id].name}</strong><small>{avatars[id].model}</small></span>
+                <span><strong>{avatars[id].name}</strong><small>{avatars[id].subtitle}</small></span>
               </label>
             ))}
           </div>
