@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
-import { s001Animations as animations } from './s001Animations';
 
 const avatars = {
   snow: { name: 'Khang', subtitle: 'Phong cách hoạt hình', model: 'Snow v4.2', file: 's001-snow.glb', drafts: 'khang-drafts.glb' },
@@ -19,9 +18,7 @@ const builds = {
 export function SignAnimationPreviewPage() {
   const [selection, setSelection] = useState<keyof typeof avatars>('snow');
   const [build, setBuild] = useState<keyof typeof builds>('S001');
-  const [mode, setMode] = useState<keyof typeof animations>('greeting');
   const avatar = avatars[selection];
-  const animation = animations[mode];
   const greeting = build === 'S001';
   const nativePreview = build === 'S002' || build === 'S003';
   const clip = build + '_MAIN';
@@ -42,7 +39,7 @@ export function SignAnimationPreviewPage() {
           <div><dt>Biến thể</dt><dd>{builds[build].variant}</dd></div>
           <div><dt>Avatar</dt><dd>{avatar.name} · {avatar.model}</dd></div>
           <div><dt>Tệp mô hình</dt><dd>{file}</dd></div>
-          <div><dt>Hoạt ảnh</dt><dd>{greeting ? animation.label : builds[build].label} · {clip}</dd></div>
+          <div><dt>Hoạt ảnh</dt><dd>{builds[build].label} · {clip}</dd></div>
           <div><dt>Chuyển động</dt><dd>{nativePreview ? 'Bản dựng trực tiếp trên nhân vật' : greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
           <div><dt>Ngôn ngữ</dt><dd>NOT YET TESTED</dd></div>
           <div><dt>Xuất bản</dt><dd>LOCAL STAGING ONLY — educational publication NOT APPROVED</dd></div>
@@ -71,18 +68,11 @@ export function SignAnimationPreviewPage() {
             ))}
           </div>
         </fieldset>
-        {greeting && <label className="preview-animation-select">
-          Hoạt ảnh
-          <select value={mode} onChange={(event) => setMode(event.target.value as keyof typeof animations)}>
-            {Object.entries(animations).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
-          </select>
-        </label>}
       </div>
       <TechnicalViewer
-        key={`${build}:${selection}:${mode}`}
+        key={`${build}:${selection}`}
         modelUrl={`/models/technical/${file}`}
         clipName={clip}
-        practice={greeting ? animation.practice : undefined}
         classification="SIGN_PRODUCTION_CANDIDATE · technical draft · linguistic NOT YET TESTED"
       />
     </article>
