@@ -3,12 +3,7 @@ import { AccountPage, RequireAccount } from './Account';
 import { AdminDashboard } from '../features/admin/AdminDashboard';
 import { AdminPage } from '../features/admin/AdminPage';
 import { Home, Library, LessonPage } from "../features/lessons/LessonPage";
-import {
-  DemoPage,
-  DemoReplay,
-  QuizPage,
-  ResultsPage,
-} from "../features/quiz/QuizPage";
+import { QuizPage, ResultsPage } from "../features/quiz/QuizPage";
 import { ReviewPage } from "../features/review/ReviewPage";
 import { TechnicalViewerPage } from "../features/technical/TechnicalViewerPage";
 import { TechnicalFacialViewerPage } from "../features/technical/TechnicalFacialViewerPage";
@@ -47,8 +42,7 @@ export function AppRoutes({ anime = false }: { anime?: boolean } = {}) {
         <Route path="/quiz" element={<QuizPage key={location.search} />} />
         <Route path="/results" element={<ResultsPage />} />
         <Route path="/review" element={<ReviewPage />} />
-        <Route path="/demo" element={<DemoPage />} />
-        <Route path="/demo/:id" element={<DemoReplay />} />
+        <Route path="/demo/*" element={<Navigate to="/review" replace />} />
         <Route path="/technical-viewer" element={<TechnicalViewerPage />} />
         <Route
           path="/technical-facial-viewer"

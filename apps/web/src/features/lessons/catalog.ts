@@ -17,17 +17,3 @@ export const approved = (s: SignMetadata) =>
     s.verificationEvidence?.length &&
     s.durationSeconds,
   );
-export const demoQuestions: Question[] = ["ngang", "dọc"].map((axis, i) => ({
-  id: "demo-q" + i,
-  signId: "demo-" + axis,
-  prompt: "Chấm tròn di chuyển theo hướng nào?",
-  choices: [
-    { id: "ngang", label: "Theo chiều ngang" },
-    { id: "dọc", label: "Theo chiều dọc" },
-  ],
-  correctChoiceId: axis,
-  reviewStatus: "demo",
-}));
-export function demoTitle(id: string) {
-  return id === "demo-ngang" ? "Chuyển động ngang" : "Chuyển động dọc";
-}

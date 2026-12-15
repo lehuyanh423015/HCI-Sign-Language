@@ -29,7 +29,6 @@ export function SignAnimationPreviewPage() {
     <article>
       <div className="page-heading technical-heading">
         <h1>{builds[build].label}</h1>
-        <p className="technical-warning">Bản mẫu · Chờ xác minh ngôn ngữ</p>
       </div>
       <div className="preview-picker">
         <label className="preview-animation-select preview-build-select">

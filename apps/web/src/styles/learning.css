@@ -413,39 +413,6 @@ summary:focus-visible {
   padding: 10px 15px;
   border-radius: 8px;
 }
-.motion {
-  height: 180px;
-  background: #e3f4ed;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-}
-.motion span {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--teal);
-  animation: slide-x 2s infinite alternate ease-in-out;
-}
-.motion span.vertical {
-  animation-name: slide-y;
-}
-@keyframes slide-x {
-  from {
-    transform: translateX(-65px);
-  }
-  to {
-    transform: translateX(65px);
-  }
-}
-@keyframes slide-y {
-  from {
-    transform: translateY(-58px);
-  }
-  to {
-    transform: translateY(58px);
-  }
-}
 .actions {
   display: flex;
   gap: 8px;

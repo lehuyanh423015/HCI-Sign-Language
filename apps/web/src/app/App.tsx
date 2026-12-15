@@ -6,7 +6,6 @@ import {
   BookOpen,
   History,
   ChevronRight,
-  UserRound,
   Sparkles,
   ChartNoAxesColumnIncreasing,
   Settings,
@@ -31,10 +30,9 @@ const directRouteLabels = [
     to: "/technical-facial-viewer",
     label: "Biểu cảm khuôn mặt",
   },
-  { to: "/demo", label: "Mô phỏng ôn tập" },
 ];
 export function App() {
-  const [profile, setProfile] = useState(() => {
+  const [profile] = useState(() => {
     try {
       return localStorage.getItem("hci-vsl:profile") === "demo-b"
         ? "demo-b"
@@ -44,7 +42,7 @@ export function App() {
     }
   });
   const { user } = useAccount();
-  const { pathname: path, search } = useLocation();
+  const { pathname: path } = useLocation();
   const { preferences } = usePreferences();
   useEffect(() => {
     document.documentElement.classList.toggle('signquest-large', preferences.largeText);
@@ -66,8 +64,7 @@ export function App() {
   const home = anime ? '/phieu-luu' : '/hoc-tap';
   const navigation = [{ ...links[0], to: home }, ...links.slice(1)];
   const animatePage = anime && ['/phieu-luu', '/lessons', '/practice', '/review', '/results', '/progress', '/settings', '/about', '/profiles'].includes(path);
-  const demo = path.startsWith('/demo') || new URLSearchParams(search).get('demo') === '1';
-  const activeProfile = user && !demo ? user.id : profile;
+  const activeProfile = user?.id ?? profile;
   const lastPath = useRef(path);
   useEffect(() => {
     if (path !== lastPath.current) {
@@ -83,7 +80,7 @@ export function App() {
     )?.label ??
     (path.startsWith('/admin') ? 'Quản trị' : path === '/login' || path === '/register' ? 'Tài khoản' : path.startsWith("/results") ? "Kết quả" : "Kiểm tra nhận biết");
   return (
-    <LearningProvider key={activeProfile} profile={activeProfile} account={!!user && !demo}>
+    <LearningProvider key={activeProfile} profile={activeProfile} account={!!user}>
       <div className={['workspace', anime && 'theme-anime', preferences.reduced && 'signquest-reduced'].filter(Boolean).join(' ')}>
         <a className="skip" href="#content">
           Đến nội dung
@@ -114,24 +111,7 @@ export function App() {
               <Link to="/hoc-tap" aria-current={anime ? undefined : 'true'}><BookOpen size={17} aria-hidden="true" /> Học tập</Link>
               <Link to="/phieu-luu" aria-current={anime ? 'true' : undefined}><Sparkles size={17} aria-hidden="true" /> Phiêu lưu cùng Linh</Link>
             </nav>
-            <div className="account-actions"><Link className="theme-toggle signquest-settings-link" to="/settings" aria-label="Cài đặt"><Settings size={18} aria-hidden="true" /></Link><AccountMenu/>{demo && <label className="profile">
-              <UserRound size={18} />
-              <select
-                aria-label="Hồ sơ minh họa"
-                value={profile}
-                onChange={(e) => {
-                  setProfile(e.target.value);
-                  try {
-                    localStorage.setItem("hci-vsl:profile", e.target.value);
-                  } catch {
-                    /* session only */
-                  }
-                }}
-              >
-                <option value="demo-a">Hồ sơ A</option>
-                <option value="demo-b">Hồ sơ B</option>
-              </select>
-            </label>}</div>
+            <div className="account-actions"><Link className="theme-toggle signquest-settings-link" to="/settings" aria-label="Cài đặt"><Settings size={18} aria-hidden="true" /></Link><AccountMenu/></div>
           </header>
           <main id="content" tabIndex={-1}>
             {animatePage ? <div key={path} className="anime-page-enter"><AppRoutes anime /></div>

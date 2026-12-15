@@ -9,7 +9,6 @@ import {
   Scan,
   Repeat2,
   SlidersHorizontal,
-  FlaskConical,
 } from "lucide-react";
 import { TechnicalViewer } from "../../components/viewer/TechnicalViewer";
 import { useLearning } from "../../app/LearningState";
@@ -140,9 +139,6 @@ export function Home() {
           })}
         </div>
       </section>
-      <Link className="textlink" to="/demo">
-        <FlaskConical size={16} /> Mở mô phỏng ôn tập
-      </Link>
     </>
   );
 }
