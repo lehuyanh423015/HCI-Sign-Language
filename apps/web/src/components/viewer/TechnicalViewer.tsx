@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AnimationAction,
   AnimationClip,
@@ -35,6 +35,7 @@ type TechnicalViewerProps = {
   modelUrl?: string;
   clipName?: string;
   classification?: string;
+  technicalDetails?: ReactNode;
   learner?: boolean;
 };
 
@@ -100,6 +101,7 @@ export function TechnicalViewer({
   onViewed,
   clipName = TECHNICAL_CLIP_NAME,
   classification = 'TECHNICAL TEST - NOT VERIFIED SIGN LANGUAGE',
+  technicalDetails,
 }: TechnicalViewerProps = {}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const actionRef = useRef<AnimationAction | null>(null);
@@ -514,6 +516,7 @@ export function TechnicalViewer({
         {!learner && <details className="viewer-info"><summary>Thông tin kỹ thuật</summary>
           <div data-testid="technical-asset-metadata"><p>{classification}</p><p>Hoạt ảnh: <output data-testid="technical-clip-list">{clipNames.join(', ') || 'Đang tải…'}</output></p>
           <span>Thời gian: <span data-testid="animation-time">{animationTime.toFixed(2)}s</span></span></div>
+          {technicalDetails}
         </details>}
       </div>
     </section>

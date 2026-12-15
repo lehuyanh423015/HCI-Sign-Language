@@ -28,33 +28,16 @@ export function SignAnimationPreviewPage() {
   return (
     <article>
       <div className="page-heading technical-heading">
-        <p className="eyebrow">Xem trước kỹ thuật</p>
-        <h1>{build} — {builds[build].label}</h1>
-        <p className="technical-warning">Bản mẫu kỹ thuật · Chờ xác minh ngôn ngữ</p>
-        <p>
-          Chọn tốc độ 0,5× để quan sát chuyển động tay, hoặc xoay nhân vật để xem từ góc khác.
-        </p>
-        <details><summary>Thông tin bản dựng và kiểm chứng</summary><dl className="preview-review-status" data-testid="sign-preview-review-status">
-          <div><dt>ID</dt><dd>{build}</dd></div>
-          <div><dt>Biến thể</dt><dd>{builds[build].variant}</dd></div>
-          <div><dt>Avatar</dt><dd>{avatar.name} · {avatar.model}</dd></div>
-          <div><dt>Tệp mô hình</dt><dd>{file}</dd></div>
-          <div><dt>Hoạt ảnh</dt><dd>{builds[build].label} · {clip}</dd></div>
-          <div><dt>Chuyển động</dt><dd>{nativePreview ? 'Bản dựng trực tiếp trên nhân vật' : greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
-          <div><dt>Ngôn ngữ</dt><dd>NOT YET TESTED</dd></div>
-          <div><dt>Xuất bản</dt><dd>LOCAL STAGING ONLY — educational publication NOT APPROVED</dd></div>
-          <div><dt>Nguồn avatar</dt><dd>{selection === 'snow'
-            ? <>Snow Rig (CC) Blender Foundation | <a href="https://studio.blender.org/characters/snow/v4/">studio.blender.org</a></>
-            : 'VRoid Project'}</dd></div>
-        </dl></details>
+        <h1>{builds[build].label}</h1>
+        <p className="technical-warning">Bản mẫu · Chờ xác minh ngôn ngữ</p>
       </div>
-      <label className="preview-animation-select preview-build-select">
-        Bản dựng
-        <select value={build} onChange={(event) => setBuild(event.target.value as keyof typeof builds)}>
-          {Object.entries(builds).map(([id, { label }]) => <option key={id} value={id}>{id} — {label}</option>)}
-        </select>
-      </label>
       <div className="preview-picker">
+        <label className="preview-animation-select preview-build-select">
+          Ký hiệu
+          <select value={build} onChange={(event) => setBuild(event.target.value as keyof typeof builds)}>
+            {Object.entries(builds).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
         <fieldset className="preview-avatar-picker">
           <legend>Nhân vật</legend>
           <div className="preview-avatar-options">
@@ -74,6 +57,20 @@ export function SignAnimationPreviewPage() {
         modelUrl={`/models/technical/${file}`}
         clipName={clip}
         classification="SIGN_PRODUCTION_CANDIDATE · technical draft · linguistic NOT YET TESTED"
+        technicalDetails={
+          <dl className="preview-review-status" data-testid="sign-preview-review-status">
+            <div><dt>Mã ký hiệu</dt><dd>{build}</dd></div>
+            <div><dt>Biến thể</dt><dd>{builds[build].variant}</dd></div>
+            <div><dt>Nhân vật</dt><dd>{avatar.name} · {avatar.model}</dd></div>
+            <div><dt>Tệp mô hình</dt><dd>{file}</dd></div>
+            <div><dt>Clip đang phát</dt><dd>{clip}</dd></div>
+            <div><dt>Chuyển động</dt><dd>{nativePreview ? 'Bản dựng trực tiếp trên nhân vật' : greeting ? 'Bản chuyển từ clip kỹ thuật S001 phiên bản 4' : 'Bản chuyển rig để rà soát tư thế tay và điểm chạm'}</dd></div>
+            <div><dt>Xuất bản</dt><dd>LOCAL STAGING ONLY — educational publication NOT APPROVED</dd></div>
+            <div><dt>Nguồn nhân vật</dt><dd>{selection === 'snow'
+              ? <>Snow Rig (CC) Blender Foundation | <a href="https://studio.blender.org/characters/snow/v4/">studio.blender.org</a></>
+              : 'VRoid Project'}</dd></div>
+          </dl>
+        }
       />
     </article>
   );

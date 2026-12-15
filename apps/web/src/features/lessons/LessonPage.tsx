@@ -151,7 +151,6 @@ export function Library() {
   return (
     <>
       <h1>Thư viện bài học</h1>
-      <p>Chọn ký hiệu để quan sát và luyện nhận biết.</p>
       <DataMessage />
       {s.signs.length ? (
         <section className="panel">
@@ -182,10 +181,7 @@ export function Library() {
           <div className="panel empty">
             <BookOpen />
             <h2>Học liệu đang được kiểm chứng</h2>
-            <p>
-              Các ký hiệu sẽ xuất hiện ở đây sau khi được duyệt. Bạn có thể khám
-              phá cách điều khiển nhân vật ngay trong bản mẫu.
-            </p>
+            <p>Bạn có thể xem thử ký hiệu 3D trong lúc chờ học liệu được duyệt.</p>
             <Link className="primary" to="/technical-sign-preview">
               Xem bản mẫu 3D
             </Link>
