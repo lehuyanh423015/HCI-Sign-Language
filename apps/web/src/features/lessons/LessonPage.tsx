@@ -223,7 +223,7 @@ function LessonContent({ sign, hasQuiz, previous, next }: {
   const [viewed, setViewed] = useState(false);
   const model = sign.models[selected] ?? sign.models[0];
   return (
-    <>
+    <article className="lesson-content">
       <h1>{sign.label}</h1>
       {sign.models.length > 1 && <div className="preview-picker">
         <div className="preview-animation-select">
@@ -233,51 +233,37 @@ function LessonContent({ sign, hasQuiz, previous, next }: {
           </select>
         </div>
       </div>}
-      <div className="lesson-grid">
-        <div>
-          <TechnicalViewer
-            key={model.url}
-            learner
-            modelUrl={model.url}
-            clipName={sign.animationClip}
-            onViewed={setViewed}
-          />
-          <AnimeCompletion kind="lesson" id={sign.id} viewed={viewed} />
-        </div>
-        <div className="lesson-sidebar">
-          <aside className="panel">
-            <h2>Thông tin ký hiệu</h2>
-            {sign.description && <p>{sign.description}</p>}
-            {sign.regionalVariant && <p>{sign.verified ? 'Biến thể: ' : 'Biến thể theo nguồn tham khảo: '}{sign.regionalVariant}</p>}
-            {sign.referenceSource && <p>{/^https?:\/\//.test(sign.referenceSource)
-              ? <a href={sign.referenceSource} target="_blank" rel="noreferrer">Mở nguồn tham khảo</a>
-              : sign.referenceSource}</p>}
-            {hasQuiz && (
-              <Link className="primary" to={"/quiz?sign=" + sign.id}>
-                Kiểm tra nhận biết
-              </Link>
-            )}
-          </aside>
-          <nav aria-label="Chuyển bài học" className="lesson-navigation">
-            {next && (
-              <Link className="primary" to={'/lessons/' + next.id}>
-                <span>Bài tiếp theo · {next.label}</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            )}
-            <Link className="lesson-secondary" to="/lessons">
-              <BookOpen size={18} aria-hidden="true" />
-              Về thư viện
-            </Link>
-            {previous && (
-              <Link className="lesson-secondary" to={'/lessons/' + previous.id}>
-                <ArrowLeft size={18} aria-hidden="true" />
-                <span>Bài trước · {previous.label}</span>
-              </Link>
-            )}
-          </nav>
-        </div>
-      </div>
-    </>
+      <TechnicalViewer
+        key={model.url}
+        learner
+        modelUrl={model.url}
+        clipName={sign.animationClip}
+        onViewed={setViewed}
+      />
+      <AnimeCompletion kind="lesson" id={sign.id} viewed={viewed} />
+      {hasQuiz && (
+        <Link className="primary" to={"/quiz?sign=" + sign.id}>
+          Kiểm tra nhận biết
+        </Link>
+      )}
+      <nav aria-label="Chuyển bài học" className="lesson-navigation">
+        {previous && (
+          <Link className="lesson-secondary" to={'/lessons/' + previous.id}>
+            <ArrowLeft size={18} aria-hidden="true" />
+            <span>Bài trước · {previous.label}</span>
+          </Link>
+        )}
+        <Link className="lesson-secondary lesson-library" to="/lessons">
+          <BookOpen size={18} aria-hidden="true" />
+          Về thư viện
+        </Link>
+        {next && (
+          <Link className="primary" to={'/lessons/' + next.id}>
+            <span>Bài sau · {next.label}</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        )}
+      </nav>
+    </article>
   );
 }

@@ -141,6 +141,9 @@ summary:focus-visible {
   max-width: 1280px;
   padding: clamp(24px, 3vw, 48px) clamp(18px, 4vw, 64px) 48px;
 }
+.workspace main:has(> .lesson-content) {
+  max-width: none;
+}
 .workspace h1 {
   font-size: clamp(1.85rem, 3vw, 2.65rem);
   line-height: 1.18;
@@ -279,8 +282,7 @@ summary:focus-visible {
   font-size: 1.35rem;
   margin: 27px 0 14px;
 }
-.tiles,
-.lesson-grid {
+.tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
@@ -407,24 +409,25 @@ summary:focus-visible {
 .listrow .primary {
   margin-left: auto;
 }
-.lesson-grid {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  align-items: start;
-}
-.lesson-sidebar,
 .lesson-navigation {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-}
-.lesson-sidebar > .panel {
-  margin: 0;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .lesson-navigation a {
   justify-content: flex-start;
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.lesson-navigation .lesson-library {
+  grid-column: 2;
+  justify-content: center;
+}
 .lesson-navigation .primary {
+  grid-column: 3;
   justify-content: space-between;
 }
 .lesson-navigation svg {
@@ -562,9 +565,6 @@ main fieldset {
   .tiles {
     grid-template-columns: 1fr;
   }
-  .lesson-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .hero {
     grid-template-columns: 1.1fr 0.9fr;
     min-height: 240px;
@@ -604,6 +604,12 @@ main fieldset {
   }
   .stage main p {
     overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 560px) {
+  .lesson-navigation {
+    display: flex;
+    flex-direction: column;
   }
 }
 @media (max-width: 450px) {
