@@ -14,8 +14,8 @@ const drills = [
 ];
 
 export function AnimeHome() {
-  const { profile, signs, entries, resume, loading, error } = useLearning();
-  const { rows, stats } = useAnimeProgress(profile);
+  const { profile, signs, entries, answerTimestamps, resume, loading, error } = useLearning();
+  const { rows, stats } = useAnimeProgress(profile, answerTimestamps);
   const approvedIds = new Set(signs.map((sign) => sign.id));
   const due = dueEntries(entries, profile, new Date()).filter((entry) => approvedIds.has(entry.signId) || Boolean(recognitionLabels[entry.signId]));
   const next = signs.find((sign) => sign.id === resume) ?? signs.find((sign) =>

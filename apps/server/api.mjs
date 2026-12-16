@@ -216,7 +216,12 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
       }
       if (method === 'GET' && pathname === '/api/progress') {
         const entries = db.prepare('SELECT entry FROM progress WHERE account_id=?').all(account.id).map(row => JSON.parse(row.entry));
-        return send(res, 200, { resume: account.resume, entries });
+        const answerTimestamps = db.prepare(`
+          SELECT DISTINCT json_extract(result, '$.entry.lastReviewedAt') AS timestamp
+          FROM answers WHERE account_id=? AND timestamp IS NOT NULL
+          ORDER BY timestamp
+        `).all(account.id).map(row => row.timestamp);
+        return send(res, 200, { resume: account.resume, entries, answerTimestamps });
       }
       if (method === 'PUT' && pathname === '/api/progress/resume') {
         const { id } = await body(req);

@@ -18,8 +18,9 @@ function readProgress(key: string): Completion[] {
   }
 }
 
-export function summarize(rows: Completion[], now = new Date()) {
+export function summarize(rows: Completion[], now = new Date(), answerTimestamps: string[] = []) {
   const days = new Set(rows.map((row) => row.day));
+  for (const timestamp of answerTimestamps) days.add(localDay(new Date(timestamp)));
   const today = localDay(now);
   const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   if (!days.has(today)) cursor.setDate(cursor.getDate() - 1);
@@ -32,11 +33,11 @@ export function summarize(rows: Completion[], now = new Date()) {
   return { xp, level: 1 + Math.floor(xp / 100), streak, today };
 }
 
-export function useAnimeProgress(profile: string) {
+export function useAnimeProgress(profile: string, answerTimestamps?: string[]) {
   const storageKey = 'hci-vsl:anime:v1:' + profile;
   const [rows, setRows] = useState(() => readProgress(storageKey));
   const [saved, setSaved] = useState(true);
-  const stats = summarize(rows);
+  const stats = summarize(rows, new Date(), answerTimestamps);
   function complete(kind: Completion['kind'], id: string) {
     const day = localDay();
     const key = kind === 'lesson' ? id : day;

@@ -40,8 +40,8 @@ export function PracticeHub() {
 }
 
 export function ProgressPage() {
-  const { profile, entries, signs } = useLearning();
-  const { rows, stats } = useAnimeProgress(profile);
+  const { profile, entries, signs, answerTimestamps } = useLearning();
+  const { rows, stats } = useAnimeProgress(profile, answerTimestamps);
   const due = new Set(dueEntries(entries, profile, new Date()).map((row) => row.signId));
   const completed = new Set(rows.filter((row) => row.kind === 'lesson').map((row) => row.key));
   const visibleSigns = [

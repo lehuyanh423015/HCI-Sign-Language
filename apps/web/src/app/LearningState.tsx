@@ -25,6 +25,7 @@ function useLearningState(profile: string, account: boolean) {
   const [notice, setNotice] = useState("");
   const storageKey = "hci-vsl:adaptive:v1:" + profile;
   const [entries, setEntries] = useState<ReviewHistoryEntry[]>([]);
+  const [answerTimestamps, setAnswerTimestamps] = useState<string[]>([]);
   const [resume, setResume] = useState("");
   const entriesRef = useRef<ReviewHistoryEntry[]>([]);
   function updateAccountHistory(next: ReviewHistoryEntry[]) {
@@ -72,11 +73,15 @@ function useLearningState(profile: string, account: boolean) {
     const controller = new AbortController();
     Promise.all([
       api<{signs: SignMetadata[]; quizzes: Question[]}>("catalog", { signal: controller.signal }),
-      account ? api<{resume: string; entries: ReviewHistoryEntry[]}>("progress", { signal: controller.signal }) : null,
+      account ? api<{resume: string; entries: ReviewHistoryEntry[]; answerTimestamps: string[]}>("progress", { signal: controller.signal }) : null,
     ])
       .then(([data, progress]) => {
         if (controller.signal.aborted) return;
-        if (progress) { updateAccountHistory(progress.entries); setResume(progress.resume); }
+        if (progress) {
+          updateAccountHistory(progress.entries);
+          setResume(progress.resume);
+          setAnswerTimestamps(current => [...new Set([...current, ...progress.answerTimestamps])]);
+        }
         const usable = data.signs.filter(approved);
         setSigns(usable);
         setQuestions(
@@ -108,17 +113,22 @@ function useLearningState(profile: string, account: boolean) {
       setNotice("Thiết bị chỉ lưu tiến độ trong phiên này.");
     }
   }
+  function recordAccountAnswer(entry: ReviewHistoryEntry) {
+    updateAccountHistory([...entriesRef.current.filter(e => e.signId !== entry.signId), entry]);
+    const timestamp = entry.lastReviewedAt;
+    if (timestamp) setAnswerTimestamps(current => current.includes(timestamp) ? current : [...current, timestamp]);
+  }
   async function answerRecognition(questionId: string, choice: string, review: boolean, attempt: string, bankVersion: string) {
     const { correct, entry } = await writeApi<{correct: boolean; entry: ReviewHistoryEntry}>(
       "progress/recognition-answer", "POST", { question: questionId, choice, review, attempt, bankVersion },
     );
-    updateAccountHistory([...entriesRef.current.filter(e => e.signId !== entry.signId), entry]);
+    recordAccountAnswer(entry);
     return correct;
   }
   async function answer(question: Question, choice: string, review: boolean, attempt: string) {
     if (account) {
       const { correct, entry } = await writeApi<{correct: boolean; entry: ReviewHistoryEntry}>("progress/answer", "POST", {question: question.id, choice, review, attempt});
-      updateAccountHistory([...entriesRef.current.filter(e => e.signId !== entry.signId), entry]);
+      recordAccountAnswer(entry);
       return correct;
     }
     const id = question.signId;
@@ -155,6 +165,7 @@ function useLearningState(profile: string, account: boolean) {
     signs,
     questions,
     entries,
+    answerTimestamps,
     answer,
     answerRecognition,
     loading,

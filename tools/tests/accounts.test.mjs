@@ -85,6 +85,7 @@ test('sessions, roles, publication and progress isolation', async t => {
   const progress = await request('progress', first);
   assert.equal(progress.body.entries.length, 1);
   assert.equal(progress.body.resume, candidate.id);
+  assert.deepEqual(progress.body.answerTimestamps, [new Date(now).toISOString()]);
   const overview = await request('admin/dashboard', admin);
   assert.equal(overview.status, 200);
   assert.equal(overview.body.lessonCount, catalog.body.signs.length);
@@ -101,7 +102,7 @@ test('sessions, roles, publication and progress isolation', async t => {
   assert.equal(filtered.body.page, 1);
   assert.equal(filtered.body.learners[0].email, 'two@example.test');
   assert.equal((await request('admin/dashboard?q=%25', admin)).body.matching, 0);
-  assert.deepEqual((await request('progress', second)).body, { resume: '', entries: [] });
+  assert.deepEqual((await request('progress', second)).body, { resume: '', entries: [], answerTimestamps: [] });
   assert.equal((await request('logout', { method: 'POST', cookie: first.cookie })).status, 200);
   assert.equal((await request('progress', first)).status, 401);
   const firstAgain = await request('login', { method: 'POST', data: { email: 'one@example.test', password } });

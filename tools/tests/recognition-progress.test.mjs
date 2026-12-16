@@ -47,6 +47,7 @@ test('recognition answers persist per account, retry safely, and drive review', 
   assert.equal(second.body.entry.wrongStreak, 2); assert.equal(second.body.entry.priority, 2);
   const other = await answer(b.cookie, 'Q001', 'B');
   assert.equal(other.body.correct, true); assert.equal(other.body.entry.wrongStreak, 0);
+  now += 86400000;
   const r1 = await answer(a.cookie, 'Q001', 'B', true);
   assert.equal(r1.body.entry.correctStreak, 1); assert.equal(r1.body.entry.priority, 2);
   const retryId = randomUUID();
@@ -55,7 +56,9 @@ test('recognition answers persist per account, retry safely, and drive review', 
   assert.equal(Date.parse(r2.body.entry.nextReviewAt), now + 86400000);
   assert.deepEqual((await answer(a.cookie, 'Q001', 'B', true, retryId)).body, r2.body);
   assert.equal((await answer(a.cookie, 'Q001', 'B', true)).status, 400);
-  assert.equal((await request('progress', { cookie: b.cookie })).body.entries[0].correctStreak, 0);
+  const otherProgress = (await request('progress', { cookie: b.cookie })).body;
+  assert.equal(otherProgress.entries[0].correctStreak, 0);
+  assert.deepEqual(otherProgress.answerTimestamps, [other.body.entry.lastReviewedAt]);
   for (const q of draftQuestions) {
     const result = await answer(b.cookie, q.id, q.correctChoiceId);
     assert.equal(result.status, 200, q.id); assert.equal(result.body.correct, true, q.id); assert.equal(result.body.entry.signId, q.signId, q.id);
@@ -63,8 +66,9 @@ test('recognition answers persist per account, retry safely, and drive review', 
   assert.deepEqual((await request('catalog')).body, catalogBefore);
   assert.equal((await request('logout', { method: 'POST', cookie: a.cookie })).status, 200);
   const again = await request('login', { method: 'POST', data: { email: 'a@example.test', password } });
-  const stored = (await request('progress', { cookie: again.cookie })).body.entries;
-  assert.deepEqual(stored, [r2.body.entry]);
+  const stored = (await request('progress', { cookie: again.cookie })).body;
+  assert.deepEqual(stored.entries, [r2.body.entry]);
+  assert.deepEqual(stored.answerTimestamps, [first.body.entry.lastReviewedAt, r2.body.entry.lastReviewedAt]);
   server.closeAllConnections(); await new Promise(resolve => server.close(resolve));
   db.close(); db = null;
   const reopened = openStore(dbPath);

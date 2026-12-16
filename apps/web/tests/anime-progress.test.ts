@@ -17,4 +17,17 @@ describe('Anime rewards', () => {
       { kind: 'practice', key: '2026-11-27', day: '2026-11-27' },
     ], new Date(2026, 10, 29, 12)).streak).toBe(0);
   });
+
+  it('joins saved answers and completions by local day without adding XP', () => {
+    const now = new Date(2026, 11, 16, 18);
+    const answers = [
+      new Date(2026, 11, 14, 23, 55).toISOString(),
+      new Date(2026, 11, 15, 0, 5).toISOString(),
+      new Date(2026, 11, 15, 18).toISOString(),
+      new Date(2026, 11, 16, 0, 5).toISOString(),
+    ];
+    expect(summarize([], now, answers)).toEqual({ xp: 0, level: 1, streak: 3, today: '2026-12-16' });
+    expect(summarize([{ kind: 'lesson', key: 'S001', day: '2026-12-15' }], now, answers))
+      .toEqual({ xp: 50, level: 1, streak: 3, today: '2026-12-16' });
+  });
 });
