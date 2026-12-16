@@ -18,9 +18,8 @@ function readProgress(key: string): Completion[] {
   }
 }
 
-export function summarize(rows: Completion[], now = new Date(), answerTimestamps: string[] = []) {
-  const days = new Set(rows.map((row) => row.day));
-  for (const timestamp of answerTimestamps) days.add(localDay(new Date(timestamp)));
+export function learningStreak(answerTimestamps: readonly string[], now = new Date()) {
+  const days = new Set(answerTimestamps.map(timestamp => localDay(new Date(timestamp))));
   const today = localDay(now);
   const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   if (!days.has(today)) cursor.setDate(cursor.getDate() - 1);
@@ -29,15 +28,19 @@ export function summarize(rows: Completion[], now = new Date(), answerTimestamps
     streak++;
     cursor.setDate(cursor.getDate() - 1);
   }
-  const xp = rows.reduce((sum, row) => sum + (row.kind === 'lesson' ? 50 : 20), 0);
-  return { xp, level: 1 + Math.floor(xp / 100), streak, today };
+  return streak;
 }
 
-export function useAnimeProgress(profile: string, answerTimestamps?: string[]) {
+export function summarizeRewards(rows: Completion[]) {
+  const xp = rows.reduce((sum, row) => sum + (row.kind === 'lesson' ? 50 : 20), 0);
+  return { xp, level: 1 + Math.floor(xp / 100) };
+}
+
+export function useAnimeProgress(profile: string) {
   const storageKey = 'hci-vsl:anime:v1:' + profile;
   const [rows, setRows] = useState(() => readProgress(storageKey));
   const [saved, setSaved] = useState(true);
-  const stats = summarize(rows, new Date(), answerTimestamps);
+  const stats = { ...summarizeRewards(rows), today: localDay() };
   function complete(kind: Completion['kind'], id: string) {
     const day = localDay();
     const key = kind === 'lesson' ? id : day;
@@ -47,7 +50,7 @@ export function useAnimeProgress(profile: string, answerTimestamps?: string[]) {
       setRows([...latest.values()]);
       return null;
     }
-    const before = summarize([...latest.values()]);
+    const before = summarizeRewards([...latest.values()]);
     const entry = { kind, key, day };
     const next = [...latest.values(), entry];
     setRows(next);
@@ -56,7 +59,7 @@ export function useAnimeProgress(profile: string, answerTimestamps?: string[]) {
     } catch {
       setSaved(false);
     }
-    const after = summarize(next);
+    const after = summarizeRewards(next);
     return { xp: after.xp - before.xp, levelUp: after.level > before.level ? after.level : null };
   }
   return { rows, stats, complete, saved };

@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, Check, Flame, History, Play, Sparkles, Star, Targ
 import { Link } from 'react-router-dom';
 import { useLearning } from '../../app/LearningState';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
-import { useAnimeProgress } from './progress';
+import { learningStreak, useAnimeProgress } from './progress';
 import { dueEntries } from '../adaptive/history';
 import { recognitionLabels } from '../quiz/draftQuestions';
 import { s001Animations } from '../technical/s001Animations';
@@ -15,7 +15,8 @@ const drills = [
 
 export function AnimeHome() {
   const { profile, signs, entries, answerTimestamps, resume, loading, error } = useLearning();
-  const { rows, stats } = useAnimeProgress(profile, answerTimestamps);
+  const { rows, stats } = useAnimeProgress(profile);
+  const streak = learningStreak(answerTimestamps);
   const approvedIds = new Set(signs.map((sign) => sign.id));
   const due = dueEntries(entries, profile, new Date()).filter((entry) => approvedIds.has(entry.signId) || Boolean(recognitionLabels[entry.signId]));
   const next = signs.find((sign) => sign.id === resume) ?? signs.find((sign) =>
@@ -72,7 +73,7 @@ export function AnimeHome() {
         <h3><Star size={20} aria-hidden="true" /> Tiến độ</h3>
         <div className="anime-stat"><strong>Cấp {stats.level}</strong><span>{stats.xp} XP</span></div>
         {progress(stats.xp % 100, 100, 'XP đến cấp tiếp theo')}
-        <p><Flame size={17} aria-hidden="true" /> {stats.streak} ngày liên tiếp</p>
+        <p><Flame size={17} aria-hidden="true" /> {streak} ngày liên tiếp</p>
         <div className="anime-stat"><strong>Bài học</strong><span>{signs.length ? `${done}/${signs.length} hoàn thành` : 'Chưa có bài đã duyệt'}</span></div>
         {signs.length > 0 && progress(done, signs.length, 'Tiến độ bài học')}
         <Link className="quest-inline" to="/progress">Xem tiến độ <ArrowRight size={17} aria-hidden="true" /></Link>

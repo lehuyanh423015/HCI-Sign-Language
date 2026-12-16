@@ -5,7 +5,7 @@ import { useLearning } from '../../app/LearningState';
 import { usePreferences } from '../../app/Preferences';
 import { dueEntries } from '../adaptive/history';
 import { recognitionLabels } from '../quiz/draftQuestions';
-import { useAnimeProgress } from '../anime/progress';
+import { learningStreak, useAnimeProgress } from '../anime/progress';
 import { DataMessage } from '../lessons/LessonPage';
 
 export function PracticeHub() {
@@ -41,7 +41,8 @@ export function PracticeHub() {
 
 export function ProgressPage() {
   const { profile, entries, signs, answerTimestamps } = useLearning();
-  const { rows, stats } = useAnimeProgress(profile, answerTimestamps);
+  const { rows, stats } = useAnimeProgress(profile);
+  const streak = learningStreak(answerTimestamps);
   const due = new Set(dueEntries(entries, profile, new Date()).map((row) => row.signId));
   const completed = new Set(rows.filter((row) => row.kind === 'lesson').map((row) => row.key));
   const visibleSigns = [
@@ -56,7 +57,7 @@ export function ProgressPage() {
     <dl className="quest-grid quest-summary">
       <div className="panel quest-panel"><dt>Ký hiệu đã học</dt><dd>{studied.length}/{visibleSigns.length}</dd></div>
       <div className="panel quest-panel"><dt>Cần ôn hôm nay</dt><dd>{visibleSigns.filter((sign) => due.has(sign.id)).length}</dd></div>
-      <div className="panel quest-panel"><dt>Phần thưởng</dt><dd>{stats.xp} XP</dd><p>Cấp {stats.level} · {stats.streak} ngày liên tiếp</p></div>
+      <div className="panel quest-panel"><dt>Phần thưởng</dt><dd>{stats.xp} XP</dd><p>Cấp {stats.level} · {streak} ngày liên tiếp</p></div>
     </dl>
     <section className="panel">
       <h2>Theo dõi từng ký hiệu</h2>
@@ -71,7 +72,7 @@ export function ProgressPage() {
       <h2>Huy hiệu</h2>
       <ul className="anime-badges">
         <li><strong>Khởi đầu</strong><small>{stats.xp ? 'Đã đạt' : 'Hoàn thành hoạt động đầu tiên'}</small></li>
-        <li><strong>Đều đặn</strong><small>{stats.streak >= 3 ? 'Đã đạt' : 'Học 3 ngày liên tiếp'}</small></li>
+        <li><strong>Đều đặn</strong><small>{streak >= 3 ? 'Đã đạt' : 'Học 3 ngày liên tiếp'}</small></li>
         <li><strong>Cấp 2</strong><small>{stats.level >= 2 ? 'Đã đạt' : 'Tích lũy 100 XP'}</small></li>
       </ul>
     </section>
