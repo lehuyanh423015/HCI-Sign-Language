@@ -1,60 +1,27 @@
 import { Link } from "react-router-dom";
-import { History } from "lucide-react";
 import { useLearning } from "../../app/LearningState";
-import { dueEntries } from "../adaptive/history";
 import { recognitionLabels } from "../quiz/draftQuestions";
 import { DataMessage } from "../lessons/LessonPage";
+import { RecognitionQuestions } from "../quiz/RecognitionQuestions";
+
 export function ReviewPage() {
+  return <RecognitionQuestions review />;
+}
+
+export function ReviewHistoryPage() {
   const s = useLearning();
   const history = s.entries.filter((e) =>
     s.signs.some((x) => x.id === e.signId) || Boolean(recognitionLabels[e.signId]),
   );
-  const due = dueEntries(history, s.profile, new Date());
   const name = (id: string) =>
     s.signs.find((x) => x.id === id)?.label ?? recognitionLabels[id];
   return (
     <>
-      <h1>Ôn tập cá nhân</h1>
-      <p>
-        {s.account ? "Lịch ôn được lưu theo tài khoản của bạn." : "Đăng nhập để lưu lịch ôn theo tài khoản của bạn."}
-      </p>
+      <h1>Lịch sử trả lời</h1>
+      <Link to="/review">Về ôn tập</Link>
       <DataMessage />
-      <section className="panel">
-        <History />
-        <h2>
-          {due.length
-            ? "Đến hạn hôm nay"
-            : history.length
-              ? "Bạn đã ôn xong hôm nay"
-              : "Bạn chưa có lịch sử học"}
-        </h2>
-        {due.map((e) => (
-          <div className="listrow" key={e.signId}>
-            <div>
-              <b>{name(e.signId)}</b>
-              <p>
-                {e.wrongStreak
-                  ? "Bạn cần củng cố ký hiệu này (mức ưu tiên " + e.priority + ")."
-                  : "Ôn lại để củng cố lần trả lời đúng."}
-              </p>
-            </div>
-            <Link
-              className="primary"
-              to={
-                "/quiz?review=1&sign=" + encodeURIComponent(e.signId)
-              }
-            >
-              Ôn ngay
-            </Link>
-          </div>
-        ))}
-        {!history.length && (
-          <Link to="/lessons">Đến thư viện bài học</Link>
-        )}
-      </section>
-      {!!history.length && (
+      {history.length ? (
         <section className="panel">
-          <h2>Lịch sử trả lời</h2>
           {[...history]
             .sort((a, b) =>
               (b.lastReviewedAt ?? "").localeCompare(a.lastReviewedAt ?? ""),
@@ -78,7 +45,7 @@ export function ReviewPage() {
               </div>
             ))}
         </section>
-      )}
+      ) : !s.loading && !s.error && <p>Bạn chưa có lịch sử trả lời.</p>}
     </>
   );
 }

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
 import { useLearning } from '../../app/LearningState';
-import { dueEntries } from '../adaptive/history';
 import { api } from '../../services/api';
 import { shuffleQuestions } from './shuffleQuestions';
 
@@ -27,13 +26,15 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
   const learning = useLearning();
   const [bank, setBank] = useState<{ questions: DraftQuestion[]; version: string } | null>(null);
   const [bankError, setBankError] = useState('');
+  const [refresh, setRefresh] = useState(0);
   const [shuffle, setShuffle] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    api<{ questions: DraftQuestion[]; version: string }>('recognition-bank', { signal: controller.signal })
+    const path = review ? 'progress/review' : 'recognition-bank';
+    api<{ questions: DraftQuestion[]; version: string }>(path, { signal: controller.signal })
       .then(setBank).catch(e => { if (!controller.signal.aborted) setBankError(e.message); });
     return () => controller.abort();
-  }, []);
+  }, [review, refresh]);
   const [queue, setQueue] = useState<readonly DraftQuestion[] | null>(null);
   const [index, setIndex] = useState(0);
   const [avatar, setAvatar] = useState<Avatar>('linh');
@@ -44,12 +45,8 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState('');
   const [answers, setAnswers] = useState<boolean[]>([]);
-  const order = dueEntries(learning.entries, learning.profile, new Date());
   const questions = bank?.questions ?? [];
-  const available: readonly DraftQuestion[] = review
-    ? order.filter(entry => !signId || entry.signId === signId)
-      .flatMap(entry => questions.filter(q => q.kind === 'recognition' && q.signId === entry.signId))
-    : questions.filter(q => !signId || q.signId === signId);
+  const available = review || !signId ? questions : questions.filter(q => q.signId === signId);
   const question = queue?.[index];
   const complete = !!queue && index === queue.length;
   function reset() {
@@ -61,6 +58,11 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
     setError('');
     setAttempt('');
     setAnswers([]);
+    if (review) {
+      setBank(null);
+      setBankError('');
+      setRefresh(current => current + 1);
+    }
   }
   async function confirm() {
     if (!choice || !question || checked || saving) return;
@@ -85,21 +87,24 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
   }
   if (!bank) return <section className="panel">{bankError ? <p role="alert">{bankError}</p> : <p role="status">Đang tải câu hỏi…</p>}</section>;
   if (!queue) return <section className="panel">
-    <h1>{review ? 'Ôn tập' : 'Kiểm tra nhận biết'}</h1>
+    <h1>{review ? 'Ôn tập cá nhân' : 'Kiểm tra nhận biết'}</h1>
     {available.length ? <>
-      <p>{review ? `${available.length} ký hiệu đến hạn ôn.` : `${available.length} câu hỏi nhận biết, tình huống và so sánh hoạt ảnh.`}</p>
+      <p>{review ? `${available.length} câu cần ôn.` : `${available.length} câu hỏi nhận biết, tình huống và so sánh hoạt ảnh.`}</p>
       <p>Kết quả được lưu vào lịch sử học tập của bạn.</p>
       {!review && <button type="button" aria-pressed={shuffle} onClick={() => setShuffle(value => !value)}>
         Trộn câu hỏi: {shuffle ? 'Bật' : 'Tắt'}
       </button>}{' '}
-      <button className="primary" onClick={() => setQueue(shuffle && !review ? shuffleQuestions(available) : available)}>Bắt đầu</button>
-    </> : <><p>Chưa có câu hỏi phù hợp để ôn lúc này.</p><Link to="/review">Về lịch ôn</Link></>}
+      <button className="primary" onClick={() => setQueue(shuffle && !review ? shuffleQuestions(available) : available)}>
+        {review ? 'Bắt đầu ôn tập' : 'Bắt đầu'}
+      </button>
+    </> : <><p>{review ? 'Bạn chưa có câu nào cần ôn.' : 'Chưa có câu hỏi phù hợp.'}</p><Link to={review ? '/quiz' : '/review'}>{review ? 'Kiểm tra nhận biết' : 'Về lịch ôn'}</Link></>}
+    {review && <div><Link className="textlink" to="/review/history">Xem lịch sử trả lời</Link></div>}
   </section>;
   if (complete) return <section className="panel">
-    <h1>Kết quả kiểm tra</h1>
+    <h1>{review ? 'Kết quả ôn tập' : 'Kết quả kiểm tra'}</h1>
     <p>Đúng {answers.filter(Boolean).length} / {queue.length} câu.</p>
-    <button className="primary" onClick={reset}>Làm lại</button>{' '}
-    <Link className="textlink" to="/review">Xem lịch ôn</Link>{' '}
+    <button className="primary" onClick={reset}>{review ? 'Xem câu cần ôn' : 'Làm lại'}</button>{' '}
+    <Link className="textlink" to={review ? '/review/history' : '/review'}>{review ? 'Xem lịch sử trả lời' : 'Xem lịch ôn'}</Link>{' '}
     <Link className="textlink" to="/practice">Về luyện tập</Link>
   </section>;
   if (!question) return null;
@@ -127,7 +132,7 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
           onChange={() => setChoice(option.id)} /> {option.label}
       </label>)}
     </fieldset>
-    {error && <p role="alert">{error}</p>}
+    {error && <><p role="alert">{error}</p>{review && <button type="button" onClick={reset}>Tải lại lượt ôn</button>}</>}
     {checked ? <>
       <p role="status">{correct ? 'Đúng rồi.' : 'Chưa đúng.'}</p>
       <button className="primary" onClick={next}>{index + 1 === queue.length ? 'Xem kết quả' : 'Câu tiếp theo'}</button>

@@ -71,6 +71,27 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
     })) : draftQuestions;
     return { questions, version: digest(JSON.stringify(questions)) };
   }
+  function reviewQuestions(accountId, bank, time) {
+    const entries = db.prepare('SELECT entry FROM progress WHERE account_id=?').all(accountId).map(row => JSON.parse(row.entry));
+    const attempts = db.prepare(`
+      SELECT json_extract(result, '$.recognition.questionId') AS questionId,
+        json_extract(result, '$.correct') AS correct
+      FROM answers
+      WHERE account_id=? AND json_extract(result, '$.recognition.bankVersion')=?
+      ORDER BY rowid
+    `).all(accountId, bank.version);
+    const latest = new Map(attempts.map(row => [row.questionId, row.correct]));
+    const missed = bank.questions.filter(question => latest.get(question.id) === 0);
+    const dueSignIds = dueEntries(entries, accountId, time).map(entry => entry.signId);
+    const queue = dueSignIds.flatMap(signId => {
+      const missedForSign = missed.filter(question => question.signId === signId);
+      return missedForSign.length ? missedForSign
+        : bank.questions.filter(question => question.signId === signId && question.kind === 'recognition');
+    });
+    // A sign's schedule can move forward while it still has other missed questions.
+    const dueSigns = new Set(dueSignIds);
+    return [...queue, ...missed.filter(question => !dueSigns.has(question.signId))];
+  }
   function validateRecognitionBank(questions) {
     if (!Array.isArray(questions) || questions.length < 1 || questions.length > 100) fail(400, 'Bộ câu hỏi phải có từ 1 đến 100 câu.');
     const ids = new Set();
@@ -223,6 +244,11 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
         `).all(account.id).map(row => row.timestamp);
         return send(res, 200, { resume: account.resume, entries, answerTimestamps });
       }
+      if (method === 'GET' && pathname === '/api/progress/review') {
+        const bank = recognitionBank();
+        const questions = reviewQuestions(account.id, bank, new Date(now()));
+        return send(res, 200, { questions: questions.map(({ correctChoiceId: _, ...question }) => question), version: bank.version });
+      }
       if (method === 'PUT' && pathname === '/api/progress/resume') {
         const { id } = await body(req);
         if (!published().signs.some(s => s.id === id)) fail(400, 'Bài học chưa khả dụng.');
@@ -234,8 +260,9 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
         if (typeof attempt !== 'string' || !/^[a-f0-9-]{36}$/.test(attempt) ||
           typeof question !== 'string' || !questionId.test(question) || typeof review !== 'boolean') fail(400, 'Lượt trả lời không hợp lệ.');
         const bank = recognitionBank();
-        if (pathname.endsWith('/recognition-answer') && bankVersion !== bank.version) fail(409, 'Bộ câu hỏi đã thay đổi. Hãy tải lại trang để bắt đầu lượt mới.');
-        const q = pathname.endsWith('/recognition-answer')
+        const recognition = pathname.endsWith('/recognition-answer');
+        if (recognition && bankVersion !== bank.version) fail(409, 'Bộ câu hỏi đã thay đổi. Hãy tải lại trang để bắt đầu lượt mới.');
+        const q = recognition
           ? bank.questions.find(q => q.id === question)
           : published().quizzes.find(q => q.id === question);
         if (!q || !q.choices.some(c => c.id === choice) || !signId.test(q.signId)) fail(400, 'Câu hỏi hoặc đáp án chưa khả dụng.');
@@ -243,19 +270,21 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
         try {
           const existing = db.prepare('SELECT result FROM answers WHERE account_id=? AND attempt_id=?').get(account.id, attempt);
           if (existing) {
+            const { correct, entry } = JSON.parse(existing.result);
             db.exec('COMMIT');
-            return send(res, 200, JSON.parse(existing.result));
+            return send(res, 200, { correct, entry });
+          }
+          const time = new Date(now());
+          if (review && recognition && !reviewQuestions(account.id, bank, time).some(item => item.id === q.id)) {
+            fail(400, 'Câu hỏi này hiện không nằm trong lịch ôn của bạn.');
           }
           const row = db.prepare('SELECT entry FROM progress WHERE account_id=? AND sign_id=?').get(account.id, q.signId);
           const previous = row ? JSON.parse(row.entry) : undefined;
-          if (review && pathname.endsWith('/recognition-answer') &&
-            (!previous || !dueEntries([previous], account.id, new Date(now())).length)) {
-            fail(400, 'Ký hiệu chưa đến hạn ôn tập.');
-          }
           const correct = q.correctChoiceId === choice;
-          const entry = applyAnswer(previous, account.id, q.signId, correct ? 'correct' : 'wrong', review, new Date(now()));
+          const entry = applyAnswer(previous, account.id, q.signId, correct ? 'correct' : 'wrong', review, time);
           const result = { correct, entry };
-          db.prepare('INSERT INTO answers VALUES (?,?,?)').run(account.id, attempt, JSON.stringify(result));
+          const stored = recognition ? { ...result, recognition: { questionId: q.id, bankVersion } } : result;
+          db.prepare('INSERT INTO answers VALUES (?,?,?)').run(account.id, attempt, JSON.stringify(stored));
           db.prepare('INSERT INTO progress VALUES (?,?,?) ON CONFLICT(account_id,sign_id) DO UPDATE SET entry=excluded.entry').run(account.id,q.signId,JSON.stringify(entry));
           db.exec('COMMIT');
           return send(res, 200, result);

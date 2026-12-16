@@ -26,7 +26,7 @@ export function PracticeHub() {
       <section className="panel quest-panel">
         <History aria-hidden="true" />
         <h2>Ôn theo lịch của bạn</h2>
-        <p>{ready ? `${ready} ký hiệu có câu hỏi đến hạn.` : 'Xem lịch ôn và lý do từng ký hiệu được đề xuất.'}</p>
+        <p>{ready ? `${ready} ký hiệu có câu hỏi đến hạn.` : 'Luyện lại câu đã trả lời sai hoặc câu đến hạn.'}</p>
         <Link className="primary" to="/review">Mở lịch ôn</Link>
       </section>
       <section className="panel quest-panel">
