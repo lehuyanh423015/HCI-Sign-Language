@@ -24,6 +24,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { VRM } from '@pixiv/three-vrm';
 import { usePreferences } from '../../app/Preferences';
 import { matchLinhSkin } from './linhSkin';
+import { correctLinhS002Thumb } from './correctLinhS002Thumb';
 
 export const TECHNICAL_MODEL_URL = '/models/technical/technical-hand-test-neutral.glb';
 export const TECHNICAL_CLIP_NAME = 'TECH_HAND_CONTROL_TEST';
@@ -256,7 +257,8 @@ export function TechnicalViewer({
           setStatusMessage(`Không tìm thấy clip ${clipName}.`);
           return;
         }
-        const clip = practice ? practiceClip(sourceClip, practice) : sourceClip;
+        const correctedClip = correctLinhS002Thumb(modelUrl, sourceClip);
+        const clip = practice ? practiceClip(correctedClip, practice) : correctedClip;
         try {
           await matchLinhSkin(gltf, modelUrl);
         } catch {
