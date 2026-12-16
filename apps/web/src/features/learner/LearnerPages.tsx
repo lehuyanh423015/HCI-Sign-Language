@@ -5,7 +5,7 @@ import { useLearning } from '../../app/LearningState';
 import { usePreferences } from '../../app/Preferences';
 import { dueEntries } from '../adaptive/history';
 import { recognitionLabels } from '../quiz/draftQuestions';
-import { useAnimeProgress } from '../anime/progress';
+import { learningStreak, useAnimeProgress } from '../anime/progress';
 import { DataMessage } from '../lessons/LessonPage';
 
 export function PracticeHub() {
@@ -26,28 +26,23 @@ export function PracticeHub() {
       <section className="panel quest-panel">
         <History aria-hidden="true" />
         <h2>Ôn theo lịch của bạn</h2>
-        <p>{ready ? `${ready} ký hiệu có câu hỏi đến hạn.` : 'Xem lịch ôn và lý do từng ký hiệu được đề xuất.'}</p>
+        <p>{ready ? `${ready} ký hiệu có câu hỏi đến hạn.` : 'Luyện lại câu đã trả lời sai hoặc câu đến hạn.'}</p>
         <Link className="primary" to="/review">Mở lịch ôn</Link>
-      </section>
-      <section className="panel quest-panel">
-        <Hand aria-hidden="true" />
-        <h2>Thử trình xem cùng Linh</h2>
-        <p>Bản mẫu kỹ thuật. Tập tua, xem chậm và quan sát bàn tay từ nhiều góc.</p>
-        <Link className="primary" to="/phieu-luu/luyen-cung-linh">Mở bản mẫu</Link>
       </section>
     </div>
   </>;
 }
 
 export function ProgressPage() {
-  const { profile, entries, signs } = useLearning();
+  const { profile, entries, lessons, answerTimestamps } = useLearning();
   const { rows, stats } = useAnimeProgress(profile);
+  const streak = learningStreak(answerTimestamps);
   const due = new Set(dueEntries(entries, profile, new Date()).map((row) => row.signId));
   const completed = new Set(rows.filter((row) => row.kind === 'lesson').map((row) => row.key));
   const visibleSigns = [
-    ...signs.map(sign => ({ id: sign.id, label: sign.label, published: true })),
-    ...Object.entries(recognitionLabels).filter(([id]) => !signs.some(sign => sign.id === id))
-      .map(([id, label]) => ({ id, label, published: false })),
+    ...lessons.map(lesson => ({ id: lesson.id, label: lesson.label, hasLesson: true })),
+    ...Object.entries(recognitionLabels).filter(([id]) => !lessons.some(lesson => lesson.id === id))
+      .map(([id, label]) => ({ id, label, hasLesson: false })),
   ];
   const studied = visibleSigns.filter((sign) => completed.has(sign.id) || entries.some((entry) => entry.signId === sign.id));
   return <>
@@ -56,7 +51,7 @@ export function ProgressPage() {
     <dl className="quest-grid quest-summary">
       <div className="panel quest-panel"><dt>Ký hiệu đã học</dt><dd>{studied.length}/{visibleSigns.length}</dd></div>
       <div className="panel quest-panel"><dt>Cần ôn hôm nay</dt><dd>{visibleSigns.filter((sign) => due.has(sign.id)).length}</dd></div>
-      <div className="panel quest-panel"><dt>Phần thưởng</dt><dd>{stats.xp} XP</dd><p>Cấp {stats.level} · {stats.streak} ngày liên tiếp</p></div>
+      <div className="panel quest-panel"><dt>Phần thưởng</dt><dd>{stats.xp} XP</dd><p>Cấp {stats.level} · {streak} ngày liên tiếp</p></div>
     </dl>
     <section className="panel">
       <h2>Theo dõi từng ký hiệu</h2>
@@ -64,14 +59,14 @@ export function ProgressPage() {
         const entry = entries.find((row) => row.signId === sign.id);
         const status = due.has(sign.id) ? 'Cần ôn' : (entry?.correctStreak ?? 0) >= 2 ? 'Ghi nhớ tốt'
           : entry || completed.has(sign.id) ? 'Đã học' : 'Chưa học';
-        return <li key={sign.id} className="listrow"><Link to={sign.published ? '/lessons/' + sign.id : '/quiz?sign=' + sign.id}>{sign.label}</Link><span>{status}</span></li>;
-      })}</ul> : <p>Tiến độ sẽ xuất hiện khi có bài học được duyệt.</p>}
+        return <li key={sign.id} className="listrow"><Link to={sign.hasLesson ? '/lessons/' + sign.id : '/quiz?sign=' + sign.id}>{sign.label}</Link><span>{status}</span></li>;
+      })}</ul> : <p>Bạn chưa có tiến độ học.</p>}
     </section>
     <section className="panel quest-badges">
       <h2>Huy hiệu</h2>
       <ul className="anime-badges">
         <li><strong>Khởi đầu</strong><small>{stats.xp ? 'Đã đạt' : 'Hoàn thành hoạt động đầu tiên'}</small></li>
-        <li><strong>Đều đặn</strong><small>{stats.streak >= 3 ? 'Đã đạt' : 'Học 3 ngày liên tiếp'}</small></li>
+        <li><strong>Đều đặn</strong><small>{streak >= 3 ? 'Đã đạt' : 'Học 3 ngày liên tiếp'}</small></li>
         <li><strong>Cấp 2</strong><small>{stats.level >= 2 ? 'Đã đạt' : 'Tích lũy 100 XP'}</small></li>
       </ul>
     </section>
@@ -104,25 +99,30 @@ export function LearnerProfile() {
     <h1>Hồ sơ người học</h1>
     <section className="panel">
       <h2>{user ? 'Tài khoản đang dùng' : 'Phiên khách'}</h2>
-      <p>{user ? user.email : 'Bạn có thể dùng bản mẫu kỹ thuật với Linh hoặc đăng nhập để học và ôn với hồ sơ riêng.'}</p>
+      <p>{user ? user.email : 'Đăng nhập để học và ôn với hồ sơ riêng.'}</p>
       <Link className="primary" to={user ? '/progress' : '/login'}>{user ? 'Xem tiến độ' : 'Đăng nhập'}</Link>
     </section>
   </>;
 }
 
 export function AboutPage() {
-  const { signs } = useLearning();
+  const { lessons } = useLearning();
   return <>
     <h1>Hướng dẫn và nguồn</h1>
     <div className="quest-grid">
       <section className="panel quest-panel"><Hand aria-hidden="true" /><h2>Quan sát ký hiệu</h2>
         <p>Phát rồi tạm dừng ở tư thế cần xem. Chọn 0,5× để xem chậm. Dùng mục Góc nhìn để xoay hoặc phóng to bàn tay.</p>
-        <Link to="/phieu-luu/luyen-cung-linh">Thử trình xem của Linh</Link>
       </section>
       <section className="panel quest-panel"><BookOpen aria-hidden="true" /><h2>Nguồn học liệu</h2>
-        {signs.length ? <ul className="quest-progress-list">{signs.map((sign) =>
-          <li key={sign.id}><Link to={'/lessons/' + sign.id}>{sign.label}</Link> · {sign.regionalVariant} · {sign.referenceSource}</li>)}</ul>
-          : <p>Nguồn và biến thể sẽ hiển thị khi có học liệu được duyệt.</p>}
+        {lessons.length ? <ul className="quest-progress-list">{lessons.map((lesson) =>
+          <li key={lesson.id}>
+            <Link to={'/lessons/' + lesson.id}>{lesson.label}</Link>
+            {lesson.regionalVariant && <> · {lesson.regionalVariant}</>}
+            {lesson.referenceSource && <> · {/^(https?):\/\//.test(lesson.referenceSource)
+              ? <a href={lesson.referenceSource} target="_blank" rel="noreferrer">Nguồn tham khảo</a>
+              : lesson.referenceSource}</>}
+          </li>)}</ul>
+          : <p>Chưa có bài học khả dụng.</p>}
       </section>
     </div>
   </>;

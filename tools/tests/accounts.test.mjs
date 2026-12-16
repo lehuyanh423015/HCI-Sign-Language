@@ -65,6 +65,14 @@ test('sessions, roles, publication and progress isolation', async t => {
   glb.writeUInt32LE(json.length, 12);
   glb.writeUInt32LE(0x4e4f534a, 16);
   json.copy(glb, 20);
+  mkdirSync(join(assetRoot, 'models', 'technical'), { recursive: true });
+  for (const avatar of ['linh', 'khang']) writeFileSync(join(assetRoot, 'models', 'technical', `s002-${avatar}-native.glb`), glb);
+  const practice = await request('catalog');
+  assert.deepEqual(practice.body.signs, []);
+  assert.deepEqual(practice.body.lessons.map(lesson => [lesson.id, lesson.verified, ...lesson.models.map(model => model.name)]),
+    [[candidate.id, false, 'Linh', 'Khang']]);
+  assert.equal((await request('progress/resume', { method: 'PUT', data: { id: candidate.id }, cookie: first.cookie })).status, 200);
+  assert.equal((await request('progress/resume', { method: 'PUT', data: { id: 'S001' }, cookie: first.cookie })).status, 400);
   mkdirSync(join(assetRoot, 'models', 'signs'), { recursive: true });
   writeFileSync(join(assetRoot, candidate.glbPath), glb);
   assert.equal((await save('sign', candidate)).status, 200);
@@ -74,8 +82,12 @@ test('sessions, roles, publication and progress isolation', async t => {
   const live = await request('catalog');
   assert.equal(live.body.quizzes.length, 1);
   assert.equal(live.body.quizzes[0].correctChoiceId, undefined);
+  assert.deepEqual(live.body.lessons.map(lesson => [lesson.id, lesson.verified, ...lesson.models.map(model => model.url)]),
+    [[candidate.id, true, '/' + candidate.glbPath]]);
   assert.equal((await save('sign', { ...candidate, reviewStatus: 'draft' })).status, 200);
   assert.equal((await request('catalog')).body.quizzes.length, 0);
+  assert.equal((await save('sign', { ...candidate, reviewStatus: 'rejected' })).status, 200);
+  assert.deepEqual((await request('catalog')).body.lessons, []);
   assert.equal((await save('sign', candidate)).status, 200);
   const answer = { attempt: '12345678-1234-1234-1234-123456789012', question: 'Q001', choice: 'B', review: false };
   assert.equal((await request('progress/resume', { method: 'PUT', data: { id: candidate.id }, cookie: first.cookie })).status, 200);
@@ -85,6 +97,7 @@ test('sessions, roles, publication and progress isolation', async t => {
   const progress = await request('progress', first);
   assert.equal(progress.body.entries.length, 1);
   assert.equal(progress.body.resume, candidate.id);
+  assert.deepEqual(progress.body.answerTimestamps, [new Date(now).toISOString()]);
   const overview = await request('admin/dashboard', admin);
   assert.equal(overview.status, 200);
   assert.equal(overview.body.lessonCount, catalog.body.signs.length);
@@ -101,7 +114,7 @@ test('sessions, roles, publication and progress isolation', async t => {
   assert.equal(filtered.body.page, 1);
   assert.equal(filtered.body.learners[0].email, 'two@example.test');
   assert.equal((await request('admin/dashboard?q=%25', admin)).body.matching, 0);
-  assert.deepEqual((await request('progress', second)).body, { resume: '', entries: [] });
+  assert.deepEqual((await request('progress', second)).body, { resume: '', entries: [], answerTimestamps: [] });
   assert.equal((await request('logout', { method: 'POST', cookie: first.cookie })).status, 200);
   assert.equal((await request('progress', first)).status, 401);
   const firstAgain = await request('login', { method: 'POST', data: { email: 'one@example.test', password } });

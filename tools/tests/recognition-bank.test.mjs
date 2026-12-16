@@ -39,6 +39,12 @@ test('admin thay cả bộ, kiểm tra quyền, dữ liệu, phiên bản và l�
   assert.deepEqual((await req('admin/recognition-bank', 'GET', undefined, admin.cookie)).body, initial.body);
   const publicBank = await req('recognition-bank', 'GET', undefined, user.cookie);
   assert.deepEqual(publicBank.body.questions, initial.body.questions.map(({ correctChoiceId, ...question }) => question));
+  const contextQuestion = initial.body.questions.find(q => q.id === 'Q007');
+  const miss = {attempt:randomUUID(), question:contextQuestion.id,
+    choice:contextQuestion.choices.find(c => c.id !== contextQuestion.correctChoiceId).id, review:false, bankVersion:initial.body.version};
+  assert.equal((await req('progress/recognition-answer', 'POST', miss, user.cookie)).body.correct, false);
+  const reviewIds = async () => (await req('progress/review', 'GET', undefined, user.cookie)).body.questions.map(q => q.id);
+  assert.deepEqual(await reviewIds(), ['Q007']);
   assert.equal((await req('admin/recognition-bank', 'GET', undefined, user.cookie)).status, 403);
   const questions = structuredClone(initial.body.questions);
   questions[0].prompt = 'Câu hỏi thay thế';
@@ -54,6 +60,7 @@ test('admin thay cả bộ, kiểm tra quyền, dữ liệu, phiên bản và l�
   assert.equal((await req('admin/recognition-bank', 'PUT', payload, admin.cookie)).status, 409);
   const updated = await req('recognition-bank', 'GET', undefined, user.cookie);
   assert.equal(updated.body.questions[0].prompt, 'Câu hỏi thay thế');
+  assert.deepEqual(await reviewIds(), ['Q001']);
   const answer = {attempt:randomUUID(), question:questions[0].id, choice:questions[0].correctChoiceId, review:false};
   assert.equal((await req('progress/recognition-answer', 'POST', {...answer, bankVersion:initial.body.version}, user.cookie)).status, 409);
   const result = await req('progress/recognition-answer', 'POST', {...answer, bankVersion:updated.body.version}, user.cookie);

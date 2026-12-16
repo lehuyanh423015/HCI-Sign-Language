@@ -1,4 +1,15 @@
 import type { SignMetadata } from "../../types/sign";
+export interface Lesson {
+  id: string;
+  label: string;
+  description: string | null;
+  regionalVariant: string | null;
+  referenceSource: string | null;
+  animationClip: string;
+  models: { name: string; url: string }[];
+  verified: boolean;
+}
+
 export interface Question {
   id: string;
   signId: string;

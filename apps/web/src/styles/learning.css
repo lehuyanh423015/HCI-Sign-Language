@@ -141,6 +141,9 @@ summary:focus-visible {
   max-width: 1280px;
   padding: clamp(24px, 3vw, 48px) clamp(18px, 4vw, 64px) 48px;
 }
+.workspace main:has(> .lesson-content) {
+  max-width: none;
+}
 .workspace h1 {
   font-size: clamp(1.85rem, 3vw, 2.65rem);
   line-height: 1.18;
@@ -248,24 +251,28 @@ summary:focus-visible {
   background: #f7fcf8eb;
 }
 .primary,
+.lesson-secondary,
 .actions button,
 .technical-controls button,
 .panel > button,
 .answer {
   min-height: 44px;
 }
-.primary {
+.primary,
+.lesson-secondary {
   display: inline-flex;
   gap: 8px;
   justify-content: center;
   align-items: center;
   padding: 10px 18px;
-  background: #0c685e;
-  color: white;
   border: 1px solid transparent;
   border-radius: 9px;
   text-decoration: none;
   font-weight: 600;
+}
+.primary {
+  background: #0c685e;
+  color: white;
 }
 .primary:hover {
   background: #094f47;
@@ -275,8 +282,7 @@ summary:focus-visible {
   font-size: 1.35rem;
   margin: 27px 0 14px;
 }
-.tiles,
-.lesson-grid {
+.tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
@@ -403,9 +409,38 @@ summary:focus-visible {
 .listrow .primary {
   margin-left: auto;
 }
-.lesson-grid {
-  grid-template-columns: 2fr 1fr;
-  align-items: start;
+.lesson-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.lesson-navigation a {
+  justify-content: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lesson-navigation .lesson-library {
+  grid-column: 2;
+  justify-content: center;
+}
+.lesson-navigation .primary {
+  grid-column: 3;
+  justify-content: space-between;
+}
+.lesson-navigation svg {
+  flex: none;
+}
+.lesson-secondary {
+  background: white;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.lesson-secondary:hover {
+  border-color: var(--teal);
+  color: var(--teal);
 }
 .notice {
   background: #fff5df;
@@ -527,8 +562,7 @@ main fieldset {
     padding: 4px;
     font-size: 0.8rem;
   }
-  .tiles,
-  .lesson-grid {
+  .tiles {
     grid-template-columns: 1fr;
   }
   .hero {
@@ -570,6 +604,12 @@ main fieldset {
   }
   .stage main p {
     overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 560px) {
+  .lesson-navigation {
+    display: flex;
+    flex-direction: column;
   }
 }
 @media (max-width: 450px) {
