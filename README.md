@@ -22,6 +22,7 @@ Yêu cầu: Node.js 24 LTS (khuyến nghị 24.22.2), npm 11, Git 2.45+.
 ```cmd
 npm ci
 npm run sync:data
+npm run sync:technical-assets
 npm run dev
 ```
 

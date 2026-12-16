@@ -40,15 +40,15 @@ export function PracticeHub() {
 }
 
 export function ProgressPage() {
-  const { profile, entries, signs, answerTimestamps } = useLearning();
+  const { profile, entries, lessons, answerTimestamps } = useLearning();
   const { rows, stats } = useAnimeProgress(profile);
   const streak = learningStreak(answerTimestamps);
   const due = new Set(dueEntries(entries, profile, new Date()).map((row) => row.signId));
   const completed = new Set(rows.filter((row) => row.kind === 'lesson').map((row) => row.key));
   const visibleSigns = [
-    ...signs.map(sign => ({ id: sign.id, label: sign.label, published: true })),
-    ...Object.entries(recognitionLabels).filter(([id]) => !signs.some(sign => sign.id === id))
-      .map(([id, label]) => ({ id, label, published: false })),
+    ...lessons.map(lesson => ({ id: lesson.id, label: lesson.label, hasLesson: true })),
+    ...Object.entries(recognitionLabels).filter(([id]) => !lessons.some(lesson => lesson.id === id))
+      .map(([id, label]) => ({ id, label, hasLesson: false })),
   ];
   const studied = visibleSigns.filter((sign) => completed.has(sign.id) || entries.some((entry) => entry.signId === sign.id));
   return <>
@@ -65,8 +65,8 @@ export function ProgressPage() {
         const entry = entries.find((row) => row.signId === sign.id);
         const status = due.has(sign.id) ? 'Cần ôn' : (entry?.correctStreak ?? 0) >= 2 ? 'Ghi nhớ tốt'
           : entry || completed.has(sign.id) ? 'Đã học' : 'Chưa học';
-        return <li key={sign.id} className="listrow"><Link to={sign.published ? '/lessons/' + sign.id : '/quiz?sign=' + sign.id}>{sign.label}</Link><span>{status}</span></li>;
-      })}</ul> : <p>Tiến độ sẽ xuất hiện khi có bài học được duyệt.</p>}
+        return <li key={sign.id} className="listrow"><Link to={sign.hasLesson ? '/lessons/' + sign.id : '/quiz?sign=' + sign.id}>{sign.label}</Link><span>{status}</span></li>;
+      })}</ul> : <p>Bạn chưa có tiến độ học.</p>}
     </section>
     <section className="panel quest-badges">
       <h2>Huy hiệu</h2>
@@ -112,7 +112,7 @@ export function LearnerProfile() {
 }
 
 export function AboutPage() {
-  const { signs } = useLearning();
+  const { lessons } = useLearning();
   return <>
     <h1>Hướng dẫn và nguồn</h1>
     <div className="quest-grid">
@@ -121,9 +121,15 @@ export function AboutPage() {
         <Link to="/phieu-luu/luyen-cung-linh">Thử trình xem của Linh</Link>
       </section>
       <section className="panel quest-panel"><BookOpen aria-hidden="true" /><h2>Nguồn học liệu</h2>
-        {signs.length ? <ul className="quest-progress-list">{signs.map((sign) =>
-          <li key={sign.id}><Link to={'/lessons/' + sign.id}>{sign.label}</Link> · {sign.regionalVariant} · {sign.referenceSource}</li>)}</ul>
-          : <p>Nguồn và biến thể sẽ hiển thị khi có học liệu được duyệt.</p>}
+        {lessons.length ? <ul className="quest-progress-list">{lessons.map((lesson) =>
+          <li key={lesson.id}>
+            <Link to={'/lessons/' + lesson.id}>{lesson.label}</Link>
+            {lesson.regionalVariant && <> · {lesson.regionalVariant}</>}
+            {lesson.referenceSource && <> · {/^(https?):\/\//.test(lesson.referenceSource)
+              ? <a href={lesson.referenceSource} target="_blank" rel="noreferrer">Nguồn tham khảo</a>
+              : lesson.referenceSource}</>}
+          </li>)}</ul>
+          : <p>Chưa có bài học khả dụng.</p>}
       </section>
     </div>
   </>;

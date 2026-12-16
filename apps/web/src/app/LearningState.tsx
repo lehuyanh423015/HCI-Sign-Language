@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { api, writeApi } from "../services/api";
-import { approved, type Question } from "../features/lessons/catalog";
+import { approved, type Lesson, type Question } from "../features/lessons/catalog";
 import { readEntries, applyAnswer } from "../features/adaptive/history";
 import { loadAccountHistory, saveAccountHistory } from "../features/adaptive/accountHistoryStorage";
 import type { SignMetadata } from "../types/sign";
@@ -18,6 +18,7 @@ import type {
 
 function useLearningState(profile: string, account: boolean) {
   const [signs, setSigns] = useState<SignMetadata[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -72,7 +73,7 @@ function useLearningState(profile: string, account: boolean) {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
-      api<{signs: SignMetadata[]; quizzes: Question[]}>("catalog", { signal: controller.signal }),
+      api<{signs: SignMetadata[]; lessons: Lesson[]; quizzes: Question[]}>("catalog", { signal: controller.signal }),
       account ? api<{resume: string; entries: ReviewHistoryEntry[]; answerTimestamps: string[]}>("progress", { signal: controller.signal }) : null,
     ])
       .then(([data, progress]) => {
@@ -84,6 +85,7 @@ function useLearningState(profile: string, account: boolean) {
         }
         const usable = data.signs.filter(approved);
         setSigns(usable);
+        setLessons(data.lessons);
         setQuestions(
           data.quizzes.filter(
             (q) =>
@@ -163,6 +165,7 @@ function useLearningState(profile: string, account: boolean) {
     profile,
     account,
     signs,
+    lessons,
     questions,
     entries,
     answerTimestamps,

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
+import { recognitionModelUrl } from './signAnimationModels';
 
 const avatars = {
-  snow: { name: 'Khang', subtitle: 'Phong cách hoạt hình', model: 'Snow v4.2', file: 's001-snow.glb', drafts: 'khang-drafts.glb' },
-  vroid: { name: 'Linh', subtitle: 'Phong cách anime', model: 'AvatarSample_A (VRoid)', file: 's001-vroid.glb', drafts: 'linh-drafts.glb' },
+  snow: { name: 'Khang', subtitle: 'Phong cách hoạt hình', model: 'Snow v4.2' },
+  vroid: { name: 'Linh', subtitle: 'Phong cách anime', model: 'AvatarSample_A (VRoid)' },
 };
 
 const builds = {
@@ -22,9 +23,8 @@ export function SignAnimationPreviewPage() {
   const greeting = build === 'S001';
   const nativePreview = build === 'S002' || build === 'S003';
   const clip = build + '_MAIN';
-  const file = nativePreview
-    ? `${build.toLowerCase()}-${selection === 'vroid' ? 'linh' : 'khang'}-native.glb`
-    : greeting ? avatar.file : avatar.drafts;
+  const modelUrl = recognitionModelUrl(build, selection === 'vroid' ? 'linh' : 'khang');
+  const file = modelUrl.split('/').pop();
   return (
     <article>
       <div className="page-heading technical-heading">
@@ -53,7 +53,7 @@ export function SignAnimationPreviewPage() {
       </div>
       <TechnicalViewer
         key={`${build}:${selection}`}
-        modelUrl={`/models/technical/${file}`}
+        modelUrl={modelUrl}
         clipName={clip}
         classification="SIGN_PRODUCTION_CANDIDATE · technical draft · linguistic NOT YET TESTED"
         technicalDetails={

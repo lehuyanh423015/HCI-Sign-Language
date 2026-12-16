@@ -1,10 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { inspectGlb } from '../../tools/inspect-glb.mjs';
 import { resolve } from 'node:path';
 import { authenticate, createAccount, openStore, root, validCredentials } from './store.mjs';
 import { validateCanonicalData, validateSignsData, validateQuizData } from '../../tools/validate-data.mjs';
 import { applyAnswer, dueEntries } from '../web/src/features/adaptive/history.ts';
 import { draftQuestions, recognitionLabels } from '../web/src/features/quiz/draftQuestions.ts';
+import { recognitionModelUrl } from '../web/src/features/technical/signAnimationModels.ts';
 
 const TTL = 7 * 86400;
 const signId = /^S\d{3}$/;
@@ -59,6 +61,28 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
   function published({ signs, quizzes } = catalog()) {
     const live = signs.filter(available);
     return { signs: live, quizzes: quizzes.filter(q => q.reviewStatus === 'approved' && live.some(s => s.id === q.signId)) };
+  }
+  function learnerLessons(signs, verifiedSigns) {
+    const verifiedIds = new Set(verifiedSigns.map(sign => sign.id));
+    return signs.flatMap(sign => {
+      const { id, animationClip } = sign;
+      const verified = verifiedIds.has(id);
+      if (!verified && (sign.reviewStatus === 'rejected' || !Object.hasOwn(recognitionLabels, id))) return [];
+      const draft = verified ? undefined : baseline.signs.find(item => item.id === id);
+      const label = sign.label ?? draft?.label;
+      if (!label) return [];
+      const models = verified ? [{ name: 'Mô hình 3D', url: '/' + sign.glbPath }]
+        : [
+          { name: 'Linh', url: recognitionModelUrl(id, 'linh') },
+          { name: 'Khang', url: recognitionModelUrl(id, 'khang') },
+        ].filter(model => existsSync(resolve(assetRoot, model.url.slice(1))));
+      return models.length ? [{
+        id, label, animationClip, models, verified,
+        description: sign.description ?? draft?.description ?? null,
+        regionalVariant: sign.regionalVariant ?? draft?.regionalVariant ?? null,
+        referenceSource: sign.referenceSource ?? draft?.referenceSource ?? null,
+      }] : [];
+    });
   }
   function recognitionBank() {
     const row = db.prepare('SELECT questions FROM recognition_bank WHERE id=1').get();
@@ -195,8 +219,13 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
         return send(res, 200, { user: null });
       }
       if (method === 'GET' && pathname === '/api/catalog') {
-        const data = published();
-        return send(res, 200, { signs: data.signs, quizzes: data.quizzes.map(({ correctChoiceId: _, ...q }) => q) });
+        const catalogData = catalog();
+        const data = published(catalogData);
+        return send(res, 200, {
+          signs: data.signs,
+          lessons: learnerLessons(catalogData.signs, data.signs),
+          quizzes: data.quizzes.map(({ correctChoiceId: _, ...q }) => q),
+        });
       }
       if (!account) fail(401, 'Hãy đăng nhập để tiếp tục.');
       if (method === 'GET' && pathname === '/api/recognition-bank') {
@@ -251,7 +280,8 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
       }
       if (method === 'PUT' && pathname === '/api/progress/resume') {
         const { id } = await body(req);
-        if (!published().signs.some(s => s.id === id)) fail(400, 'Bài học chưa khả dụng.');
+        const catalogData = catalog();
+        if (!learnerLessons(catalogData.signs, published(catalogData).signs).some(lesson => lesson.id === id)) fail(400, 'Bài học chưa khả dụng.');
         db.prepare('UPDATE accounts SET resume=? WHERE id=?').run(id, account.id);
         return send(res, 200, { resume: id });
       }

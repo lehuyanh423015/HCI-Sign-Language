@@ -14,17 +14,17 @@ const drills = [
 ];
 
 export function AnimeHome() {
-  const { profile, signs, entries, answerTimestamps, resume, loading, error } = useLearning();
+  const { profile, lessons, entries, answerTimestamps, resume, loading, error } = useLearning();
   const { rows, stats } = useAnimeProgress(profile);
   const streak = learningStreak(answerTimestamps);
-  const approvedIds = new Set(signs.map((sign) => sign.id));
-  const due = dueEntries(entries, profile, new Date()).filter((entry) => approvedIds.has(entry.signId) || Boolean(recognitionLabels[entry.signId]));
-  const next = signs.find((sign) => sign.id === resume) ?? signs.find((sign) =>
-    !rows.some((row) => row.kind === 'lesson' && row.key === sign.id)) ?? signs[0];
+  const lessonIds = new Set(lessons.map((lesson) => lesson.id));
+  const due = dueEntries(entries, profile, new Date()).filter((entry) => lessonIds.has(entry.signId) || Boolean(recognitionLabels[entry.signId]));
+  const next = lessons.find((lesson) => lesson.id === resume) ?? lessons.find((lesson) =>
+    !rows.some((row) => row.kind === 'lesson' && row.key === lesson.id)) ?? lessons[0];
   const action = due.length ? { to: '/review', label: 'Ôn ký hiệu đến hạn' }
     : next ? { to: '/lessons/' + next.id, label: resume === next.id ? 'Tiếp tục bài học' : 'Bắt đầu học' }
       : { to: '/phieu-luu/luyen-cung-linh', label: 'Bắt đầu cùng Linh' };
-  const done = signs.filter((sign) => rows.some((row) => row.kind === 'lesson' && row.key === sign.id)).length;
+  const done = lessons.filter((lesson) => rows.some((row) => row.kind === 'lesson' && row.key === lesson.id)).length;
   const practiced = rows.some((row) => row.kind === 'practice' && row.day === stats.today);
   const progress = (value: number, max: number, label: string) => (
     <div className="anime-meter" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
@@ -61,7 +61,7 @@ export function AnimeHome() {
     <div className="anime-dashboard">
       <section className="anime-card">
         <h3><BookOpen size={20} aria-hidden="true" /> Học ký hiệu</h3>
-        <p>{next ? next.label : 'Học liệu cơ bản đang được kiểm chứng.'}</p>
+        <p>{next ? next.label : 'Chưa có bài học khả dụng.'}</p>
         <Link className="quest-inline" to="/lessons">Mở thư viện <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
       <section className="anime-card">
@@ -74,8 +74,8 @@ export function AnimeHome() {
         <div className="anime-stat"><strong>Cấp {stats.level}</strong><span>{stats.xp} XP</span></div>
         {progress(stats.xp % 100, 100, 'XP đến cấp tiếp theo')}
         <p><Flame size={17} aria-hidden="true" /> {streak} ngày liên tiếp</p>
-        <div className="anime-stat"><strong>Bài học</strong><span>{signs.length ? `${done}/${signs.length} hoàn thành` : 'Chưa có bài đã duyệt'}</span></div>
-        {signs.length > 0 && progress(done, signs.length, 'Tiến độ bài học')}
+        <div className="anime-stat"><strong>Bài học</strong><span>{lessons.length ? `${done}/${lessons.length} hoàn thành` : 'Chưa có bài học'}</span></div>
+        {lessons.length > 0 && progress(done, lessons.length, 'Tiến độ bài học')}
         <Link className="quest-inline" to="/progress">Xem tiến độ <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
     </div>

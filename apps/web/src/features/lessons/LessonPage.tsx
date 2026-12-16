@@ -15,6 +15,8 @@ import { useLearning } from "../../app/LearningState";
 import { dueEntries } from "../adaptive/history";
 import { recognitionLabels } from "../quiz/draftQuestions";
 import { AnimeCompletion } from '../anime/AnimePage';
+import { useAnimeProgress } from '../anime/progress';
+import type { Lesson } from './catalog';
 
 export function DataMessage() {
   const s = useLearning();
@@ -35,19 +37,19 @@ export function Home() {
   const due = dueEntries(s.entries, s.profile, new Date()).filter((e) =>
     s.signs.some((x) => x.id === e.signId) || Boolean(recognitionLabels[e.signId]),
   );
-  const resume = s.signs.find((x) => x.id === s.resume);
+  const resume = s.lessons.find((x) => x.id === s.resume);
   const target = due.length
     ? "/review"
     : resume
       ? "/lessons/" + resume.id
-      : s.signs.length
-        ? "/lessons/" + s.signs[0].id
+      : s.lessons.length
+        ? "/lessons/" + s.lessons[0].id
         : "/technical-sign-preview";
   const action = due.length
     ? "Ôn hôm nay"
     : resume
       ? "Tiếp tục học"
-      : s.signs.length
+      : s.lessons.length
         ? "Bắt đầu học"
         : "Xem bản mẫu 3D";
   return (
@@ -60,7 +62,7 @@ export function Home() {
       <section className="hero">
         <div className="hero-copy">
           <span className="hero-label">
-            <Box size={16} /> {s.signs.length ? "Bài học 3D" : "Trải nghiệm 3D"}
+            <Box size={16} /> {s.lessons.length ? "Bài học 3D" : "Trải nghiệm 3D"}
           </span>
           <h2>
             {due.length
@@ -101,8 +103,8 @@ export function Home() {
           <div>
             <h3>Thư viện bài học</h3>
             <p>
-              {s.signs.length
-                ? s.signs.length + " ký hiệu đã duyệt"
+              {s.lessons.length
+                ? s.lessons.length + " bài học 3D"
                 : "Khám phá ký hiệu theo chủ đề"}
             </p>
           </div>
@@ -144,15 +146,18 @@ export function Home() {
 }
 export function Library() {
   const s = useLearning();
+  const { rows } = useAnimeProgress(s.profile);
   return (
     <>
       <h1>Thư viện bài học</h1>
       <DataMessage />
-      {s.signs.length ? (
+      {s.lessons.length ? (
         <section className="panel">
           <h2>Ký hiệu cơ bản</h2>
-          {s.signs.map((sign) => {
+          <p>Hoàn thành mỗi bài lần đầu để nhận 50 XP.</p>
+          {s.lessons.map((sign) => {
             const entry = s.entries.find((e) => e.signId === sign.id);
+            const completed = rows.some(row => row.kind === 'lesson' && row.key === sign.id);
             return (
               <Link
                 className="listrow"
@@ -161,11 +166,7 @@ export function Library() {
               >
                 <b>{sign.label}</b>
                 <span>
-                  {entry?.wrongStreak
-                    ? "Cần ôn"
-                    : entry
-                      ? "Đã học"
-                      : "Chưa học"}
+                  {completed ? "Đã hoàn thành" : entry?.wrongStreak ? "Cần ôn" : entry ? "Đã học" : "Chưa học"}
                 </span>
               </Link>
             );
@@ -176,8 +177,7 @@ export function Library() {
         !s.error && (
           <div className="panel empty">
             <BookOpen />
-            <h2>Học liệu đang được kiểm chứng</h2>
-            <p>Bạn có thể xem thử ký hiệu 3D trong lúc chờ học liệu được duyệt.</p>
+            <h2>Chưa có bài học khả dụng</h2>
             <Link className="primary" to="/technical-sign-preview">
               Xem bản mẫu 3D
             </Link>
@@ -187,11 +187,10 @@ export function Library() {
     </>
   );
 }
-export function LessonPage({ anime = false }: { anime?: boolean }) {
+export function LessonPage() {
   const { id } = useParams();
   const s = useLearning();
-  const sign = s.signs.find((x) => x.id === id);
-  const [viewed, setViewed] = useState('');
+  const sign = s.lessons.find((x) => x.id === id);
   const remember = s.remember;
   useEffect(() => {
     if (sign && s.resume !== sign.id) remember(sign.id);
@@ -203,40 +202,61 @@ export function LessonPage({ anime = false }: { anime?: boolean }) {
         {!s.loading && <Link to="/lessons">Về thư viện bài học</Link>}
       </>
     );
-  const position = s.signs.findIndex((item) => item.id === sign.id);
-  const previous = s.signs[position - 1];
-  const next = s.signs[position + 1];
+  const position = s.lessons.indexOf(sign);
+  const previous = s.lessons[position - 1];
+  const next = s.lessons[position + 1];
+  const hasQuiz = Object.hasOwn(recognitionLabels, sign.id) || s.questions.some((q) => q.signId === sign.id);
   return (
     <>
-      <h1>{sign.label}</h1>
-      <div className="lesson-grid">
-        <TechnicalViewer
-          key={sign.id + (anime ? ':anime' : ':classic')}
-          learner
-          modelUrl={"/" + sign.glbPath}
-          clipName={sign.animationClip}
-          onViewed={anime ? () => setViewed(sign.id) : undefined}
-        />
-        <aside className="panel">
-          <h2>Thông tin ký hiệu</h2>
-          <p>{sign.description}</p>
-          <p>Biến thể: {sign.regionalVariant}</p>
-          <p>Nguồn: {sign.referenceSource}</p>
-          {s.questions.some((q) => q.signId === id) ? (
-            <Link className="primary" to={"/quiz?sign=" + id}>
-              Kiểm tra nhận biết
-            </Link>
-          ) : (
-            <p>Câu hỏi đang được chuẩn bị.</p>
-          )}
-        </aside>
-      </div>
-      {anime && <AnimeCompletion key={sign.id} kind="lesson" id={sign.id} viewed={viewed === sign.id} />}
+      <LessonContent key={sign.id} sign={sign} hasQuiz={hasQuiz} />
       <nav aria-label="Chuyển bài học" className="quest-links">
         {previous && <Link to={'/lessons/' + previous.id}>Bài trước · {previous.label}</Link>}
         <Link to="/lessons">Về thư viện</Link>
         {next && <Link to={'/lessons/' + next.id}>Bài tiếp · {next.label}</Link>}
       </nav>
+    </>
+  );
+}
+
+function LessonContent({ sign, hasQuiz }: { sign: Lesson; hasQuiz: boolean }) {
+  const [selected, setSelected] = useState(0);
+  const [viewed, setViewed] = useState(false);
+  const model = sign.models[selected] ?? sign.models[0];
+  return (
+    <>
+      <h1>{sign.label}</h1>
+      {sign.models.length > 1 && <div className="preview-picker">
+        <div className="preview-animation-select">
+          <label htmlFor="lesson-avatar">Nhân vật</label>
+          <select id="lesson-avatar" value={selected} onChange={event => setSelected(Number(event.target.value))}>
+            {sign.models.map((item, index) => <option key={item.url} value={index}>{item.name}</option>)}
+          </select>
+        </div>
+      </div>}
+      <div className="lesson-grid">
+        <TechnicalViewer
+          key={model.url}
+          learner
+          modelUrl={model.url}
+          clipName={sign.animationClip}
+          onViewed={setViewed}
+        />
+        <aside className="panel">
+          <h2>Thông tin ký hiệu</h2>
+          {sign.description && <p>{sign.description}</p>}
+          {!sign.verified && <p>Hoạt ảnh thực hành của nhóm đang chờ kiểm chứng chuyên môn.</p>}
+          {sign.regionalVariant && <p>{sign.verified ? 'Biến thể: ' : 'Biến thể theo nguồn tham khảo: '}{sign.regionalVariant}</p>}
+          {sign.referenceSource && <p>{/^https?:\/\//.test(sign.referenceSource)
+            ? <a href={sign.referenceSource} target="_blank" rel="noreferrer">Mở nguồn tham khảo</a>
+            : sign.referenceSource}</p>}
+          {hasQuiz && (
+            <Link className="primary" to={"/quiz?sign=" + sign.id}>
+              Kiểm tra nhận biết
+            </Link>
+          )}
+        </aside>
+      </div>
+      <AnimeCompletion kind="lesson" id={sign.id} viewed={viewed} />
     </>
   );
 }

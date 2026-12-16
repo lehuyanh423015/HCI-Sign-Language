@@ -4,6 +4,7 @@ import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
 import { useLearning } from '../../app/LearningState';
 import { api } from '../../services/api';
 import { useAnimeProgress } from '../anime/progress';
+import { recognitionModelUrl } from '../technical/signAnimationModels';
 import { shuffleQuestions } from './shuffleQuestions';
 
 type Avatar = 'linh' | 'khang';
@@ -15,13 +16,6 @@ type DraftQuestion = {
   readonly choices: readonly { readonly id: string; readonly label: string }[];
   readonly clips?: readonly string[];
 };
-
-function modelUrl(sign: string, avatar: Avatar) {
-  const file = sign === 'S001' ? (avatar === 'linh' ? 's001-vroid.glb' : 's001-snow.glb')
-    : sign === 'S002' || sign === 'S003' ? `${sign.toLowerCase()}-${avatar}-native.glb`
-    : `${avatar}-drafts.glb`;
-  return `/models/technical/${file}`;
-}
 
 export function RecognitionQuestions({ review = false, signId }: { review?: boolean; signId?: string | null }) {
   const learning = useLearning();
@@ -130,7 +124,7 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
       <div className="recognition-viewers">
         {clips.map((sign, clipIndex) => <div key={`${question.id}-${clipIndex}-${avatar}`} className="recognition-viewer">
           {clips.length > 1 && <h3>Hoạt ảnh {clipIndex + 1}</h3>}
-          <TechnicalViewer learner modelUrl={modelUrl(sign, avatar)} clipName={`${sign}_MAIN`} />
+          <TechnicalViewer learner modelUrl={recognitionModelUrl(sign, avatar)} clipName={`${sign}_MAIN`} />
         </div>)}
       </div>
     </>}

@@ -38,7 +38,7 @@ export function AppRoutes({ anime = false }: { anime?: boolean } = {}) {
         <Route path="/profiles" element={<LearnerProfile />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/lessons" element={<Library />} />
-        <Route path="/lessons/:id" element={<LessonPage anime={anime} />} />
+        <Route path="/lessons/:id" element={<LessonPage />} />
         <Route path="/quiz" element={<QuizPage key={location.search} />} />
         <Route path="/results" element={<ResultsPage />} />
         <Route path="/review" element={<ReviewPage />} />
