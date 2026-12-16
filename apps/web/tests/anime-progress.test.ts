@@ -9,6 +9,13 @@ describe('Anime rewards', () => {
       { kind: 'practice', key: '2026-10-31', day: '2026-10-31' },
     ])).toEqual({ xp: 120, level: 2 });
   });
+
+  it('adds review XP alongside Linh practice XP on the same day', () => {
+    expect(summarizeRewards([
+      { kind: 'practice', key: '2026-12-16', day: '2026-12-16' },
+      { kind: 'review', key: '2026-12-16', day: '2026-12-16' },
+    ])).toEqual({ xp: 40, level: 1 });
+  });
 });
 
 describe('Learning streak', () => {

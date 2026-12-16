@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-type Completion = { kind: 'lesson' | 'practice'; key: string; day: string };
+type Completion = { kind: 'lesson' | 'practice' | 'review'; key: string; day: string };
 
 export function localDay(date = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -11,7 +11,7 @@ function readProgress(key: string): Completion[] {
   try {
     const rows: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
     return Array.isArray(rows) ? rows.filter((row) => row &&
-      (row.kind === 'lesson' || row.kind === 'practice') &&
+      (row.kind === 'lesson' || row.kind === 'practice' || row.kind === 'review') &&
       typeof row.key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.day)) : [];
   } catch {
     return [];
@@ -41,9 +41,10 @@ export function useAnimeProgress(profile: string) {
   const [rows, setRows] = useState(() => readProgress(storageKey));
   const [saved, setSaved] = useState(true);
   const stats = { ...summarizeRewards(rows), today: localDay() };
-  function complete(kind: Completion['kind'], id: string) {
+  function complete(kind: Completion['kind'], id?: string) {
     const day = localDay();
     const key = kind === 'lesson' ? id : day;
+    if (!key) return null;
     const latest = new Map([...rows, ...readProgress(storageKey)].map((row) => [row.kind + ':' + row.key, row]));
     const entryKey = kind + ':' + key;
     if (latest.has(entryKey)) {

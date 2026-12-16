@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TechnicalViewer } from '../../components/viewer/TechnicalViewer';
 import { useLearning } from '../../app/LearningState';
 import { api } from '../../services/api';
+import { useAnimeProgress } from '../anime/progress';
 import { shuffleQuestions } from './shuffleQuestions';
 
 type Avatar = 'linh' | 'khang';
@@ -24,6 +25,8 @@ function modelUrl(sign: string, avatar: Avatar) {
 
 export function RecognitionQuestions({ review = false, signId }: { review?: boolean; signId?: string | null }) {
   const learning = useLearning();
+  const { complete: saveCompletion, saved } = useAnimeProgress(learning.profile);
+  const [reviewReward, setReviewReward] = useState<ReturnType<typeof saveCompletion>>(null);
   const [bank, setBank] = useState<{ questions: DraftQuestion[]; version: string } | null>(null);
   const [bankError, setBankError] = useState('');
   const [refresh, setRefresh] = useState(0);
@@ -58,6 +61,7 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
     setError('');
     setAttempt('');
     setAnswers([]);
+    setReviewReward(null);
     if (review) {
       setBank(null);
       setBankError('');
@@ -72,6 +76,7 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
     setSaving(true);
     try {
       setCorrect(await learning.answerRecognition(question.id, choice, review, attemptId, bank?.version ?? ''));
+      if (review && queue && index === queue.length - 1) setReviewReward(saveCompletion('review'));
       setChecked(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Chưa lưu được đáp án.');
@@ -103,6 +108,10 @@ export function RecognitionQuestions({ review = false, signId }: { review?: bool
   if (complete) return <section className="panel">
     <h1>{review ? 'Kết quả ôn tập' : 'Kết quả kiểm tra'}</h1>
     <p>Đúng {answers.filter(Boolean).length} / {queue.length} câu.</p>
+    {review && <p role="status">{reviewReward
+      ? `+${reviewReward.xp} XP${reviewReward.levelUp ? ` · Lên cấp ${reviewReward.levelUp}!` : ''}`
+      : 'Bạn đã nhận XP cho lượt ôn đầu tiên hôm nay.'}</p>}
+    {!saved && <p role="status">Phần thưởng được lưu trong phiên này.</p>}
     <button className="primary" onClick={reset}>{review ? 'Xem câu cần ôn' : 'Làm lại'}</button>{' '}
     <Link className="textlink" to={review ? '/review/history' : '/review'}>{review ? 'Xem lịch sử trả lời' : 'Xem lịch ôn'}</Link>{' '}
     <Link className="textlink" to="/practice">Về luyện tập</Link>
