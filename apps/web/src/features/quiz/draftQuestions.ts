@@ -70,7 +70,7 @@ export const draftQuestions = [
       },
       {
         "id": "D",
-        "label": "Yêu"
+        "label": "Thương yêu"
       }
     ],
     "correctChoiceId": "B"
@@ -120,7 +120,7 @@ export const draftQuestions = [
       },
       {
         "id": "D",
-        "label": "Yêu"
+        "label": "Thương yêu"
       }
     ],
     "correctChoiceId": "D"
@@ -141,7 +141,7 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Yêu"
+        "label": "Thương yêu"
       },
       {
         "id": "D",
@@ -195,7 +195,7 @@ export const draftQuestions = [
       },
       {
         "id": "D",
-        "label": "Yêu"
+        "label": "Thương yêu"
       }
     ],
     "correctChoiceId": "C"
@@ -241,7 +241,7 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Yêu"
+        "label": "Thương yêu"
       },
       {
         "id": "D",
@@ -266,7 +266,7 @@ export const draftQuestions = [
       },
       {
         "id": "C",
-        "label": "Yêu"
+        "label": "Thương yêu"
       },
       {
         "id": "D",
@@ -283,7 +283,7 @@ export const draftQuestions = [
     "choices": [
       {
         "id": "A",
-        "label": "Yêu"
+        "label": "Thương yêu"
       },
       {
         "id": "B",
@@ -404,7 +404,7 @@ export const draftQuestions = [
     "id": "Q017",
     "signId": "S005",
     "kind": "comparison",
-    "prompt": "Xem hai hoạt ảnh 1 và 2. Hoạt ảnh nào diễn đạt “Yêu”?",
+    "prompt": "Xem hai hoạt ảnh 1 và 2. Hoạt ảnh nào diễn đạt “Thương yêu”?",
     "choices": [
       {
         "id": "A",
@@ -454,5 +454,5 @@ export const draftQuestions = [
 
 export const recognitionLabels: Readonly<Record<string, string>> = {
   S001: 'Xin chào', S002: 'Cảm ơn', S003: 'Xin lỗi',
-  S004: 'Giúp đỡ', S005: 'Yêu', S006: 'Ăn',
+  S004: 'Giúp đỡ', S005: 'Thương yêu', S006: 'Ăn',
 };

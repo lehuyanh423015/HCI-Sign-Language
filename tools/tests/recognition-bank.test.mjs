@@ -23,8 +23,22 @@ test('admin thay cả bộ, kiểm tra quyền, dữ liệu, phiên bản và l�
   const admin = await login('admin@example.test'); const user = await login('user@example.test');
   const initial = await req('admin/recognition-bank', 'GET', undefined, admin.cookie);
   assert.equal(initial.body.questions.length, 18);
+  const comparison = initial.body.questions.find(q => q.id === 'Q017');
+  const recognition = initial.body.questions.find(q => q.id === 'Q005');
+  assert.match(comparison.prompt, /“Thương yêu”/);
+  assert.equal(recognition.choices.find(c => c.id === recognition.correctChoiceId).label, 'Thương yêu');
+
+  const savedBeforeRename = structuredClone(initial.body.questions);
+  for (const question of savedBeforeRename) {
+    question.prompt = question.prompt.replaceAll('“Thương yêu”', '“Yêu”');
+    for (const choice of question.choices) {
+      if (choice.label === 'Thương yêu') choice.label = 'Yêu';
+    }
+  }
+  db.prepare('INSERT INTO recognition_bank(id, questions) VALUES (1, ?)').run(JSON.stringify(savedBeforeRename));
+  assert.deepEqual((await req('admin/recognition-bank', 'GET', undefined, admin.cookie)).body, initial.body);
   const publicBank = await req('recognition-bank', 'GET', undefined, user.cookie);
-  assert.equal(publicBank.body.questions[0].correctChoiceId, undefined);
+  assert.deepEqual(publicBank.body.questions, initial.body.questions.map(({ correctChoiceId, ...question }) => question));
   assert.equal((await req('admin/recognition-bank', 'GET', undefined, user.cookie)).status, 403);
   const questions = structuredClone(initial.body.questions);
   questions[0].prompt = 'Câu hỏi thay thế';

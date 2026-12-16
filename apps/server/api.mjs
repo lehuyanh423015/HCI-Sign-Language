@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { authenticate, createAccount, openStore, root, validCredentials } from './store.mjs';
 import { validateCanonicalData, validateSignsData, validateQuizData } from '../../tools/validate-data.mjs';
 import { applyAnswer, dueEntries } from '../web/src/features/adaptive/history.ts';
-import { draftQuestions } from '../web/src/features/quiz/draftQuestions.ts';
+import { draftQuestions, recognitionLabels } from '../web/src/features/quiz/draftQuestions.ts';
 
 const TTL = 7 * 86400;
 const signId = /^S\d{3}$/;
@@ -62,7 +62,13 @@ export function createApi({ db = openStore(), assetRoot = resolve(root, 'apps/we
   }
   function recognitionBank() {
     const row = db.prepare('SELECT questions FROM recognition_bank WHERE id=1').get();
-    const questions = row ? JSON.parse(row.questions) : draftQuestions;
+    // Admin-saved copies of the question bank can still contain the old display name.
+    const name = recognitionLabels.S005;
+    const questions = row ? JSON.parse(row.questions).map(question => ({
+      ...question,
+      prompt: question.prompt.replaceAll('“Yêu”', `“${name}”`).replaceAll('"Yêu"', `"${name}"`),
+      choices: question.choices.map(choice => choice.label === 'Yêu' ? { ...choice, label: name } : choice),
+    })) : draftQuestions;
     return { questions, version: digest(JSON.stringify(questions)) };
   }
   function validateRecognitionBank(questions) {
