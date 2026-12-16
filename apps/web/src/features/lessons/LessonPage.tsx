@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
+  ArrowLeft,
+  ArrowRight,
   BookOpen,
   Box,
   ChevronRight,
@@ -207,18 +209,16 @@ export function LessonPage() {
   const next = s.lessons[position + 1];
   const hasQuiz = Object.hasOwn(recognitionLabels, sign.id) || s.questions.some((q) => q.signId === sign.id);
   return (
-    <>
-      <LessonContent key={sign.id} sign={sign} hasQuiz={hasQuiz} />
-      <nav aria-label="Chuyển bài học" className="quest-links">
-        {previous && <Link to={'/lessons/' + previous.id}>Bài trước · {previous.label}</Link>}
-        <Link to="/lessons">Về thư viện</Link>
-        {next && <Link to={'/lessons/' + next.id}>Bài tiếp · {next.label}</Link>}
-      </nav>
-    </>
+    <LessonContent key={sign.id} sign={sign} hasQuiz={hasQuiz} previous={previous} next={next} />
   );
 }
 
-function LessonContent({ sign, hasQuiz }: { sign: Lesson; hasQuiz: boolean }) {
+function LessonContent({ sign, hasQuiz, previous, next }: {
+  sign: Lesson;
+  hasQuiz: boolean;
+  previous?: Lesson;
+  next?: Lesson;
+}) {
   const [selected, setSelected] = useState(0);
   const [viewed, setViewed] = useState(false);
   const model = sign.models[selected] ?? sign.models[0];
@@ -234,29 +234,50 @@ function LessonContent({ sign, hasQuiz }: { sign: Lesson; hasQuiz: boolean }) {
         </div>
       </div>}
       <div className="lesson-grid">
-        <TechnicalViewer
-          key={model.url}
-          learner
-          modelUrl={model.url}
-          clipName={sign.animationClip}
-          onViewed={setViewed}
-        />
-        <aside className="panel">
-          <h2>Thông tin ký hiệu</h2>
-          {sign.description && <p>{sign.description}</p>}
-          {!sign.verified && <p>Hoạt ảnh thực hành của nhóm đang chờ kiểm chứng chuyên môn.</p>}
-          {sign.regionalVariant && <p>{sign.verified ? 'Biến thể: ' : 'Biến thể theo nguồn tham khảo: '}{sign.regionalVariant}</p>}
-          {sign.referenceSource && <p>{/^https?:\/\//.test(sign.referenceSource)
-            ? <a href={sign.referenceSource} target="_blank" rel="noreferrer">Mở nguồn tham khảo</a>
-            : sign.referenceSource}</p>}
-          {hasQuiz && (
-            <Link className="primary" to={"/quiz?sign=" + sign.id}>
-              Kiểm tra nhận biết
+        <div>
+          <TechnicalViewer
+            key={model.url}
+            learner
+            modelUrl={model.url}
+            clipName={sign.animationClip}
+            onViewed={setViewed}
+          />
+          <AnimeCompletion kind="lesson" id={sign.id} viewed={viewed} />
+        </div>
+        <div className="lesson-sidebar">
+          <aside className="panel">
+            <h2>Thông tin ký hiệu</h2>
+            {sign.description && <p>{sign.description}</p>}
+            {sign.regionalVariant && <p>{sign.verified ? 'Biến thể: ' : 'Biến thể theo nguồn tham khảo: '}{sign.regionalVariant}</p>}
+            {sign.referenceSource && <p>{/^https?:\/\//.test(sign.referenceSource)
+              ? <a href={sign.referenceSource} target="_blank" rel="noreferrer">Mở nguồn tham khảo</a>
+              : sign.referenceSource}</p>}
+            {hasQuiz && (
+              <Link className="primary" to={"/quiz?sign=" + sign.id}>
+                Kiểm tra nhận biết
+              </Link>
+            )}
+          </aside>
+          <nav aria-label="Chuyển bài học" className="lesson-navigation">
+            {next && (
+              <Link className="primary" to={'/lessons/' + next.id}>
+                <span>Bài tiếp theo · {next.label}</span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            )}
+            <Link className="lesson-secondary" to="/lessons">
+              <BookOpen size={18} aria-hidden="true" />
+              Về thư viện
             </Link>
-          )}
-        </aside>
+            {previous && (
+              <Link className="lesson-secondary" to={'/lessons/' + previous.id}>
+                <ArrowLeft size={18} aria-hidden="true" />
+                <span>Bài trước · {previous.label}</span>
+              </Link>
+            )}
+          </nav>
+        </div>
       </div>
-      <AnimeCompletion kind="lesson" id={sign.id} viewed={viewed} />
     </>
   );
 }
