@@ -8,7 +8,7 @@
     {
       "sign_id": "S002",
       "character": "linh",
-      "accepted_version": "R5",
+      "accepted_version": "R5-Fix5R",
       "native_rig": true,
       "action": "S002_MAIN",
       "fps": 30,
@@ -16,9 +16,9 @@
       "expected_duration_seconds": 2.0,
       "expected_rubbing_cycles": null,
       "blend_path": "blender/working/signs/S002/native/linh/Linh-S002-R5.blend",
-      "blend_sha256": "0270119BD9009DD12F98C871C0315ED034C5F4C25CEA648A2B4DAF6EDFAB240A",
+      "blend_sha256": "3D302BC2CD5B7CA6C8F30AEAC423FAD29FC64947998649A5FFBFA00A7AC1753C",
       "glb_path": "assets/exports/signs/native/S002/linh.glb",
-      "glb_sha256": "785F116E57F7DF0433A710D323866213251836F261D15548432DB4FE2196D014"
+      "glb_sha256": "B8C8F3F4F1ADD638804E1E4671542488C4C76CA71A11066993AB73AE7A2BDE97"
     },
     {
       "sign_id": "S002",
