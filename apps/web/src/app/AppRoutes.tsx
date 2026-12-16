@@ -8,7 +8,7 @@ import { ReviewHistoryPage, ReviewPage } from "../features/review/ReviewPage";
 import { TechnicalViewerPage } from "../features/technical/TechnicalViewerPage";
 import { TechnicalFacialViewerPage } from "../features/technical/TechnicalFacialViewerPage";
 import { SignAnimationPreviewPage } from "../features/technical/SignAnimationPreviewPage";
-import { AnimeHome, AnimePractice } from '../features/anime/AnimePage';
+import { AnimeHome } from '../features/anime/AnimePage';
 import { AboutPage, LearnerProfile, PracticeHub, ProgressPage, SettingsPage } from '../features/learner/LearnerPages';
 export function AppRoutes({ anime = false }: { anime?: boolean } = {}) {
   const location = useLocation();
@@ -23,11 +23,11 @@ export function AppRoutes({ anime = false }: { anime?: boolean } = {}) {
       <Route path="/" element={anime ? <Navigate to="/phieu-luu" replace /> : <Home />} />
       <Route path="/hoc-tap" element={<Home />} />
       <Route path="/phieu-luu" element={<AnimeHome />} />
+      <Route path="/phieu-luu/luyen-cung-linh" element={<Navigate to="/phieu-luu" replace />} />
       <Route path="/anime" element={<Navigate to="/phieu-luu" replace />} />
+      <Route path="/anime/practice" element={<Navigate to="/phieu-luu" replace />} />
       <Route path="/home" element={<Navigate to="/" replace />} />
       <Route element={<RequireAccount><Outlet /></RequireAccount>}>
-        <Route path="/phieu-luu/luyen-cung-linh" element={<AnimePractice />} />
-        <Route path="/anime/practice" element={<Navigate to="/phieu-luu/luyen-cung-linh" replace />} />
         <Route path="/learn" element={<Navigate to="/lessons" replace />} />
         <Route path="/practice" element={<PracticeHub />} />
         <Route path="/practice/session" element={<Navigate to={`/quiz${location.search}`} replace />} />

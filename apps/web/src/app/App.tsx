@@ -73,8 +73,7 @@ export function App() {
       window.scrollTo(0,0);
     }
   }, [path]);
-  const group = path === '/phieu-luu/luyen-cung-linh' ? 'Luyện cùng Linh' :
-    path === '/settings' ? 'Cài đặt' : path === '/about' ? 'Hướng dẫn' : path === '/profiles' ? 'Hồ sơ' :
+  const group = path === '/settings' ? 'Cài đặt' : path === '/about' ? 'Hướng dẫn' : path === '/profiles' ? 'Hồ sơ' :
     [...navigation, ...directRouteLabels].find((x) =>
       x.to === "/" ? path === "/" : path.startsWith(x.to),
     )?.label ??

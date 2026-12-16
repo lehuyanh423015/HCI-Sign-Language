@@ -29,12 +29,6 @@ export function PracticeHub() {
         <p>{ready ? `${ready} ký hiệu có câu hỏi đến hạn.` : 'Luyện lại câu đã trả lời sai hoặc câu đến hạn.'}</p>
         <Link className="primary" to="/review">Mở lịch ôn</Link>
       </section>
-      <section className="panel quest-panel">
-        <Hand aria-hidden="true" />
-        <h2>Thử trình xem cùng Linh</h2>
-        <p>Bản mẫu kỹ thuật. Tập tua, xem chậm và quan sát bàn tay từ nhiều góc.</p>
-        <Link className="primary" to="/phieu-luu/luyen-cung-linh">Mở bản mẫu</Link>
-      </section>
     </div>
   </>;
 }
@@ -105,7 +99,7 @@ export function LearnerProfile() {
     <h1>Hồ sơ người học</h1>
     <section className="panel">
       <h2>{user ? 'Tài khoản đang dùng' : 'Phiên khách'}</h2>
-      <p>{user ? user.email : 'Bạn có thể dùng bản mẫu kỹ thuật với Linh hoặc đăng nhập để học và ôn với hồ sơ riêng.'}</p>
+      <p>{user ? user.email : 'Đăng nhập để học và ôn với hồ sơ riêng.'}</p>
       <Link className="primary" to={user ? '/progress' : '/login'}>{user ? 'Xem tiến độ' : 'Đăng nhập'}</Link>
     </section>
   </>;
@@ -118,7 +112,6 @@ export function AboutPage() {
     <div className="quest-grid">
       <section className="panel quest-panel"><Hand aria-hidden="true" /><h2>Quan sát ký hiệu</h2>
         <p>Phát rồi tạm dừng ở tư thế cần xem. Chọn 0,5× để xem chậm. Dùng mục Góc nhìn để xoay hoặc phóng to bàn tay.</p>
-        <Link to="/phieu-luu/luyen-cung-linh">Thử trình xem của Linh</Link>
       </section>
       <section className="panel quest-panel"><BookOpen aria-hidden="true" /><h2>Nguồn học liệu</h2>
         {lessons.length ? <ul className="quest-progress-list">{lessons.map((lesson) =>

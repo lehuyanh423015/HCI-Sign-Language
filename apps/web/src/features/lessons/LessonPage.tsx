@@ -240,7 +240,7 @@ function LessonContent({ sign, hasQuiz, previous, next }: {
         clipName={sign.animationClip}
         onViewed={setViewed}
       />
-      <AnimeCompletion kind="lesson" id={sign.id} viewed={viewed} />
+      <AnimeCompletion id={sign.id} viewed={viewed} />
       {hasQuiz && (
         <Link className="primary" to={"/quiz?sign=" + sign.id}>
           Kiểm tra nhận biết
