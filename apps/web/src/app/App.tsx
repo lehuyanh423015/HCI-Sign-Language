@@ -4,7 +4,6 @@ import {
   Hand,
   House,
   BookOpen,
-  History,
   ChevronRight,
   Sparkles,
   ChartNoAxesColumnIncreasing,
@@ -20,10 +19,11 @@ const links = [
   { to: "/", label: "Trang chủ", Icon: House },
   { to: "/lessons", label: "Bài học", Icon: BookOpen },
   { to: "/practice", label: "Luyện tập", Icon: Target },
-  { to: "/review", label: "Ôn tập", Icon: History },
   { to: "/progress", label: "Tiến độ", Icon: ChartNoAxesColumnIncreasing },
+  { to: "/settings", label: "Cài đặt", Icon: Settings },
 ];
 const directRouteLabels = [
+  { to: "/review", label: "Ôn tập" },
   { to: "/technical-sign-preview", label: "Bản mẫu ký hiệu" },
   { to: "/technical-viewer", label: "Kiểm tra nhân vật" },
   {
@@ -73,7 +73,7 @@ export function App() {
       window.scrollTo(0,0);
     }
   }, [path]);
-  const group = path === '/settings' ? 'Cài đặt' : path === '/about' ? 'Hướng dẫn' : path === '/profiles' ? 'Hồ sơ' :
+  const group = path === '/about' ? 'Hướng dẫn' : path === '/profiles' ? 'Hồ sơ' :
     [...navigation, ...directRouteLabels].find((x) =>
       x.to === "/" ? path === "/" : path.startsWith(x.to),
     )?.label ??
@@ -110,7 +110,7 @@ export function App() {
               <Link to="/hoc-tap" aria-current={anime ? undefined : 'true'}><BookOpen size={17} aria-hidden="true" /> Học tập</Link>
               <Link to="/phieu-luu" aria-current={anime ? 'true' : undefined}><Sparkles size={17} aria-hidden="true" /> Phiêu lưu cùng Linh</Link>
             </nav>
-            <div className="account-actions"><Link className="theme-toggle signquest-settings-link" to="/settings" aria-label="Cài đặt"><Settings size={18} aria-hidden="true" /></Link><AccountMenu/></div>
+            <div className="account-actions"><AccountMenu /></div>
           </header>
           <main id="content" tabIndex={-1}>
             {animatePage ? <div key={path} className="anime-page-enter"><AppRoutes anime /></div>

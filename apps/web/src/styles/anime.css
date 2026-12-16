@@ -5,20 +5,6 @@
 @import "@fontsource/be-vietnam-pro/latin-700.css";
 @import "@fontsource/be-vietnam-pro/vietnamese-700.css";
 
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--ink);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .theme-anime {
   --ink: var(--anime-ink);
   --muted: var(--anime-muted);
@@ -47,11 +33,11 @@
 .theme-anime .viewer-console .play-primary { color: var(--anime-paper); }
 .theme-anime :is(button, input, a, select, summary):focus-visible { outline-color: var(--anime-action); }
 .theme-anime .viewer-timeline input { accent-color: var(--anime-action); }
-.theme-anime .theme-toggle, .anime-secondary { background: var(--anime-wash); color: var(--anime-action); }
-.theme-anime :is(.primary, .anime-secondary, .theme-toggle) {
+.anime-secondary { background: var(--anime-wash); color: var(--anime-action); }
+.theme-anime :is(.primary, .anime-secondary) {
   transition: transform 220ms var(--anime-spring), background-color var(--anime-fast);
 }
-.theme-anime :is(.primary, .anime-secondary, .theme-toggle):active { transform: scale(.97); }
+.theme-anime :is(.primary, .anime-secondary):active { transform: scale(.97); }
 
 .anime-page-enter { animation: anime-enter var(--anime-enter) ease-out both; }
 .anime-hero {
@@ -127,7 +113,6 @@
 }
 .anime-confetti i:nth-child(2n) { background: var(--anime-success); }
 .signquest-large { font-size: 112.5%; }
-.signquest-settings-link { justify-content: center; min-width: 44px; text-decoration: none; }
 .signquest-topbar { gap: 12px; }
 .signquest-mode-picker {
   display: flex; flex-wrap: nowrap; gap: 4px; padding: 3px;
@@ -192,9 +177,7 @@
   .anime-hero-copy { padding-bottom: 0; }
   .anime-portrait img { width: min(100%, 285px); }
   .anime-portrait::before { width: 220px; }
-  .theme-toggle { padding-inline: 8px; }
   .theme-anime .crumb-label, .theme-anime .crumb > svg { display: none; }
-  .theme-anime .account-actions { gap: 6px; }
   .mobile-nav a { min-width: 0; min-height: 44px; padding-inline: 3px; font-size: .67rem; text-align: center; }
   .quest-settings { padding: 14px; }
 }
